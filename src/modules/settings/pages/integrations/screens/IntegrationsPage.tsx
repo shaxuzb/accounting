@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import Card from "@/components/ui/card/Card";
 import { integrationDefinitions } from "../constants/integration";
@@ -7,6 +8,7 @@ import { isEdoAuthSessionActive } from "../edo/utils/authSession";
 import { useAppSelector } from "@/store/hooks";
 import { integrationPermissions } from "../constants/permissions";
 import { useOneCConnections } from "../onec/api";
+import { aslBelgiConnectionKey, fetchAslBelgiConnection } from "../aslbelgi/api";
 
 export default function IntegrationsPage() {
   const navigate = useNavigate();
@@ -23,6 +25,16 @@ export default function IntegrationsPage() {
     ? "CONNECTED"
     : "DISCONNECTED";
 
+  const aslBelgi = useQuery({ queryKey: aslBelgiConnectionKey, queryFn: fetchAslBelgiConnection, retry: false });
+  const aslBelgiStatus =
+    aslBelgi.data?.status === "ACTIVE" || aslBelgi.data?.status === "EXPIRING"
+      ? "CONNECTED"
+      : aslBelgi.data?.status === "EXPIRED"
+        ? "ERROR"
+        : "DISCONNECTED";
+  const statusOf = { ONEC: onecStatus, EDO: edoStatus, ASLBELGI: aslBelgiStatus } as const;
+  const pathOf = { ONEC: "onec", EDO: "edo", ASLBELGI: "asl-belgi" } as const;
+
   return (
     <Card className="p-3">
       <section className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
@@ -32,9 +44,9 @@ export default function IntegrationsPage() {
             definition={definition}
             record={{
               code: definition.code,
-              status: definition.code === "ONEC" ? onecStatus : edoStatus,
+              status: statusOf[definition.code],
             }}
-            onOpen={() => navigate(definition.code === "ONEC" ? "onec" : "edo")}
+            onOpen={() => navigate(pathOf[definition.code])}
           />
         ))}
       </section>

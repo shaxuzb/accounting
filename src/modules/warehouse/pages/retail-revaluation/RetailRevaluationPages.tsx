@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { App, Button, Card, DatePicker, Form, Input, InputNumber, Table, Tag } from "antd";
-import { Plus, Trash2 } from "lucide-react";
+import { Alert, App, Button, DatePicker, Form, Input, InputNumber, Table, Tag } from "antd";
+import { Plus, RefreshCw, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import dayjs, { type Dayjs } from "dayjs";
 import SelectCustom from "@/components/fields/SelectCustom";
+import Card from "@/components/ui/card/Card";
 import PermissionCard from "@/components/ui/card/PermissionCard";
 import { selectListEndpoints } from "@/shared/constants/selectLists";
 import { $axiosPrivate } from "@/services/AxiosService";
@@ -44,6 +45,16 @@ const endpoint = "/retail-revaluations";
 const money = (value?: number | null) =>
   (value ?? 0).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+// every field of the form as tall as the shared select
+const fieldHeight = { height: 38 };
+const labelClass = "mb-2 block h-5 text-sm leading-5 font-medium";
+// the shared select in the form row: its label and height the same as the fields beside it
+const formSelectClass =
+  "[&_.ant-form-item]:mb-0! [&_.ant-form-item-label]:mb-2! [&_.ant-form-item-label]:h-5! [&_.ant-form-item-label]:p-0! [&_.ant-form-item-label>label]:h-5! [&_.ant-form-item-label>label]:text-sm! [&_.ant-form-item-label>label]:leading-5! [&_.ant-form-item-label>label]:font-medium! [&_.ant-form-item-control-input]:min-h-0! [&_.ant-form-item-additional]:hidden!";
+// a select inside a table row: only the control, centred with the cells beside it
+const cellSelectClass =
+  "[&_.ant-form-item]:mb-0! [&_.ant-form-item-label]:hidden! [&_.ant-form-item-control-input]:min-h-0! [&_.ant-form-item-additional]:hidden!";
+
 function StatusTag({ statusId }: { statusId: number }) {
   const { t } = useTranslation();
   if (statusId === 2) return <Tag color="green">{t("retailRevaluation.posted")}</Tag>;
@@ -55,36 +66,42 @@ function StatusTag({ statusId }: { statusId: number }) {
 export function RetailRevaluationListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { data = [], isLoading } = useQuery({
+  const { data = [], isLoading, isFetching, refetch } = useQuery({
     queryKey: ["retail-revaluations"],
     queryFn: async () => (await $axiosPrivate.get<Revaluation[]>(endpoint)).data,
   });
 
   return (
-    <Card className="border border-border">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="text-sm text-secondary-text">{t("retailRevaluation.hint")}</div>
-        <PermissionCard permission={retailRevaluationPermissions.create}>
-          <Button type="primary" icon={<Plus className="size-4" />} onClick={() => navigate("add")}>
-            {t("common.create")}
-          </Button>
-        </PermissionCard>
+    <div className="w-full space-y-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <Alert className="min-w-64 flex-1" showIcon type="info" message={t("retailRevaluation.hint")} />
+        <div className="flex items-center gap-2">
+          <PermissionCard permission={retailRevaluationPermissions.create}>
+            <Button type="primary" icon={<Plus className="size-4" />} onClick={() => navigate("add")}>
+              {t("common.create")}
+            </Button>
+          </PermissionCard>
+          <Button icon={<RefreshCw className="size-4" />} loading={isFetching} onClick={() => void refetch()} />
+        </div>
       </div>
-      <Table<Revaluation>
-        rowKey="id"
-        size="small"
-        loading={isLoading}
-        dataSource={data}
-        onRow={(row) => ({ onClick: () => navigate(String(row.id)), className: "cursor-pointer" })}
-        columns={[
-          { title: "№", dataIndex: "docNumber", width: 120 },
-          { title: t("retailRevaluation.date"), dataIndex: "docDate", render: (v: string) => dayjs(v).format("DD.MM.YYYY HH:mm"), width: 150 },
-          { title: t("retailRevaluation.store"), dataIndex: "warehouseName" },
-          { title: t("retailRevaluation.total"), dataIndex: "totalAmount", align: "right", render: money },
-          { title: t("retailRevaluation.status"), dataIndex: "statusId", render: (v: number) => <StatusTag statusId={v} />, width: 130 },
-        ]}
-      />
-    </Card>
+      <Card className="overflow-hidden border border-border">
+        <Table<Revaluation>
+          rowKey="id"
+          size="small"
+          loading={isLoading}
+          dataSource={data}
+          scroll={{ x: 820 }}
+          onRow={(row) => ({ onClick: () => navigate(String(row.id)), className: "cursor-pointer" })}
+          columns={[
+            { title: "№", dataIndex: "docNumber", width: 130 },
+            { title: t("retailRevaluation.date"), dataIndex: "docDate", render: (v: string) => dayjs(v).format("DD.MM.YYYY HH:mm"), width: 160 },
+            { title: t("retailRevaluation.store"), dataIndex: "warehouseName", ellipsis: true },
+            { title: t("retailRevaluation.total"), dataIndex: "totalAmount", align: "right", render: money, width: 240 },
+            { title: t("retailRevaluation.status"), dataIndex: "statusId", render: (v: number) => <StatusTag statusId={v} />, width: 140 },
+          ]}
+        />
+      </Card>
+    </div>
   );
 }
 
@@ -147,162 +164,200 @@ export function RetailRevaluationEditorPage() {
   };
 
   return (
-    <div className="space-y-3">
-      <Card className="border border-border">
-        <Form layout="vertical" component={false}>
-        <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <div className="mb-1 text-sm">{t("retailRevaluation.date")}</div>
-            <DatePicker showTime format="DD.MM.YYYY HH:mm" value={docDate} disabled={readOnly} onChange={(value) => value && setDocDate(value)} />
+    <Form layout="vertical" component={false}>
+      <div className="w-full space-y-3">
+        <Card className="border border-border p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <div>
+                <div className="text-sm text-secondary-text">{t("retailRevaluation.title")}</div>
+                <div className="text-lg font-semibold">{data?.docNumber ? `№ ${data.docNumber}` : t("payroll.common.newDocument")}</div>
+              </div>
+              {data && <StatusTag statusId={data.statusId} />}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {!readOnly && (
+                <PermissionCard permission={retailRevaluationPermissions.create}>
+                  <Button
+                    loading={busy}
+                    onClick={() =>
+                      void run(async () => {
+                        const savedId = await save();
+                        if (!docId) navigate(`../${savedId}`, { relative: "path", replace: true });
+                        else await refetch();
+                      }, t("retailRevaluation.saved"))
+                    }
+                  >
+                    {t("retailRevaluation.saveDraft")}
+                  </Button>
+                </PermissionCard>
+              )}
+              {!readOnly && (
+                <PermissionCard permission={retailRevaluationPermissions.confirm}>
+                  <Button
+                    type="primary"
+                    loading={busy}
+                    onClick={() =>
+                      void run(async () => {
+                        const savedId = await save();
+                        await $axiosPrivate.post(`${endpoint}/${savedId}/confirm`);
+                        if (!docId) navigate(`../${savedId}`, { relative: "path", replace: true });
+                        else await refetch();
+                      }, t("retailRevaluation.postedMessage"))
+                    }
+                  >
+                    {t("retailRevaluation.post")}
+                  </Button>
+                </PermissionCard>
+              )}
+              {data?.statusId === 2 && (
+                <PermissionCard permission={retailRevaluationPermissions.cancel}>
+                  <Button
+                    danger
+                    loading={busy}
+                    onClick={() =>
+                      modal.confirm({
+                        title: t("retailRevaluation.cancelConfirm"),
+                        okButtonProps: { danger: true },
+                        onOk: () =>
+                          run(async () => {
+                            await $axiosPrivate.post(`${endpoint}/${docId}/cancel`);
+                            await refetch();
+                          }, t("retailRevaluation.cancelledMessage")),
+                      })
+                    }
+                  >
+                    {t("retailRevaluation.cancel")}
+                  </Button>
+                </PermissionCard>
+              )}
+            </div>
           </div>
-          <div className="w-72">
-            <SelectCustom
-              label="retailRevaluation.store"
-              fieldName="warehouseId"
-              path={selectListEndpoints.warehousesSelectList}
-              value={warehouseId}
-              disabled={readOnly}
-              marginBottom="mb-0"
-              onChange={(value) => setWarehouseId(Number(value) || null)}
-            />
-          </div>
-          <div className="min-w-64 flex-1">
-            <div className="mb-1 text-sm">{t("retailRevaluation.comment")}</div>
-            <Input value={comment} disabled={readOnly} onChange={(event) => setComment(event.target.value)} />
-          </div>
-          <div className="flex gap-2">
-            {data && <StatusTag statusId={data.statusId} />}
-            {!readOnly && (
-              <PermissionCard permission={retailRevaluationPermissions.create}>
-                <Button
-                  loading={busy}
-                  onClick={() =>
-                    void run(async () => {
-                      const savedId = await save();
-                      if (!docId) navigate(`../${savedId}`, { relative: "path", replace: true });
-                      else await refetch();
-                    }, t("retailRevaluation.saved"))
-                  }
-                >
-                  {t("retailRevaluation.saveDraft")}
-                </Button>
-              </PermissionCard>
-            )}
-            {!readOnly && (
-              <PermissionCard permission={retailRevaluationPermissions.confirm}>
-                <Button
-                  type="primary"
-                  loading={busy}
-                  onClick={() =>
-                    void run(async () => {
-                      const savedId = await save();
-                      await $axiosPrivate.post(`${endpoint}/${savedId}/confirm`);
-                      if (!docId) navigate(`../${savedId}`, { relative: "path", replace: true });
-                      else await refetch();
-                    }, t("retailRevaluation.postedMessage"))
-                  }
-                >
-                  {t("retailRevaluation.post")}
-                </Button>
-              </PermissionCard>
-            )}
-            {data?.statusId === 2 && (
-              <PermissionCard permission={retailRevaluationPermissions.cancel}>
-                <Button
-                  danger
-                  loading={busy}
-                  onClick={() =>
-                    modal.confirm({
-                      title: t("retailRevaluation.cancelConfirm"),
-                      okButtonProps: { danger: true },
-                      onOk: () =>
-                        run(async () => {
-                          await $axiosPrivate.post(`${endpoint}/${docId}/cancel`);
-                          await refetch();
-                        }, t("retailRevaluation.cancelledMessage")),
-                    })
-                  }
-                >
-                  {t("retailRevaluation.cancel")}
-                </Button>
-              </PermissionCard>
-            )}
-          </div>
-        </div>
-        </Form>
-      </Card>
+        </Card>
 
-      <Card className="border border-border">
-        <Form layout="vertical" component={false}>
-        <Table<RevaluationLine>
-          rowKey={(_, index) => String(index)}
-          size="small"
-          pagination={false}
-          dataSource={lines}
-          columns={[
-            {
-              title: t("retailRevaluation.product"),
-              render: (_, line, index) =>
-                readOnly ? (
-                  line.productName
-                ) : (
-                  <SelectCustom
-                    fieldName={`product-${index}`}
-                    path={selectListEndpoints.productsSelectList}
-                    value={line.productId}
-                    search
-                    marginBottom="mb-0"
+        <Card className="border border-border p-4">
+          <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-[220px_minmax(240px,1fr)_minmax(280px,1.5fr)]">
+            <div>
+              <label className={labelClass}>{t("retailRevaluation.date")}</label>
+              <DatePicker
+                className="w-full"
+                style={fieldHeight}
+                showTime
+                format="DD.MM.YYYY HH:mm"
+                value={docDate}
+                disabled={readOnly}
+                onChange={(value) => value && setDocDate(value)}
+              />
+            </div>
+            <div className={formSelectClass}>
+              <SelectCustom
+                label="retailRevaluation.store"
+                fieldName="warehouseId"
+                path={selectListEndpoints.warehousesSelectList}
+                value={warehouseId}
+                disabled={readOnly}
+                marginBottom="mb-0"
+                onChange={(value) => setWarehouseId(Number(value) || null)}
+              />
+            </div>
+            <div className="md:col-span-2 xl:col-span-1">
+              <label className={labelClass}>{t("retailRevaluation.comment")}</label>
+              <Input style={fieldHeight} value={comment} disabled={readOnly} onChange={(event) => setComment(event.target.value)} />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="overflow-hidden border border-border">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+            <div className="font-semibold">{t("retailRevaluation.linesTitle")}</div>
+            {!readOnly && (
+              <Button icon={<Plus className="size-4" />} onClick={() => setLines((current) => [...current, { productId: null, newPrice: null }])}>
+                {t("retailRevaluation.addLine")}
+              </Button>
+            )}
+          </div>
+          <Table<RevaluationLine>
+            rowKey={(_, index) => String(index)}
+            size="small"
+            pagination={false}
+            dataSource={lines}
+            scroll={{ x: 860 }}
+            columns={[
+              {
+                title: t("retailRevaluation.product"),
+                render: (_, line, index) =>
+                  readOnly ? (
+                    line.productName
+                  ) : (
+                    <div className={cellSelectClass}>
+                      <SelectCustom
+                        fieldName={`product-${index}`}
+                        path={selectListEndpoints.productsSelectList}
+                        value={line.productId}
+                        search
+                        marginBottom="mb-0"
+                        onChange={(value) =>
+                          setLines((current) => current.map((row, i) => (i === index ? { ...row, productId: Number(value) || null } : row)))
+                        }
+                      />
+                    </div>
+                  ),
+              },
+              {
+                title: t("retailRevaluation.newPrice"),
+                width: 190,
+                align: "right",
+                render: (_, line, index) => (
+                  <InputNumber
+                    min={0}
+                    disabled={readOnly}
+                    className="w-full! [&_input]:h-9! [&_input]:text-right!"
+                    value={line.newPrice}
                     onChange={(value) =>
-                      setLines((current) => current.map((row, i) => (i === index ? { ...row, productId: Number(value) || null } : row)))
+                      setLines((current) => current.map((row, i) => (i === index ? { ...row, newPrice: value } : row)))
                     }
                   />
                 ),
-            },
-            {
-              title: t("retailRevaluation.newPrice"),
-              width: 180,
-              render: (_, line, index) => (
-                <InputNumber
-                  min={0}
-                  disabled={readOnly}
-                  className="w-full!"
-                  value={line.newPrice}
-                  onChange={(value) =>
-                    setLines((current) => current.map((row, i) => (i === index ? { ...row, newPrice: value } : row)))
-                  }
-                />
-              ),
-            },
-            { title: t("retailRevaluation.quantity"), dataIndex: "quantity", align: "right", width: 120 },
-            { title: t("retailRevaluation.amount"), dataIndex: "amount", align: "right", width: 160, render: money },
-            {
-              key: "remove",
-              width: 50,
-              render: (_, __, index) =>
-                !readOnly && (
-                  <Button
-                    size="small"
-                    danger
-                    type="text"
-                    icon={<Trash2 className="size-4" />}
-                    onClick={() => setLines((current) => current.filter((_, i) => i !== index))}
-                  />
-                ),
-            },
-          ]}
-        />
-        {!readOnly && (
-          <Button className="mt-2" icon={<Plus className="size-4" />} onClick={() => setLines((current) => [...current, { productId: null, newPrice: null }])}>
-            {t("retailRevaluation.addLine")}
-          </Button>
-        )}
-        {data && data.statusId === 2 && (
-          <div className="mt-2 text-right font-semibold">
-            {t("retailRevaluation.total")}: {money(data.totalAmount)}
-          </div>
-        )}
-        </Form>
-      </Card>
-    </div>
+              },
+              {
+                title: t("retailRevaluation.quantity"),
+                dataIndex: "quantity",
+                align: "right",
+                width: 140,
+                render: (value?: number) => value ?? "—",
+              },
+              {
+                title: t("retailRevaluation.amount"),
+                dataIndex: "amount",
+                align: "right",
+                width: 170,
+                render: (value?: number) => (value == null ? "—" : money(value)),
+              },
+              {
+                key: "remove",
+                width: 52,
+                align: "center",
+                render: (_, __, index) =>
+                  !readOnly && (
+                    <Button
+                      size="small"
+                      danger
+                      type="text"
+                      icon={<Trash2 className="size-4" />}
+                      onClick={() => setLines((current) => current.filter((_, i) => i !== index))}
+                    />
+                  ),
+              },
+            ]}
+          />
+          {data && data.statusId === 2 && (
+            <div className="flex justify-end gap-3 border-t border-border px-4 py-3 font-semibold">
+              <span>{t("retailRevaluation.total")}:</span>
+              <span>{money(data.totalAmount)}</span>
+            </div>
+          )}
+        </Card>
+      </div>
+    </Form>
   );
 }

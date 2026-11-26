@@ -8,6 +8,7 @@ import RelationshipsWidget from "../../../components/RelationshipsWidget";
 import TaxSummaryWidget from "../../../components/TaxSummaryWidget";
 import TaxBenefitsWidget from "../../../components/TaxBenefitsWidget";
 import OrganizationHealthWidget from "../../../components/OrganizationHealthWidget";
+import AslBelgiWidget from "../../../components/AslBelgiWidget";
 import UnavailableWidget from "../../../components/UnavailableWidget";
 import LowStockAlert from "../../../components/LowStockAlert";
 import { useDashboard } from "../../../hooks/useDashboard";
@@ -61,6 +62,7 @@ export default function DashboardPage() {
         <div className="space-y-5">
           <LowStockAlert />
           <OrganizationHealthWidget />
+          <AslBelgiWidget />
           <TaxSummaryWidget summary={data.tax} />
           <TaxBenefitsWidget />
           <CashSummaryWidget summary={data.cash} />

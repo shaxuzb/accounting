@@ -7,6 +7,10 @@ export type DrillSide = "debit" | "credit";
 
 export interface DrillEntry {
   id: number;
+  /** The account of the entry on this account's side (the subaccount it is kept on). */
+  accountNumber: string | null;
+  /** A storno, or the posting a storno took back (shown only when asked). */
+  isReversal: boolean;
   postingDate: string;
   journalNumber: string | null;
   documentNumber: string | null;
@@ -32,6 +36,8 @@ export interface DrillLedger {
   accountId: number;
   accountCode: string;
   accountName: string;
+  /** Active 1, passive 2, active-passive 3 …: the side its balance is shown on. */
+  accountTypeId: number | null;
   openingBalance: number;
   closingBalance: number;
   totalDebit: number;
@@ -53,6 +59,7 @@ export interface DrillLedgerParams {
   subkontoTypeId?: number | null;
   entityId?: number | null;
   search?: string;
+  showReversals?: boolean;
   page: number;
   pageSize: number;
 }

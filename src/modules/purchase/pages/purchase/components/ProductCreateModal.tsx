@@ -1,6 +1,6 @@
 import { Button, Col, Form, Modal, Row, Switch } from "antd";
 import { useFormik } from "formik";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import * as Yup from "yup";
@@ -8,6 +8,8 @@ import InputText from "@/components/fields/InputText";
 import SelectCustom from "@/components/fields/SelectCustom";
 import { $axiosPrivate } from "@/services/AxiosService";
 import { selectListEndpoints } from "@/shared/constants/selectLists";
+import MxikField, { MxikPackageSelect } from "@/shared/mxik/MxikField";
+import { mxikProductPatch, unitIdOfPackage, useMxikUnits, type MxikItem, type MxikPackage } from "@/shared/mxik/mxik";
 import type { PurchaseImportRow } from "../types/type";
 import { getRowMxik } from "../utils/purchaseImport";
 
@@ -21,6 +23,8 @@ interface ProductCreateModalProps {
 interface ProductCreateForm {
   name: string;
   mxik: string;
+  packageCode: string;
+  packageName: string;
   productGroupId: number | null;
   unitId: number | null;
   isPieceTracked: boolean;
@@ -35,6 +39,8 @@ const getInitialValues = (
     initialRow?.product ||
     "",
   mxik: getRowMxik(initialRow),
+  packageCode: "",
+  packageName: "",
   productGroupId: null,
   unitId: initialRow?.unitId ?? null,
   isPieceTracked: Boolean(initialRow?.isPieceTracked),
@@ -47,6 +53,8 @@ export default function ProductCreateModal({
   onCreated,
 }: ProductCreateModalProps) {
   const { t } = useTranslation();
+  const { data: mxikUnits = [] } = useMxikUnits();
+  const [mxikPackages, setMxikPackages] = useState<MxikPackage[]>([]);
   const productCreateSchema = Yup.object({
     name: Yup.string().trim().required(t("purchase.messages.productNameRequired")),
     mxik: Yup.string().trim().required(t("purchase.messages.mxikRequired")),
@@ -66,12 +74,15 @@ export default function ProductCreateModal({
           unitId: values.unitId,
           name: values.name.trim(),
           mxik: values.mxik.trim(),
+          packageCode: values.packageCode || null,
+          packageName: values.packageName || null,
           barcode: null,
           description: "",
           isService: false,
           isPieceTracked: values.isPieceTracked,
         });
         toast.success(t("purchase.messages.productCreated"));
+        setMxikPackages([]);
         formik.resetForm();
         onClose();
         onCreated();
@@ -87,7 +98,17 @@ export default function ProductCreateModal({
     void setFormValues(getInitialValues(initialRow), false);
   }, [initialRow, open, setFormValues]);
 
+  const applyMxik = (item: MxikItem) => {
+    setMxikPackages(item.packages);
+    void formik.setValues((current) => ({
+      ...current,
+      ...mxikProductPatch(item, current, mxikUnits),
+      isPieceTracked: item.requiresMarking ? true : current.isPieceTracked,
+    }));
+  };
+
   const handleClose = () => {
+    setMxikPackages([]);
     formik.resetForm();
     onClose();
   };
@@ -111,8 +132,24 @@ export default function ProductCreateModal({
             />
           </Col>
           <Col span={24}>
-            <InputText label="purchase.fields.mxik" fieldName="mxik" formik={formik} />
+            <MxikField label="purchase.fields.mxik" formik={formik} onResolved={applyMxik} />
           </Col>
+          {mxikPackages.length > 1 && (
+            <Col span={24}>
+              <MxikPackageSelect
+                packages={mxikPackages}
+                value={formik.values.packageCode}
+                onChange={(pack) =>
+                  void formik.setValues((current) => ({
+                    ...current,
+                    packageCode: pack.code,
+                    packageName: pack.name,
+                    unitId: unitIdOfPackage(pack, mxikUnits) ?? current.unitId,
+                  }))
+                }
+              />
+            </Col>
+          )}
           <Col span={24} className="relative">
             <SelectCustom
               path={selectListEndpoints.productGroupsSelectList}

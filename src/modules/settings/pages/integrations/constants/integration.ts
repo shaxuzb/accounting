@@ -1,7 +1,7 @@
 import type { IntegrationDefinition } from "../types/type";
 
-// Telegram/Instagram/Email and the Asl Belgisi "connect" were placeholders (the connection was
-// only kept in the browser); they come back here once the server really connects them.
+// Telegram/Instagram/Email were placeholders (the connection was only kept in the browser);
+// they come back here once the server really connects them.
 export const integrationDefinitions: IntegrationDefinition[] = [
   {
     code: "EDO",
@@ -10,6 +10,14 @@ export const integrationDefinitions: IntegrationDefinition[] = [
     domain: "DIDOX / EDOCS / FAKTURA",
     logoClassName: "bg-blue-600 text-white",
     logo: "EDO",
+  },
+  {
+    code: "ASLBELGI",
+    nameKey: "settings.integrations.items.aslBelgi.name",
+    descriptionKey: "settings.integrations.items.aslBelgi.description",
+    domain: "aslbelgisi.uz",
+    logoClassName: "bg-emerald-600 text-white",
+    logo: "AB",
   },
   {
     code: "ONEC",

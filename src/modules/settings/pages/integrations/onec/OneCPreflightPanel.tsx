@@ -10,6 +10,7 @@ import {
   useCheckOneCPreflight,
   useOneCOurAccounts,
   useOneCPreflight,
+  useReopenOneCPreflight,
   useResolveOneCPreflight,
   type OneCPreflightAction,
   type OneCPreflightItem,
@@ -58,12 +59,14 @@ const actionsOf = (category: string): OneCPreflightAction[] => {
       return ["PICK_ACCOUNT", "EXCLUDE"];
     case "DISMISSAL_GROUND":
       return ["PICK_GROUND"];
+    case "SYNC_CONFLICT":
+      return ["TAKE_1C", "KEEP_OURS"];
     default:
       return ["EXCLUDE"];
   }
 };
 
-function Settle({ runId, item }: { runId: number; item: OneCPreflightItem }) {
+function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightItem; onDone?: () => void }) {
   const { t } = useTranslation();
   const actions = actionsOf(item.category);
   const needsAccount = actions.includes("MAP_ACCOUNT") || actions.includes("PICK_ACCOUNT");
@@ -76,12 +79,28 @@ function Settle({ runId, item }: { runId: number; item: OneCPreflightItem }) {
     resolve.mutate(
       { runId, findingId: item.id, action, value: chosen },
       {
-        onSuccess: () => toast.success(t(`${F}.settled`)),
+        onSuccess: () => {
+          toast.success(t(`${F}.settled`));
+          onDone?.();
+        },
         onError: (error) => toast.error(errorText(error, t(`${T}.error`))),
       },
     );
 
   const picker = actions.find((action) => action !== "EXCLUDE");
+  if (actions.includes("TAKE_1C"))
+    return (
+      <Space wrap>
+        <Popconfirm title={t(`${F}.sync.takeConfirm`)} onConfirm={() => send("TAKE_1C")}>
+          <Button type="primary" loading={resolve.isPending}>
+            {t(`${F}.sync.take`)}
+          </Button>
+        </Popconfirm>
+        <Button loading={resolve.isPending} onClick={() => send("KEEP_OURS")}>
+          {t(`${F}.sync.keep`)}
+        </Button>
+      </Space>
+    );
   return (
     <Space wrap>
       {picker === "MAP_ACCOUNT" || picker === "PICK_ACCOUNT" ? (
@@ -133,13 +152,113 @@ function Settle({ runId, item }: { runId: number; item: OneCPreflightItem }) {
   );
 }
 
+/** The decision as it was stored ({ action, value, by }). */
+const decisionOf = (item: OneCPreflightItem): { action?: OneCPreflightAction; value?: string | null } => {
+  if (!item.resolution) return {};
+  try {
+    return JSON.parse(item.resolution) as { action?: OneCPreflightAction; value?: string | null };
+  } catch {
+    return {};
+  }
+};
+
+/** A settled issue: what was decided, in words, and — before the import — the way to change or take it back. */
+function Decision({ runId, item, editable }: { runId: number; item: OneCPreflightItem; editable: boolean }) {
+  const { t } = useTranslation();
+  const { action, value } = decisionOf(item);
+  const needsAccount = action === "MAP_ACCOUNT" || action === "PICK_ACCOUNT";
+  const ourAccounts = useOneCOurAccounts(needsAccount);
+  const branches = useBankBranches(action === "PICK_BANK");
+  const reopen = useReopenOneCPreflight();
+  const [changing, setChanging] = useState(false);
+
+  const excluded = item.evidence.filter((row) => row.objectId !== null && item.related.includes(row.objectId));
+  const account = needsAccount ? ourAccounts.data?.find((row) => String(row.id) === value) : undefined;
+  const branch = action === "PICK_BANK" ? branches.data?.find((row) => String(row.id) === value) : undefined;
+
+  const what = (() => {
+    switch (action) {
+      case "EXCLUDE":
+        return (
+          <div>
+            <div>{t(`${F}.decision.excluded`, { count: item.related.length })}</div>
+            {excluded.length > 0 && (
+              <ul className="m-0 mt-1 pl-5">
+                {excluded.map((row, index) => (
+                  <li key={`${row.objectId}-${index}`}>
+                    {row.document}
+                    {row.date ? ` — ${formatDate(row.date, "DD.MM.YYYY")}` : ""}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-1 text-secondary-text">{t(`${F}.decision.excludedHint`)}</div>
+          </div>
+        );
+      case "MAP_ACCOUNT":
+        return t(`${F}.decision.mapAccount`, { account: account ? `${account.number} ${account.name}` : `#${value}` });
+      case "PICK_ACCOUNT":
+        return t(`${F}.decision.pickAccount`, { account: account ? `${account.number} ${account.name}` : `#${value}` });
+      case "PICK_BANK":
+        return t(`${F}.decision.pickBank`, { bank: branch ? `${branch.mfo} — ${branch.name}` : `#${value}` });
+      case "PICK_GROUND":
+        return t(`${F}.decision.pickGround`, { ground: value ? t(`${F}.grounds.${value}`) : "" });
+      case "TAKE_1C":
+        return t(`${F}.decision.take1c`);
+      case "KEEP_OURS":
+        return t(`${F}.decision.keepOurs`);
+      default:
+        return null;
+    }
+  })();
+
+  // an account or a bank chosen is changed by choosing another; the rest may also be taken back
+  const canUndo = action === "EXCLUDE" || action === "PICK_ACCOUNT" || action === "PICK_GROUND" || action === "TAKE_1C" || action === "KEEP_OURS";
+  return (
+    <div className="space-y-2">
+      <Alert
+        type="success"
+        showIcon
+        message={t(`${F}.settledAt`, { date: formatDate(item.resolvedAt, "DD.MM.YYYY HH:mm") })}
+        description={what}
+      />
+      {editable && (
+        <Space wrap>
+          <Button onClick={() => setChanging((open) => !open)}>{t(changing ? `${F}.decision.keep` : `${F}.decision.change`)}</Button>
+          {canUndo && (
+            <Popconfirm
+              title={t(`${F}.decision.undoConfirm`)}
+              onConfirm={() =>
+                reopen.mutate(
+                  { runId, findingId: item.id },
+                  {
+                    onSuccess: () => toast.success(t(`${F}.decision.undone`)),
+                    onError: (error) => toast.error(errorText(error, t(`${T}.error`))),
+                  },
+                )
+              }
+            >
+              <Button danger loading={reopen.isPending}>
+                {t(`${F}.decision.undo`)}
+              </Button>
+            </Popconfirm>
+          )}
+        </Space>
+      )}
+      {editable && changing && <Settle runId={runId} item={item} onDone={() => setChanging(false)} />}
+    </div>
+  );
+}
+
 /** «Hal qilish kerak»: what the import waits for, each with its proof and the way to settle it. */
 export function PreflightTab({ runId, version, editable, onOpen }: { runId: number; version: string; editable: boolean; onOpen: (id: number) => void }) {
   const { t } = useTranslation();
   const preflight = useOneCPreflight(runId, version, true);
   const check = useCheckOneCPreflight();
   const items = preflight.data?.items ?? [];
-  const open = items.filter((item) => !item.resolvedAt);
+  const open = items.filter((item) => !item.resolvedAt && item.blocking);
+  // what 1C itself did and comes over as it is: told, nothing to decide
+  const notes = items.filter((item) => !item.resolvedAt && !item.blocking);
   const settled = items.filter((item) => item.resolvedAt);
 
   const card = (item: OneCPreflightItem) => ({
@@ -160,14 +279,9 @@ export function PreflightTab({ runId, version, editable, onOpen }: { runId: numb
       <div className="space-y-3">
         {item.explanation && <p className="m-0 text-sm">{item.explanation}</p>}
         {item.resolvedAt ? (
-          <Alert
-            type="success"
-            showIcon
-            message={t(`${F}.settledAt`, { date: formatDate(item.resolvedAt, "DD.MM.YYYY HH:mm") })}
-            description={item.resolution ?? undefined}
-          />
+          <Decision runId={runId} item={item} editable={editable} />
         ) : (
-          editable && <Settle runId={runId} item={item} />
+          editable && item.blocking && <Settle runId={runId} item={item} />
         )}
         <EvidenceTable rows={item.evidence} onOpen={onOpen} />
       </div>
@@ -198,6 +312,12 @@ export function PreflightTab({ runId, version, editable, onOpen }: { runId: numb
       ) : (
         <>
           {open.length > 0 && <Collapse items={open.map(card)} />}
+          {notes.length > 0 && (
+            <div className="space-y-2">
+              <div className="text-sm text-secondary-text">{t(`${F}.notesList`, { count: notes.length })}</div>
+              <Collapse items={notes.map(card)} />
+            </div>
+          )}
           {settled.length > 0 && (
             <div className="space-y-2">
               <div className="text-sm text-secondary-text">{t(`${F}.settledList`, { count: settled.length })}</div>

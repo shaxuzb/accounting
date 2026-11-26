@@ -1,4 +1,4 @@
-import { Tabs } from "antd";
+import ScrollTabs from "@/shared/components/ScrollTabs";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAppSelector } from "@/store/hooks";
@@ -39,16 +39,15 @@ export default function AccountingReportTabs() {
     tabs[0].key;
   const reportsPath = location.pathname.replace(/\/[^/]+\/?$/, "");
 
+  // more reports than fit a narrow screen: the row scrolls, the chosen one comes to its middle
   return (
-    <Tabs
-      type="card"
+    <ScrollTabs
       activeKey={activeKey}
       onChange={(key) => navigate(`${reportsPath}/${key}`)}
       items={visible.map((tab) => ({
         key: tab.key,
         label: t(tab.labelKey),
       }))}
-      className="[&_.ant-tabs-nav]:mb-0! [&_.ant-tabs-nav]:rounded-xl  [&_.ant-tabs-nav]:border-border [&_.ant-tabs-nav]:bg-card [&_.ant-tabs-nav]:p-2 [&_.ant-tabs-nav]:before:border-0! [&_.ant-tabs-tab]:rounded-lg! [&_.ant-tabs-tab]:border-0! [&_.ant-tabs-tab]:bg-transparent! [&_.ant-tabs-tab]:px-3! [&_.ant-tabs-tab]:py-2! [&_.ant-tabs-tab-btn]:text-secondary-text [&_.ant-tabs-tab-active]:bg-brand! [&_.ant-tabs-tab-active_.ant-tabs-tab-btn]:text-on-brand!"
     />
   );
 }

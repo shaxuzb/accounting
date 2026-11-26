@@ -70,6 +70,7 @@ import { payrollComponentPermissions } from "./pages/payrollComponents/constants
 import { payrollTaxDefinitionPermissions } from "./pages/payrollTaxDefinitions/constants/permissions";
 const EdoWorkspacePage = lazy(() => import("./pages/integrations/edo/screens/EdoWorkspacePage"));
 const OneCPage = lazy(() => import("./pages/integrations/onec/OneCPage"));
+const AslBelgiPage = lazy(() => import("./pages/integrations/aslbelgi/AslBelgiPage"));
 const OneCPreviewPage = lazy(() => import("./pages/integrations/onec/OneCPreviewPage"));
 const EdoInboxPage = lazy(() => import("./pages/integrations/edo/screens/EdoInboxPage"));
 const EsfReconciliationPage = lazy(() => import("./pages/integrations/edo/screens/EsfReconciliationPage"));
@@ -168,6 +169,15 @@ const sectionRoutes: RouteObject[] = [
         withEimzo(withEdoSession(<IntegrationsPage />)),
         integrationPermissions.view,
       ),
+    },
+    {
+      path: "integrations/asl-belgi",
+      handle: {
+        title: "settings.integrations.items.aslBelgi.name",
+        showBack: true,
+        backTo: "..",
+      },
+      element: withPermission(<AslBelgiPage />, integrationPermissions.view),
     },
     {
       path: "integrations/onec",

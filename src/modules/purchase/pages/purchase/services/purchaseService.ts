@@ -77,9 +77,11 @@ export const purchaseService = {
     $axiosPrivate
       .put<PurchaseDetailData>(endpoints.update(id), payload)
       .then((res) => res.data),
-  confirm: (id: string | number) =>
+  confirm: (id: string | number, markingOverrideReason?: string) =>
     $axiosPrivate
-      .put<PurchaseDetailData>(endpoints.confirm(id))
+      .put<PurchaseDetailData>(endpoints.confirm(id), undefined, {
+        params: markingOverrideReason ? { markingOverrideReason } : undefined,
+      })
       .then((res) => res.data),
   cancel: (id: string | number) =>
     $axiosPrivate

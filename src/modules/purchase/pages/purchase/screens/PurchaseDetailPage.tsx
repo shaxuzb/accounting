@@ -1,3 +1,4 @@
+import PurchaseEsfButton from "../components/PurchaseEsfButton";
 import { useVatPayer } from "@/shared/hooks/useVatPayer";
 import CreateReturnButton from "@/modules/returns/CreateReturnButton";
 import CreateCorrectionButton from "@/modules/corrections/CreateCorrectionButton";
@@ -35,6 +36,8 @@ import { customDate, generateKeyTable, numberSpacing } from "@/utils/utils";
 import { purchasePermissions } from "../constants/permissions";
 import { useCancelPurchase } from "../hooks/useCancelPurchase";
 import { useConfirmPurchase } from "../hooks/useConfirmPurchase";
+import { usePurchaseMarkingGate } from "../hooks/usePurchaseMarkingGate";
+import { checkPurchaseMarkings } from "../markingCheck";
 import { useGetDetailPurchase } from "../hooks/useGetDetailPurchase";
 import LineClampCell from "@/components/widget/text/LineClampCell";
 import PurchaseEditor from "./PurchaseEditorPage";
@@ -80,6 +83,7 @@ const PurchaseDetailPage = () => {
     Number(params.id),
   );
   const confirmMutation = useConfirmPurchase(Number(params.id));
+  const { handleBlocked, markingGateModal } = usePurchaseMarkingGate();
   const cancelMutation = useCancelPurchase(Number(params.id));
   const isDraft = data?.statusId === 1;
   const isPosted = data?.statusId === 2;
@@ -249,6 +253,7 @@ const PurchaseDetailPage = () => {
   }
   return (
     <div className="">
+      {markingGateModal}
       <div className="mt-2 space-y-4">
         <DocumentSummary>
           <DocumentSummaryItem
@@ -299,6 +304,7 @@ const PurchaseDetailPage = () => {
               statusName={data?.statusName}
             />
             <div className="ml-auto flex items-center gap-2">
+              {data && <PurchaseEsfButton purchaseId={data.id} />}
               {data && <TradePrintButton source="purchase" documentId={Number(data.id)} />}
               {data && (
                 <DocumentContractButton
@@ -314,10 +320,20 @@ const PurchaseDetailPage = () => {
                     loading={confirmMutation.isPending}
                     onClick={async () => {
                       try {
-                        await confirmMutation.mutateAsync();
+                        await confirmMutation.mutateAsync(undefined);
                         toast.success(t("purchase.messages.confirmed"));
                       } catch (error) {
-                        errorHandlers(error);
+                        if (
+                          !handleBlocked(
+                            error,
+                            () => checkPurchaseMarkings(Number(params.id)),
+                            async (reason) => {
+                              await confirmMutation.mutateAsync(reason);
+                              toast.success(t("purchase.messages.confirmed"));
+                            },
+                          )
+                        )
+                          errorHandlers(error);
                       }
                     }}
                   >

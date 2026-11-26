@@ -1,7 +1,7 @@
-import { Alert, Button, Input, Modal, Select } from "antd";
+import { Alert, Button, Input, Modal } from "antd";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useEimzo, type ICertificate } from "@/features/eimzo";
+import { useEimzo } from "@/features/eimzo";
 import toast from "react-hot-toast";
 import { errorHandlers } from "@/utils/helpers/errorHandlers";
 import { useRejectEdoInbox } from "../hooks";
@@ -12,6 +12,7 @@ import {
 } from "../utils/idempotency";
 import { createEimzoSignature } from "../utils/eimzoSignature";
 import { getEimzoSigningDataBase64 } from "../utils/signingPayload";
+import EimzoCertificateSelect from "./EimzoCertificateSelect";
 
 export default function EdoRejectModal({
   open,
@@ -84,11 +85,6 @@ export default function EdoRejectModal({
     }
   };
 
-  const certificateOptions = certificates.map((certificate: ICertificate) => ({
-    value: certificate.serialNumber,
-    label: `${certificate.ownerName || certificate.CN} — ${certificate.serialNumber}`,
-  }));
-
   return (
     <Modal maskClosable={false}
       open={open}
@@ -122,14 +118,7 @@ export default function EdoRejectModal({
           <label className="mb-2 block text-sm font-medium">
             {t("settings.integrations.eimzo.selectCertificate")} *
           </label>
-          <Select
-            className="w-full"
-            value={selectedSerial}
-            onChange={setSelectedSerial}
-            options={certificateOptions}
-            showSearch
-            optionFilterProp="label"
-          />
+          <EimzoCertificateSelect certificates={certificates} value={selectedSerial} onChange={setSelectedSerial} />
         </div>
         <div className="flex justify-end gap-2 border-t border-border pt-4">
           <Button disabled={rejectMutation.isPending} onClick={onClose}>

@@ -79,6 +79,8 @@ export type PurchaseImportHeaderDraft = Pick<
 // Swagger DTO — PurchaseDocCreateDto
 export interface PurchaseCreatePayload extends PurchaseDocumentPayload {
   processingMode: PurchaseProcessingMode;
+  /** Why codes that failed the ASL BELGISI check are posted all the same. */
+  markingOverrideReason?: string;
 }
 
 export type PurchaseUpdatePayload = PurchaseDocumentPayload;

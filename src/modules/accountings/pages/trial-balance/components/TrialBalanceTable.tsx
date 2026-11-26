@@ -11,6 +11,7 @@ import {
   usePersistedState,
   useScopedStorageKey,
 } from "@/shared/persistence/usePersistedState";
+import { useLinkHighlight } from "@/shared/hooks/useLinkHighlight";
 import { numberSpacing } from "@/utils/utils";
 import type {
   TrialBalanceItem,
@@ -44,6 +45,11 @@ const financialColumnKeys: FinancialColumnKey[] = [
 ];
 
 const money = (value: number) => numberSpacing(value, undefined, true);
+/**
+ * A balance below zero stands on its account's own side with a minus, in red, as 1C shows it
+ * (an active account's in the debit, a passive one's in the credit).
+ */
+const balanceTone = (value: number, tone: string) => (value < 0 ? "text-red-600" : tone);
 /** The side a turnover cell opens; a balance cell opens the whole account. */
 const sideOf = (key: FinancialColumnKey): DrillSide | null =>
   key === "periodDebit" ? "debit" : key === "periodCredit" ? "credit" : null;
@@ -92,7 +98,7 @@ export default function TrialBalanceTable({ result, filters, loading }: Props) {
         align: "right",
         width: 155,
         render: (value) => (
-          <span className="text-success tabular-nums">{money(value)}</span>
+          <span className={`${balanceTone(value, "text-success")} tabular-nums`}>{money(value)}</span>
         ),
       },
       openingCredit: {
@@ -103,7 +109,7 @@ export default function TrialBalanceTable({ result, filters, loading }: Props) {
         align: "right",
         width: 155,
         render: (value) => (
-          <span className="text-warning tabular-nums">{money(value)}</span>
+          <span className={`${balanceTone(value, "text-warning")} tabular-nums`}>{money(value)}</span>
         ),
       },
       periodDebit: {
@@ -136,7 +142,7 @@ export default function TrialBalanceTable({ result, filters, loading }: Props) {
         align: "right",
         width: 165,
         render: (value) => (
-          <span className="font-medium text-success tabular-nums">
+          <span className={`font-medium ${balanceTone(value, "text-success")} tabular-nums`}>
             {money(value)}
           </span>
         ),
@@ -149,7 +155,7 @@ export default function TrialBalanceTable({ result, filters, loading }: Props) {
         align: "right",
         width: 165,
         render: (value) => (
-          <span className="font-medium text-warning tabular-nums">
+          <span className={`font-medium ${balanceTone(value, "text-warning")} tabular-nums`}>
             {money(value)}
           </span>
         ),
@@ -198,6 +204,20 @@ export default function TrialBalanceTable({ result, filters, loading }: Props) {
     [flatBalanceRows],
   );
   const expandedKeys = groupIds.filter((id) => !(collapsed ?? []).includes(id));
+
+  // ?highlight=5710 (a dashboard finding): the account's groups opened, its row flashed
+  const { flashing } = useLinkHighlight(flatBalanceRows.length > 0, (numbers) => {
+    const byId = new Map(flatBalanceRows.map((item) => [item.accountId, item]));
+    const ancestors = new Set<number>();
+    for (const target of flatBalanceRows.filter((item) => numbers.includes(item.accountNumber))) {
+      let parent = target.parentAccountId;
+      while (parent && byId.has(parent)) {
+        ancestors.add(parent);
+        parent = byId.get(parent)?.parentAccountId;
+      }
+    }
+    if (ancestors.size > 0) setCollapsed((current) => (current ?? []).filter((id) => !ancestors.has(id)));
+  });
   const rowNumbers = useMemo(() => {
     const numbers = new Map<number, number>();
     balanceRows.forEach((item, index) => numbers.set(item.accountId, index + 1));
@@ -286,7 +306,8 @@ export default function TrialBalanceTable({ result, filters, loading }: Props) {
   };
 
   return (
-    <Card className="overflow-hidden border border-border shadow-sm">
+    // not clipped: a clipping box would hold the sticky column titles inside it
+    <Card className="overflow-visible! border border-border shadow-sm">
       <div className="flex flex-col gap-3 border-b border-border px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <div className="text-base font-semibold text-text">
@@ -371,9 +392,16 @@ export default function TrialBalanceTable({ result, filters, loading }: Props) {
                 : [...list, record.accountId];
             }),
         }}
-        rowClassName={(record) => (record.isGroup ? "bg-surface-muted font-semibold" : "")}
+        onRow={(record) => ({ "data-flash": record.accountNumber }) as React.HTMLAttributes<HTMLElement>}
+        rowClassName={(record) =>
+          [record.isGroup ? "bg-surface-muted font-semibold" : "", flashing(record.accountNumber) ? "row-flash" : ""]
+            .filter(Boolean)
+            .join(" ")
+        }
         size="middle"
         scroll={{ x: 1400 }}
+        // the column titles stay at the top while the accounts scroll under them
+        sticky={{ offsetHeader: 0 }}
         locale={{
           emptyText: <Empty description={t("app.trial.resultEmpty")} />,
         }}

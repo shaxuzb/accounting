@@ -1,11 +1,13 @@
 import { Button, Col, Form, Modal, Row, Select, Switch } from "antd";
 import { useFormik } from "formik";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import InputText from "@/components/fields/InputText";
 import SelectCustom from "@/components/fields/SelectCustom";
 import { selectListEndpoints } from "@/shared/constants/selectLists";
+import MxikField, { MxikPackageSelect } from "@/shared/mxik/MxikField";
+import { mxikProductPatch, unitIdOfPackage, useMxikUnits, type MxikItem, type MxikPackage } from "@/shared/mxik/mxik";
 import { accountLabel, useProductKinds } from "@/shared/productAccounts";
 import { productItemSchema } from "../types/schema";
 import type { ProductItem, ProductTypeForm } from "../types/type";
@@ -58,6 +60,8 @@ export default function ProductItemModal({
   const isService = formik.values.isService;
   const { data: kinds = [], isLoading: kindsLoading } = useProductKinds();
   const stockKinds = kinds.filter((kind) => !kind.isService);
+  const { data: mxikUnits = [] } = useMxikUnits();
+  const [mxikPackages, setMxikPackages] = useState<MxikPackage[]>([]);
 
   const productFormik = useFormik<ProductItem>({
     initialValues: emptyProductItem(isService),
@@ -108,7 +112,18 @@ export default function ProductItemModal({
 
   const selectedKind = kinds.find((kind) => kind.id === (productFormik.values.productKindId ?? GOODS_KIND_ID));
 
+  const applyMxik = (item: MxikItem) => {
+    setMxikPackages(item.packages);
+    void productFormik.setValues((current) => ({
+      ...current,
+      ...mxikProductPatch(item, current, mxikUnits),
+      // the classifier marks the code as one whose goods carry a marking
+      isPieceTracked: !isService && item.requiresMarking ? true : current.isPieceTracked,
+    }));
+  };
+
   const handleClose = () => {
+    setMxikPackages([]);
     productFormik.resetForm();
     onClearEdit();
     onClose();
@@ -163,26 +178,41 @@ export default function ProductItemModal({
             />
           </Col> */}
           <Col span={24} md={12}>
-            <InputText
-              label="products.fields.mxik"
-              formik={productFormik}
-              fieldName="mxik"
-            />
+            <MxikField label="products.fields.mxik" formik={productFormik} onResolved={applyMxik} />
           </Col>
-          <Col span={24} md={6}>
-            <InputText
-              label="products.fields.packageCode"
-              formik={productFormik}
-              fieldName="packageCode"
-            />
-          </Col>
-          <Col span={24} md={6}>
-            <InputText
-              label="products.fields.packageName"
-              formik={productFormik}
-              fieldName="packageName"
-            />
-          </Col>
+          {mxikPackages.length > 1 ? (
+            <Col span={24} md={12}>
+              <MxikPackageSelect
+                packages={mxikPackages}
+                value={productFormik.values.packageCode}
+                onChange={(pack) =>
+                  void productFormik.setValues((current) => ({
+                    ...current,
+                    packageCode: pack.code,
+                    packageName: pack.name,
+                    unitId: unitIdOfPackage(pack, mxikUnits) ?? current.unitId,
+                  }))
+                }
+              />
+            </Col>
+          ) : (
+            <>
+              <Col span={24} md={6}>
+                <InputText
+                  label="products.fields.packageCode"
+                  formik={productFormik}
+                  fieldName="packageCode"
+                />
+              </Col>
+              <Col span={24} md={6}>
+                <InputText
+                  label="products.fields.packageName"
+                  formik={productFormik}
+                  fieldName="packageName"
+                />
+              </Col>
+            </>
+          )}
           {/* <Col span={24} md={12}>
             <InputText
               label="SAP kod"

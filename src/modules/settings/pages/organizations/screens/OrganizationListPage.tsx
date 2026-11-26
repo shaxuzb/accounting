@@ -15,6 +15,7 @@ import SearchFilter from "@/components/ui/filters/SearchFilter";
 import { useGetListOrganizations } from "../hooks";
 import OrganizationAddEditPage from "./OrganizationAddEditPage";
 import { useState } from "react";
+import { useLinkHighlight } from "@/shared/hooks/useLinkHighlight";
 
 
 
@@ -89,6 +90,14 @@ export default function OrganizationListPage() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
+  // ?highlight=org:2,oked,legalForm (a dashboard finding): the card opened, those fields flashed
+  const { keys: flashKeys } = useLinkHighlight(Boolean(data), (keys) => {
+    const org = Number(keys.find((key) => key.startsWith("org:"))?.slice(4));
+    if (org) {
+      setEditId(org);
+      setIsEditOpen(true);
+    }
+  });
 
   return (
     <div className="w-full">
@@ -116,7 +125,7 @@ export default function OrganizationListPage() {
         />
       </Card>
       <OrganizationAddEditPage open={isAddOpen} onClose={() => setIsAddOpen(false)} />
-      <OrganizationAddEditPage open={isEditOpen} onClose={() => { setIsEditOpen(false); setEditId(null); }} id={editId} />
+      <OrganizationAddEditPage open={isEditOpen} onClose={() => { setIsEditOpen(false); setEditId(null); }} id={editId} flash={flashKeys} />
     </div>
   );
 }

@@ -1357,6 +1357,7 @@
       "kindEntrepreneur": "Yakka tartibdagi tadbirkor (YaTT)",
       "isResident": "Rezident",
       "pinfl": "JShShIR",
+      "oked": "IFUT (OKED)",
       "legalForm": "Tashkiliy-huquqiy shakl",
       "vatRegistrationCode": "QQS to'lovchisi reg. kodi",
       "actualAddress": "Haqiqiy manzil",
@@ -1489,6 +1490,7 @@
           "settled": "Hal qilindi",
           "settledAt": "Hal qilindi: {{date}}",
           "settledList": "Hal qilinganlar ({{count}})",
+          "notesList": "Ma'lumot uchun: 1C dagidek ko'chiriladi ({{count}})",
           "chooseAccount": "Bizdagi schyotni tanlang",
           "chooseBank": "Bank filialini tanlang (MFO)",
           "chooseGround": "Bo'shatish asosini tanlang",
@@ -1496,6 +1498,21 @@
           "exclude": "Importdan chiqarish ({{count}})",
           "excludeConfirm": "{{count}} ta hujjat importdan chiqarilsinmi? Ular bizga ko'chmaydi.",
           "importBlocked": "Avval «Hal qilish kerak» dagi {{count}} ta masalani hal qiling.",
+          "decision": {
+            "excluded": "Importdan chiqarildi: {{count}} ta hujjat",
+            "excludedHint": "Bu hujjatlar bizga ko'chirilmaydi; 1C dagi boshqa hujjatlar odatdagidek import qilinadi.",
+            "mapAccount": "1C schyoti bizdagi schyotga moslandi: {{account}}",
+            "pickAccount": "Hisobga olish schyoti tanlandi: {{account}}",
+            "pickBank": "Bank filiali tanlandi: {{bank}}",
+            "pickGround": "Bo'shatish asosi tanlandi: {{ground}}",
+            "change": "Qarorni o'zgartirish",
+            "keep": "O'zgartirmaslik",
+            "undo": "Qarorni bekor qilish",
+            "undoConfirm": "Qaror bekor qilinsinmi? Masala yana «Hal qilish kerak» ro'yxatiga qaytadi.",
+            "undone": "Qaror bekor qilindi",
+            "take1c": "1C dagi versiya olinadi: bizdagi hujjat 1C dagidek qayta o'tkaziladi.",
+            "keepOurs": "Bizdagi hujjat qoldirildi: 1C dagi o'zgarish qabul qilingan deb belgilanadi."
+          },
           "grounds": {
             "AGREEMENT": "Tomonlar kelishuvi (155-m. 1-q. 1-b.)",
             "CONTRACT_EXPIRY": "Muddatli shartnoma tugashi (155-m. 1-q. 2-b.)",
@@ -1517,6 +1534,11 @@
             "LEGAL_IMPEDIMENT": "Qonuniy to'siq (168-m. 1-q. 5-b.)",
             "COURT_LIQUIDATION": "Sud qarori bilan tugatish (168-m. 1-q. 6-b.)",
             "REINSTATEMENT_REVERSED": "Tiklash bekor qilingan (168-m. 1-q. 7-b.)"
+          },
+          "sync": {
+            "take": "1C dagini olish",
+            "keep": "Bizdagini qoldirish",
+            "takeConfirm": "Bizdagi o'zgartirish yo'qoladi, 1C dagisi olinadi (hujjat qayta o'tkaziladi, spravochnik maydonlari almashtiriladi). Davom etilsinmi?"
           }
         },
         "compare": {
@@ -1590,7 +1612,8 @@
             "PAYROLL_NOT_POSTED": "Ish haqi aks ettirilmagan",
             "DOUBLE_HIRE": "Ikki marta qabul",
             "CHOSEN_ACCOUNT": "Tanlangan schyot",
-            "CONCURRENT_JOBS": "Bir vaqtda ikki ish"
+            "CONCURRENT_JOBS": "Bir vaqtda ikki ish",
+            "SYNC_CONFLICT": "Ziddiyat (sinxron)"
           }
         },
         "load": {
@@ -1622,7 +1645,10 @@
             "INVALID": "Xato",
             "UNSUPPORTED": "Import hali yo'q",
             "SKIP": "O'tkazib yuboriladi",
-            "PENDING": "Tahlil kutilmoqda"
+            "PENDING": "Tahlil kutilmoqda",
+            "UPDATE": "Yangilanadi",
+            "CANCEL": "Bekor qilinadi",
+            "CONFLICT": "Ziddiyat"
           },
           "import": "Import ({{count}} ta tanlangan)",
           "importConfirm": "Tanlangan {{count}} ta obyekt import qilinsinmi?",
@@ -1804,6 +1830,73 @@
           "type": "1C obyekti",
           "status": "Holat",
           "count": "Soni"
+        },
+        "sync": {
+          "title": "Avtomatik sinxron",
+          "on": "Yoqilgan",
+          "agentOffline": "Agent aloqada emas",
+          "last": "Oxirgi: {{date}}",
+          "now": "Hozir sinxronlash",
+          "started": "Sinxron boshlandi",
+          "saved": "Sinxron sozlamasi saqlandi",
+          "hint": "Agent doim ishlab tursa, 1C dagi yangi va o'zgargan hujjatlar, spravochniklar o'zi olib kelinadi. 1C da o'zgargan hujjat bizda qayta o'tkaziladi, o'chirilgani bekor qilinadi; bizda ham o'zgartirilgan bo'lsa — «Hal qilish kerak» da tanlaysiz.",
+          "every": "Har",
+          "minutes": "daqiqada",
+          "from": "Kuzatish boshlanadi:",
+          "fromDefault": "Birinchi import sanasi",
+          "save": "Saqlash",
+          "modes": {
+            "AUTO": "Avtomatik import",
+            "REVIEW": "Ko'rib chiqib"
+          },
+          "modeHints": {
+            "AUTO": "O'zgarishlar hal qilinadigan masala bo'lmasa o'zi import qilinadi; masala bo'lsa bildirishnoma keladi.",
+            "REVIEW": "O'zgarishlar ko'rib chiqishda kutadi: bildirishnoma keladi, «Import» ni o'zingiz bosasiz."
+          }
+        },
+        "names": {
+          "title": "Nomlarni tekshirish",
+          "hint": "1C da nomlar ko'pincha erkin yozilgan («банк», «ООО ...», nom ichida STIR). Kontragentlar STIR bo'yicha soliq reyestridan, bank hisoblari MFO bo'yicha Markaziy bank klassifikatoridan tekshiriladi va rasmiy nom taklif qilinadi. Hech narsa o'zi o'zgarmaydi — qo'llang yoki rad eting.",
+          "check": "Tekshirish",
+          "showPending": "Takliflar",
+          "showAll": "Hammasi",
+          "pendingCount": "{{count}} ta taklif",
+          "selected": "{{count}} ta tanlandi",
+          "apply": "Qo'llash",
+          "dismiss": "Rad etish",
+          "applySelected": "Tanlanganlarni qo'llash",
+          "dismissSelected": "Tanlanganlarni rad etish",
+          "kind": "Turi",
+          "current": "Hozirgi nom",
+          "official": "Rasmiy nom (taklif)",
+          "source": "Manba",
+          "status": "Amal",
+          "kinds": {
+            "counterparty": "Kontragent",
+            "org_bank_account": "Bank hisobi"
+          },
+          "sources": {
+            "TAX_REGISTER": "Soliq reyestri",
+            "BANK_CLASSIFIER": "Markaziy bank klassifikatori"
+          },
+          "statuses": {
+            "PENDING": "Taklif",
+            "APPLIED": "Qo'llandi",
+            "DISMISSED": "Rad etildi",
+            "MISMATCH": "STIR xato"
+          },
+          "checkedAt": "Tekshirilgan: {{date}}",
+          "found": "{{count}} ta nom uchun rasmiy nom topildi",
+          "nothingNew": "Yangi taklif yo'q: nomlar rasmiysiga mos",
+          "checkFailed": "Tekshirib bo'lmadi",
+          "applied": "{{count}} ta nom yangilandi",
+          "dismissed": "{{count}} ta taklif rad etildi",
+          "decideFailed": "Saqlab bo'lmadi",
+          "emptyPending": "Taklif yo'q — «Tekshirish» ni bosing",
+          "empty": "Hali tekshirilmagan",
+          "checking": "Tekshirilmoqda… ({{count}})",
+          "mismatch": "Kartadagi STIR boshqa tashkilotniki — 1C da STIR xato kiritilgan bo'lishi mumkin. Reyestr bu STIR bo'yicha quyidagini beradi:",
+          "understood": "Tushunarli"
         }
       },
       "items": {
@@ -1832,8 +1925,8 @@
           "description": "Didox, Edocs va boshqa providerlar orqali elektron hujjatlarni yuborish va qabul qilish."
         },
         "aslBelgi": {
-          "name": "Asl Belgi",
-          "description": "Markirovka va tovarlarni kuzatish xizmati."
+          "name": "Asl Belgisi",
+          "description": "Markirovka kodlarini milliy tizimda tekshirish: haqiqiyligi, holati va egasi. Har bir tashkilot o'z API kaliti bilan ulanadi."
         }
       },
       "messages": {
@@ -2326,6 +2419,9 @@
       "confirmPermissionDenied": "Hujjatni tasdiqlash uchun ruxsat yetarli emas",
       "notPieceTracked": "Bu mahsulot markirovkasiz",
       "duplicateMarkings": "Kiritilgan markirovkalar avval qo'shilgan",
+      "markingUsedInPurchase": "Allaqachon {{doc}} xaridida bor: {{product}}",
+      "markingUsedInSystem": "Allaqachon tizimda bor: {{product}}",
+      "markingUsedMore": "Yana {{count}} ta kod ham allaqachon bor, ular qo'shilmadi",
       "missingMxiksDeleted": "Topilmagan MXIK kodlari o'chirildi",
       "productListLoadError": "Mahsulotlar ro'yxati yuklanmadi. Qayta urinib ko'ring.",
       "listLoadError": "Xarid hujjatlarini yuklashda xatolik yuz berdi",
@@ -2380,6 +2476,28 @@
       "viewMarkings": "Markirovkalarni ko‘rish",
       "noMarkingData": "Markirovka ma’lumoti yo‘q",
       "saveAsDraft": "Qoralama sifatida saqlash"
+    },
+    "esf": {
+      "button": "ESF",
+      "title": "Yetkazib beruvchining hisob-fakturasi (ESF)",
+      "signIn": "ESF ni Didox'dan olish uchun E-IMZO bilan EDO'ga kiring. Kirgach shu xaridga qaytasiz.",
+      "signInButton": "EDO'ga kirish",
+      "searching": "ESF qidirilmoqda…",
+      "failed": "ESF ni qidirib bo'lmadi. Keyinroq qayta urinib ko'ring.",
+      "fileFailed": "ESF faylini olib bo'lmadi.",
+      "notPdf": "Operator bu hujjatni PDF sifatida bermadi — yuklab oling.",
+      "notFound": "Bu xarid uchun Didox'da ESF topilmadi (xarid sanasidan 60 kun oldin va 30 kun keyin qidirildi).",
+      "several": "Bir nechta ESF mos keldi. Shu xaridnikini tanlang:",
+      "pick": "Raqam va summa bo'yicha aniq ESF topilmadi. Yetkazib beruvchining shu davrdagi ESF'lari:",
+      "byAmount": "Summa bo'yicha topildi — tekshiring",
+      "back": "Ro'yxatga qaytish",
+      "download": "Yuklab olish",
+      "number": "Raqam",
+      "date": "Sana",
+      "supplier": "Yetkazib beruvchi",
+      "total": "Summa",
+      "state": "Holat",
+      "open": "Ochish"
     }
   },
   "bank": {
@@ -2621,6 +2739,14 @@
     }
   },
   "products": {
+    "mxik": {
+      "placeholder": "Kod yoki nom bo'yicha qidiring",
+      "resolving": "Soliq klassifikatoridan olinmoqda...",
+      "notFound": "Bu kod soliq klassifikatorida topilmadi",
+      "unavailable": "Soliq klassifikatori javob bermadi, ma'lumotni qo'lda kiritish mumkin",
+      "noResults": "Hech narsa topilmadi",
+      "package": "Qadoq"
+    },
     "title": "Mahsulotlar",
     "createTitle": "Mahsulot guruhini yaratish",
     "editTitle": "Mahsulot guruhini o'zgartirish",
@@ -3396,7 +3522,15 @@
       "corrHint": "Qatorni bosing — shu kor. hisob bo'yicha provodkalar; ↗ — o'sha hisobni ochish.",
       "openPage": "To'liq sahifada ochish",
       "period": "Davr",
-      "trialHint": "Hisob yoki summani bosing — batafsil: provodkalar, qayerdan kelgan / qayerga ketgan, analitika, oylar."
+      "trialHint": "Hisob yoki summani bosing — batafsil: provodkalar, qayerdan kelgan / qayerga ketgan, analitika, oylar.",
+      "storno": "storno",
+      "analyticsDt": "Analitika Dt",
+      "analyticsKt": "Analitika Kt",
+      "currentBalance": "Joriy saldo",
+      "turnoverAndClosing": "Davr aylanmasi va oxiriga qoldiq",
+      "cardTitle": "Hisob kartochkasi",
+      "showReversals": "Bekor qilinganlar",
+      "showReversalsHint": "Bekor qilingan provodka va uning stornosi bir-birini yopadi, 1C kartochkasida ham ko'rinmaydi. Yoqsangiz — ikkalasi ham ko'rsatiladi (qoldiq o'zgarmaydi)."
     }
   },
   "hr": {
@@ -5467,7 +5601,8 @@
     "cancelConfirm": "Qayta baholash bekor qilinsinmi? Partiyalar eski narxga qaytadi.",
     "saved": "Saqlandi",
     "postedMessage": "Qayta baholash o'tkazildi",
-    "cancelledMessage": "Qayta baholash bekor qilindi"
+    "cancelledMessage": "Qayta baholash bekor qilindi",
+    "linesTitle": "Tovarlar"
   },
   "faGroups": {
     "code": "Kod",
@@ -6340,6 +6475,139 @@
         "REJECTED": "ESF xaridor tomonidan rad etilgan yoki bekor qilingan, sotuv esa o'tkazilgan. Hujjatni tuzating yoki yangi ESF yuboring.",
         "PENDING": "ESF xaridor imzosini kutmoqda.",
         "MATCHED": "ESF va hujjat mos keladi."
+      }
+    }
+  },
+  "aslBelgi": {
+    "connection": {
+      "subtitle": "Tashkilotning o'z API kaliti bilan ulanish",
+      "statuses": {
+        "NOT_CONNECTED": "Ulanmagan",
+        "ACTIVE": "Ulangan",
+        "EXPIRING": "Muddati tugayapti",
+        "EXPIRED": "Muddati o'tgan"
+      },
+      "expiring": "API kalit muddati {{days}} kundan keyin tugaydi. Kabinetdan yangi kalit olib shu yerga kiriting.",
+      "expired": "API kalit muddati o'tgan: kodlar tekshirilmayapti. Kabinetdan yangi kalit olib kiriting.",
+      "tin": "Tashkilot INN",
+      "key": "API kalit",
+      "expiresOn": "Amal qilish muddati",
+      "enterKey": "API kalitni kiriting",
+      "replaceKey": "Kalitni almashtirish",
+      "keyHelp": "Asl Belgisi kabineti → Profil → Foydalanuvchilar → «API-kalitlar». Foydalanuvchida «Kuzatuvchi» roli va «Markirovka kodlari» huquqi bo'lsin. Kalit shu tashkilot INN'iga tegishli ekani tekshiriladi va shifrlangan holda saqlanadi.",
+      "keyPlaceholder": "API kalit",
+      "connect": "Ulash",
+      "test": "Tekshirish",
+      "disconnect": "Uzish",
+      "disconnectConfirm": "Ulanish uzilsinmi? Kalit o'chiriladi, kodlar endi tekshirilmaydi.",
+      "connected": "Asl Belgisi ulandi",
+      "testOk": "Kalit ishlayapti",
+      "disconnected": "Ulanish uzildi"
+    },
+    "check": {
+      "recheck": "Qayta tekshirish",
+      "results": {
+        "OK": "To'g'ri",
+        "WARNING": "Ogohlantirish",
+        "ERROR": "Xato",
+        "UNCHECKED": "Tekshirilmagan"
+      },
+      "reasons": {
+        "INVALID_FORMAT": "Kod formati noto'g'ri (kirill harfi yoki juda qisqa)",
+        "NOT_GENUINE": "Kod haqiqiy emas",
+        "NOT_FOUND": "Kod Asl Belgisi'da topilmadi",
+        "WITHDRAWN": "Kod muomaladan chiqqan (sotilgan)",
+        "WRITTEN_OFF": "Kod hisobdan chiqarilgan",
+        "OTHER_OWNER": "Kod boshqa korxonaga tegishli",
+        "NOT_IN_CIRCULATION": "Kod hali muomalaga kiritilmagan",
+        "OWNER_UNKNOWN": "Kod egasini aniqlab bo'lmadi",
+        "GTIN_MISMATCH": "Kod boshqa mahsulotniki (GTIN mos emas)",
+        "EXPIRED": "Yaroqlilik muddati o'tgan",
+        "EXTENDED_STATUS": "Kodda qo'shimcha holat bor (bojxona yoki jo'natma)",
+        "NAME_MISMATCH": "Asl Belgisi'dagi nomi bu mahsulotga o'xshamaydi",
+        "MIXED_GTIN": "Bu mahsulotning boshqa kodlari boshqa GTIN'da",
+        "STILL_OURS": "Hisobda chiqib ketgan, lekin Asl Belgisi'da hali bizniki"
+      },
+      "notice": {
+        "notConnected": "Asl Belgisi ulanmagan: kodlar tekshirilmaydi. Sozlamalar → Integratsiyalar → Asl Belgisi.",
+        "KEY_REJECTED": "Asl Belgisi API kalitni rad etdi: kalitni yangilang. Kodlar tekshirilmadi.",
+        "ROLE_DENIED": "API kalit egasida kerakli rol yo'q («Kuzatuvchi» + «Markirovka kodlari»). Kodlar tekshirilmadi.",
+        "SERVICE_UNAVAILABLE": "Asl Belgisi hozir javob bermayapti. Kodlar tekshirilmadi, xaridni davom ettirsa bo'ladi."
+      },
+      "blockedTitle": "{{count}} ta kod tekshiruvdan o'tmadi",
+      "backToFix": "Qaytib tuzatish",
+      "postAnyway": "Izoh bilan o'tkazish",
+      "overrideReason": "Nega baribir o'tkazilyapti?",
+      "overrideHint": "Masalan: yetkazib beruvchi ESF yubordi, egalik hali o'tmagan",
+      "noOverride": "Xato kodli xaridni o'tkazishga ruxsatingiz yo'q. Kodlarni tuzating yoki ruxsati bor xodimga murojaat qiling.",
+      "aslName": "Asl Belgisi: {{name}}"
+    },
+    "monitor": {
+      "title": "Markirovka monitoringi",
+      "description": "Barcha markirovkali tovarlar har kuni ertalab Asl Belgisi'da tekshiriladi",
+      "lastRun": "Oxirgi tekshiruv: {{at}}",
+      "neverRun": "Hali tekshirilmagan",
+      "run": "Hozir tekshirish",
+      "done": "Tekshiruv tugadi",
+      "open": "Batafsil",
+      "notConnected": "Asl Belgisi ulanmagan. Kalitni kiritsangiz, tovarlar avtomatik tekshiriladi.",
+      "lastProblem": "Oxirgi tekshiruv to'liq bajarilmadi",
+      "keyDays": "Kalit: {{days}} kun",
+      "total": "Jami kod",
+      "ok": "To'g'ri",
+      "warning": "Ogohlantirish",
+      "error": "Xato",
+      "unchecked": "Tekshirilmagan",
+      "overrides": "Izoh bilan o'tkazilgan",
+      "overridesHint": "30 kunda: {{count}}",
+      "byStock": "Hisobdagi holati",
+      "byAslStatus": "Asl Belgisi holati",
+      "byOwner": "Kod egasi",
+      "byReason": "Muammo turlari",
+      "noData": "Ma'lumot yo'q",
+      "products": "Mahsulotlar bo'yicha",
+      "product": "Mahsulot",
+      "history": "Tekshiruvlar tarixi",
+      "date": "Sana",
+      "newProblems": "Yangi muammo",
+      "runState": "Holat",
+      "runOk": "Bajarildi",
+      "problems": "Muammoli kodlar",
+      "search": "Kod yoki mahsulot",
+      "allResults": "Barchasi",
+      "allReasons": "Barcha sabablar",
+      "code": "Kod",
+      "aslName": "Asl Belgisi'dagi nomi",
+      "stock": "Hisobda",
+      "aslStatus": "Asl Belgisi",
+      "owner": "Egasi",
+      "reason": "Sabab",
+      "since": "Qachondan",
+      "noProblems": "Muammoli kod yo'q",
+      "owners": {
+        "Organization": "Bizniki",
+        "Other": "Boshqa korxona",
+        "Supplier": "Yetkazib beruvchi",
+        "Unknown": "Noma'lum"
+      },
+      "stocks": {
+        "1": "Omborda",
+        "2": "Band qilingan",
+        "3": "Sotilgan",
+        "4": "Yetkazib beruvchiga qaytgan",
+        "5": "Xaridordan qaytgan",
+        "6": "Hisobdan chiqarilgan",
+        "7": "Yo'qolgan",
+        "8": "Bloklangan",
+        "NONE": "Omborga kirmagan"
+      },
+      "statuses": {
+        "INTRODUCED": "Muomalada",
+        "APPLIED": "Kod qo'yilgan, muomalada emas",
+        "RECEIVED": "Olingan, muomalada emas",
+        "WITHDRAWN": "Muomaladan chiqqan",
+        "WRITTEN_OFF": "Hisobdan chiqarilgan",
+        "NOT_FOUND": "Topilmagan"
       }
     }
   }

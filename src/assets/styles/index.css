@@ -264,6 +264,24 @@ body {
 
 /* Legacy table styles kept for backward compatibility. */
 /*
+/* a row a link points at (a dashboard finding → the trial balance): flashed a few times, as Telegram
+   shows the message a link leads to */
+@keyframes row-flash {
+  0%, 100% { background-color: transparent; }
+  50% { background-color: color-mix(in srgb, var(--color-primary) 22%, transparent); }
+}
+.row-flash > td {
+  animation: row-flash 0.8s ease-in-out 4;
+  box-shadow: inset 0 2px 0 0 var(--color-primary), inset 0 -2px 0 0 var(--color-primary);
+}
+/* the same for a block (a field of a card): its own background and an outline */
+.flash-block {
+  animation: row-flash 0.8s ease-in-out 4;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 @layer components {
   .hisob-kitob-custom-table .ant-table-thead > tr > th {
     background-color: #f7f8fa !important;

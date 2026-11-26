@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import dayjs from "@/config/dayjs";
 import Card from "@/components/ui/card/Card";
+import { useLinkHighlight } from "@/shared/hooks/useLinkHighlight";
 import { useAppSelector } from "@/store/hooks";
 import { periodPermissions } from "./api";
 import EditLockCard from "./EditLockCard";
@@ -54,6 +55,12 @@ export default function PeriodsPage() {
   const monthLabel = (period: AccountingPeriodMonth) => `${monthName(period.month)} ${period.year}`;
   const [year, setYear] = useState(dayjs().year());
   const { data = [], isLoading } = usePeriods(year);
+  // ?highlight=2025-01,2025-02 (a dashboard finding): the first month's year shown, the months flashed
+  const { flashing } = useLinkHighlight(true, (months) => {
+    const first = Number(months[0]?.slice(0, 4));
+    if (first && first !== year) setYear(first);
+  });
+  const monthKey = (period: AccountingPeriod) => `${period.year}-${String(period.month).padStart(2, "0")}`;
   const { data: reclose = [] } = useRecloseRequired();
   const { data: sequence } = useSequenceBoundary();
   const restoreSequence = useRestoreSequence();
@@ -191,6 +198,8 @@ export default function PeriodsPage() {
       <Card className="overflow-hidden border border-border">
         <Table<AccountingPeriod>
           rowKey="month"
+          onRow={(period) => ({ "data-flash": monthKey(period) }) as React.HTMLAttributes<HTMLElement>}
+          rowClassName={(period) => (flashing(monthKey(period)) ? "row-flash" : "")}
           size="middle"
           loading={isLoading}
           columns={columns}

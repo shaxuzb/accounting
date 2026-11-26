@@ -16,7 +16,19 @@ export type OneCRunStatus =
   | "CANCELLED";
 
 /** What the analysis says the import would do with an object. */
-export type OneCPreviewStatus = "NEW_ENTITY" | "MATCHED" | "NEEDS_MAPPING" | "INVALID" | "UNSUPPORTED" | "SKIP";
+export type OneCPreviewStatus =
+  | "NEW_ENTITY"
+  | "MATCHED"
+  | "NEEDS_MAPPING"
+  | "INVALID"
+  | "UNSUPPORTED"
+  | "SKIP"
+  | "UPDATE"
+  | "CANCEL"
+  | "CONFLICT";
+
+/** How a sync's changes come in: imported at once (nothing to settle) or left in the preview. */
+export type OneCSyncMode = "AUTO" | "REVIEW";
 
 export interface OneCConnection {
   id: number;
@@ -37,6 +49,9 @@ export interface OneCConnection {
   syncEnabled: boolean;
   syncIntervalMinutes: number;
   cutoffDate: string | null;
+  syncMode: OneCSyncMode;
+  lastSyncAt: string | null;
+  lastSyncRunId: number | null;
   createdByName: string | null;
   createdDate: string;
 }
@@ -123,6 +138,9 @@ export interface OneCPreviewSection {
   skip: number;
   imported: number;
   failed: number;
+  update: number;
+  cancel: number;
+  conflict: number;
 }
 
 export interface OneCPreviewObject {
@@ -287,7 +305,7 @@ export interface OneCPreflight {
   items: OneCPreflightItem[];
 }
 
-export type OneCPreflightAction = "MAP_ACCOUNT" | "EXCLUDE" | "PICK_BANK" | "PICK_ACCOUNT" | "PICK_GROUND";
+export type OneCPreflightAction = "MAP_ACCOUNT" | "EXCLUDE" | "PICK_BANK" | "PICK_ACCOUNT" | "PICK_GROUND" | "TAKE_1C" | "KEEP_OURS";
 
 export interface BankBranchOption {
   id: number;
@@ -446,6 +464,16 @@ export const useResolveOneCPreflight = () => {
   });
 };
 
+/** Takes a preflight decision back before the import. */
+export const useReopenOneCPreflight = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ runId, findingId }: { runId: number; findingId: number }) =>
+      $axiosPrivate.post(`/onec/runs/${runId}/preflight/${findingId}/reopen`),
+    onSuccess: invalidate,
+  });
+};
+
 export const useBankBranches = (enabled: boolean) =>
   useQuery({
     queryKey: [...keys.all, "bank-branches"],
@@ -549,6 +577,34 @@ export const useStartOneCImport = () => {
   });
 };
 
+/** The connection's sync: on/off, how often, from which date, how its changes come in. */
+export const useUpdateOneCSync = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({
+      connectionId,
+      ...body
+    }: {
+      connectionId: number;
+      syncEnabled: boolean;
+      syncIntervalMinutes: number;
+      cutoffDate: string | null;
+      syncMode: OneCSyncMode;
+    }) => $axiosPrivate.put(`/onec/connections/${connectionId}/sync`, body),
+    onSuccess: invalidate,
+  });
+};
+
+/** «Hozir sinxronlash»: a sync run now, whatever the interval. */
+export const useSyncOneCNow = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (connectionId: number) =>
+      $axiosPrivate.post<number>(`/onec/connections/${connectionId}/sync-now`).then((response) => response.data),
+    onSuccess: invalidate,
+  });
+};
+
 /** The organization's one connection: made the first time, given a new code (or opened again) after. */
 export const useCreateOneCConnection = () => {
   const invalidate = useInvalidate();
@@ -622,4 +678,64 @@ export const downloadOneCFile = async (kind: "agent") => {
   link.download = "HisobKitob1CAgent.exe";
   link.click();
   URL.revokeObjectURL(url);
+};
+
+// ---- official names for what 1C named its own way ----
+
+export type OneCNameStatus = "PENDING" | "MISMATCH" | "APPLIED" | "DISMISSED";
+
+export interface OneCNameSuggestion {
+  id: number;
+  entityType: "counterparty" | "org_bank_account" | string;
+  entityId: number;
+  code: string | null;
+  source: "TAX_REGISTER" | "BANK_CLASSIFIER" | string;
+  currentName: string | null;
+  currentFullName: string | null;
+  suggestedName: string | null;
+  suggestedFullName: string | null;
+  status: OneCNameStatus;
+  checkedAt: string;
+}
+
+/** The background name check of the organization (null — none run since the server started). */
+export interface OneCNameCheckState {
+  checking: boolean;
+  failed: boolean;
+  checked: number;
+  suggested: number;
+  startedAt: string;
+  finishedAt: string | null;
+}
+
+export const useOneCNames = (enabled = true) =>
+  useQuery({
+    queryKey: [...keys.all, "names"],
+    queryFn: () => $axiosPrivate.get<OneCNameSuggestion[]>("/onec/names").then((response) => response.data),
+    enabled,
+  });
+
+export const useOneCNameCheck = (polling: boolean) =>
+  useQuery({
+    queryKey: [...keys.all, "names", "check"],
+    queryFn: () => $axiosPrivate.get<OneCNameCheckState | null>("/onec/names/check").then((response) => response.data),
+    refetchInterval: polling ? 3000 : false,
+  });
+
+export const useCheckOneCNames = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (force: boolean) =>
+      $axiosPrivate.post<OneCNameCheckState | null>(`/onec/names/check?force=${force}`).then((response) => response.data),
+    onSuccess: invalidate,
+  });
+};
+
+export const useDecideOneCNames = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ ids, apply }: { ids: number[]; apply: boolean }) =>
+      $axiosPrivate.post<number>(`/onec/names/${apply ? "apply" : "dismiss"}`, { ids }).then((response) => response.data),
+    onSuccess: invalidate,
+  });
 };

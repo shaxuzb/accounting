@@ -6,6 +6,7 @@ import Card from "@/components/ui/card/Card";
 import { useVatPayer } from "@/shared/hooks/useVatPayer";
 import type { AccountingPolicyCurrentDto } from "../types/type";
 import { PayrollTaxRegimeRates } from "./PayrollTaxRegimeField";
+import { useLinkHighlight } from "@/shared/hooks/useLinkHighlight";
 
 const formatDay = (value?: string | null) =>
   value ? dayjs(value).format("DD.MM.YYYY") : null;
@@ -27,6 +28,8 @@ export default function CurrentPolicyTab({
 }) {
   const { t } = useTranslation();
   const vatPayer = useVatPayer();
+  // ?highlight=corporateTaxRegime (a dashboard finding): that line flashed
+  const { flashing } = useLinkHighlight(Boolean(data));
 
   if (isLoading) return <Skeleton active paragraph={{ rows: 6 }} />;
   if (isError)
@@ -35,8 +38,9 @@ export default function CurrentPolicyTab({
 
   const from = formatDay(data.effectiveFrom);
   const to = formatDay(data.effectiveTo);
-  const rows: { label: string; value: React.ReactNode }[] = [
+  const rows: { key?: string; label: string; value: React.ReactNode }[] = [
     {
+      key: "vatPayer",
       label: t("accountingPolicy.form.vatPayer"),
       value: (
         <Tag color={vatPayer.isVatPayer ? "green" : "orange"}>
@@ -66,6 +70,7 @@ export default function CurrentPolicyTab({
     { label: t("accountingPolicy.view.vatBase"), value: t("accountingPolicy.view.vatBaseShipment") },
     { label: t("accountingPolicy.view.closedPeriods"), value: t("accountingPolicy.view.closedProtected") },
     {
+      key: "corporateTaxRegime",
       label: t("taxRegime.corporateField"),
       value: data.corporateTaxRegime ? (
         <span className="flex flex-wrap items-center justify-end gap-1">
@@ -84,6 +89,7 @@ export default function CurrentPolicyTab({
       ),
     },
     {
+      key: "payrollTaxRegime",
       label: t("taxRegime.field"),
       value: data.payrollTaxRegime ? (
         <Tag color="blue">{data.payrollTaxRegime.name}</Tag>
@@ -107,7 +113,8 @@ export default function CurrentPolicyTab({
         {rows.map((row) => (
           <div
             key={row.label}
-            className="flex items-center justify-between gap-3 border-b border-border pb-2"
+            data-flash={row.key}
+            className={`flex items-center justify-between gap-3 border-b border-border pb-2 ${flashing(row.key) ? "flash-block" : ""}`}
           >
             <dt className="text-sm text-secondary-text">{row.label}</dt>
             <dd className="m-0 text-sm font-semibold text-primary-text">{row.value}</dd>

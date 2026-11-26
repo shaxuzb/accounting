@@ -63,6 +63,8 @@ import {
 } from "../utils/importColumns";
 import { useCancelPurchase } from "../hooks/useCancelPurchase";
 import { useConfirmPurchase } from "../hooks/useConfirmPurchase";
+import { usePurchaseMarkingGate } from "../hooks/usePurchaseMarkingGate";
+import { checkMarkings, checkPurchaseMarkings, findUsedMarkings } from "../markingCheck";
 import { useCreatePurchase } from "../hooks/useCreatePurchase";
 import { useGetDetailPurchase } from "../hooks/useGetDetailPurchase";
 import { usePurchaseImportOptions } from "../hooks/usePurchaseImportOptions";
@@ -426,6 +428,7 @@ export const PurchaseEditor = ({
   const detailQuery = useGetDetailPurchase(purchaseId);
   const detailData = detailQuery.data;
   const confirmMutation = useConfirmPurchase(purchaseId);
+  const { handleBlocked, markingGateModal } = usePurchaseMarkingGate();
   const cancelMutation = useCancelPurchase(purchaseId);
   const isDraft = detailData?.statusId === 1;
   const {
@@ -599,6 +602,9 @@ export const PurchaseEditor = ({
     },
   });
 
+  // set once finishNewPurchase exists below: the marking dialog finishes a new purchase with it
+  const finishNewPurchaseRef = useRef<() => void>(() => undefined);
+
   const persistPurchase = useCallback(
     async (
       values: PurchaseImportForm,
@@ -670,14 +676,37 @@ export const PurchaseEditor = ({
           return true;
         }
 
-        await importPurchase.mutateAsync(
-          toPurchaseCreatePayload(
-            values,
-            completedRows,
-            purchaseMode,
-            processingMode,
-          ),
+        const payload = toPurchaseCreatePayload(
+          values,
+          completedRows,
+          purchaseMode,
+          processingMode,
         );
+        try {
+          await importPurchase.mutateAsync(payload);
+        } catch (error) {
+          // posted at once and stopped by the marking check: the dialog says why and may go on
+          if (
+            handleBlocked(
+              error,
+              () =>
+                checkMarkings({
+                  counterpartyId: payload.counterpartyId,
+                  lines: payload.lines.map((line) => ({
+                    productId: line.productId,
+                    codes: (line.items ?? []).map((item) => item.markingNumber),
+                  })),
+                }),
+              async (reason) => {
+                await importPurchase.mutateAsync({ ...payload, markingOverrideReason: reason });
+                toast.success(t("purchase.messages.saved"));
+                finishNewPurchaseRef.current();
+              },
+            )
+          )
+            return false;
+          throw error;
+        }
         if (showSuccess) {
           toast.success(t("purchase.messages.saved"));
         }
@@ -689,6 +718,7 @@ export const PurchaseEditor = ({
     },
     [
       formik,
+      handleBlocked,
       importPurchase,
       isEdit,
       purchaseId,
@@ -736,6 +766,10 @@ export const PurchaseEditor = ({
     clearProductWithCountDraft,
     clearPurchaseModeDraft,
   ]);
+
+  useEffect(() => {
+    finishNewPurchaseRef.current = finishNewPurchase;
+  }, [finishNewPurchase]);
 
   const handleCreateSave = useCallback(
     async (processingMode: PurchaseProcessingMode) => {
@@ -1122,12 +1156,13 @@ export const PurchaseEditor = ({
   );
 
   const appendMarkings = useCallback(
-    (rowIndex: number, markings: string[]) => {
-      const current = toMarkingNumbers(linesRef.current[rowIndex]);
-      const currentSet = new Set(current);
+    async (rowIndex: number, markings: string[]) => {
+      const takenInDocument = new Set(
+        linesRef.current.flatMap((row) => toMarkingNumbers(row)),
+      );
       const uniqueMarkings = markings.filter((marking) => {
-        if (currentSet.has(marking)) return false;
-        currentSet.add(marking);
+        if (takenInDocument.has(marking)) return false;
+        takenInDocument.add(marking);
         return true;
       });
 
@@ -1135,11 +1170,30 @@ export const PurchaseEditor = ({
         toast.error(t("purchase.messages.duplicateMarkings"));
         return;
       }
-
-      void updateRowMarkings(rowIndex, [...current, ...uniqueMarkings]);
+      // cleared now: a scanner may already be sending the next code
       setMarkingInput("");
+
+      // if this lookup fails, saving still refuses a code that is taken
+      const used = await findUsedMarkings(uniqueMarkings, purchaseId).catch(() => []);
+      if (used.length) {
+        const [first] = used;
+        toast.error(
+          `${first.code} — ${
+            first.docNumber
+              ? t("purchase.messages.markingUsedInPurchase", { doc: first.docNumber, product: first.productName })
+              : t("purchase.messages.markingUsedInSystem", { product: first.productName })
+          }${used.length > 1 ? `. ${t("purchase.messages.markingUsedMore", { count: used.length - 1 })}` : ""}`,
+          { duration: 7000 },
+        );
+      }
+
+      const usedCodes = new Set(used.map((item) => item.code));
+      // read again: other codes may have been added while this one was being looked up
+      const current = toMarkingNumbers(linesRef.current[rowIndex]);
+      const accepted = uniqueMarkings.filter((marking) => !usedCodes.has(marking) && !current.includes(marking));
+      if (accepted.length) void updateRowMarkings(rowIndex, [...current, ...accepted]);
     },
-    [t, updateRowMarkings],
+    [purchaseId, t, updateRowMarkings],
   );
 
   /** A marking code is taken verbatim — it may contain commas, quotes or any other character. */
@@ -1148,7 +1202,7 @@ export const PurchaseEditor = ({
     const marking = markingInput.trim();
     if (!marking) return;
 
-    appendMarkings(markingRowIndex, [marking]);
+    void appendMarkings(markingRowIndex, [marking]);
   }, [appendMarkings, markingInput, markingRowIndex]);
 
   const handleMarkingPaste = useCallback(
@@ -1161,7 +1215,7 @@ export const PurchaseEditor = ({
       if (pastedMarkings.length < 2 || markingRowIndex === null) return;
 
       event.preventDefault();
-      appendMarkings(markingRowIndex, pastedMarkings);
+      void appendMarkings(markingRowIndex, pastedMarkings);
     },
     [appendMarkings, markingRowIndex],
   );
@@ -1539,14 +1593,27 @@ export const PurchaseEditor = ({
     if (!ready) return;
 
     try {
-      await confirmMutation.mutateAsync();
+      await confirmMutation.mutateAsync(undefined);
       toast.success(t("purchase.messages.confirmed"));
       navigate(PURCHASE_LIST_PATH);
     } catch (error) {
+      if (
+        handleBlocked(
+          error,
+          () => checkPurchaseMarkings(purchaseId),
+          async (reason) => {
+            await confirmMutation.mutateAsync(reason);
+            toast.success(t("purchase.messages.confirmed"));
+            navigate(PURCHASE_LIST_PATH);
+          },
+        )
+      )
+        return;
       errorHandlers(error);
     }
   }, [
     confirmMutation,
+    handleBlocked,
     ensureSavedBeforeConfirm,
     isDraft,
     navigate,
@@ -1680,12 +1747,16 @@ export const PurchaseEditor = ({
           open={markingRowIndex !== null}
           value={markingInput}
           markings={activeMarkings}
+          counterpartyId={formik.values.counterpartyId}
+          purchaseId={purchaseId}
+          productId={markingRowIndex === null ? null : (formik.values.lines[markingRowIndex]?.productId ?? null)}
           onChange={setMarkingInput}
           onPaste={handleMarkingPaste}
           onAdd={handleAddMarking}
           onRemove={handleRemoveMarking}
           onClose={closeMarkingModal}
         />
+        {markingGateModal}
         <PurchaseLineAccountsModal
           open={accountRowIndex !== null}
           purchaseMode={purchaseMode}

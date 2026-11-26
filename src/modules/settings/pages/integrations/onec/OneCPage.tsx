@@ -28,6 +28,8 @@ import {
   type OneCProgressPart,
   type OneCRun,
 } from "./api";
+import { OneCSyncCard } from "./OneCSyncCard";
+import { OneCNamesCard } from "./OneCNamesCard";
 
 const T = "settings.integrations.onec";
 
@@ -276,7 +278,7 @@ function ConnectionRuns({ connection }: { connection: OneCConnection }) {
       width: 220,
       render: (_, run) => (
         <div className="flex gap-2">
-          {run.kind === "LOAD" && !["QUEUED", "EXTRACTING"].includes(run.status) && (
+          {["LOAD", "SYNC"].includes(run.kind) && !["QUEUED", "EXTRACTING"].includes(run.status) && (
             <Button size="small" type={run.status === "PREVIEW" ? "primary" : "default"} onClick={() => navigate(`runs/${run.id}`)}>
               {t(`${T}.runs.open`)}
             </Button>
@@ -296,6 +298,8 @@ function ConnectionRuns({ connection }: { connection: OneCConnection }) {
   return (
     <div className="space-y-3">
       {connection.status !== "ACTIVE" && <Alert type="info" showIcon message={t(`${T}.runs.notPaired`)} />}
+      <OneCSyncCard key={`${connection.id}:${connection.syncMode}:${connection.syncEnabled}`} connection={connection} busy={Boolean(open)} />
+      <OneCNamesCard />
       {open && (
         <Alert
           type={open.status === "PREVIEW" ? "info" : "warning"}

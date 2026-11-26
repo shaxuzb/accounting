@@ -7,6 +7,7 @@ export const useEdoActiveProvider = () =>
   useQuery({
     queryKey: edoQueryKeys.activeProvider(),
     queryFn: edoService.activeProvider,
+    select: (provider) => provider ?? undefined,
     retry: false,
   });
 

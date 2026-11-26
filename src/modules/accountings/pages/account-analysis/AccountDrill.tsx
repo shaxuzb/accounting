@@ -1,4 +1,4 @@
-import { Button, Empty, Input, Segmented, Spin, Table, Tabs, Tag, Tooltip } from "antd";
+import { Button, Empty, Input, Pagination, Segmented, Spin, Switch, Table, Tabs, Tag, Tooltip } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
 import { ArrowDownLeft, ArrowUpRight, ExternalLink, FileSpreadsheet, Printer, Search } from "lucide-react";
@@ -49,8 +49,6 @@ interface SubkontoFilter {
 
 const PAGE_SIZE = 50;
 const money = (value: number | null | undefined) => (value ? numberSpacing(value, undefined, true) : "");
-const balanceText = (value: number, t: (key: string) => string) =>
-  value === 0 ? "0" : `${numberSpacing(Math.abs(value), undefined, true)} ${value > 0 ? t("app.accountDrill.dt") : t("app.accountDrill.kt")}`;
 
 /**
  * An account opened from the trial balance — what 1C spreads over «Карточка счета», «Анализ
@@ -71,6 +69,7 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [subkontoTypeId, setSubkontoTypeId] = useState<number | null>(null);
+  const [showReversals, setShowReversals] = useState(false);
 
   const period = { dateFrom: month?.from ?? from, dateTo: month?.to ?? to };
   const ledgerParams = {
@@ -81,10 +80,12 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
     subkontoTypeId: subkonto?.typeId ?? null,
     entityId: subkonto?.entityId ?? null,
     search: search.trim() || undefined,
+    showReversals: showReversals || undefined,
     page,
     pageSize: PAGE_SIZE,
   };
-  const ledger = useDrillLedger(ledgerParams, tab === "entries");
+  // read on every tab: the cards above show the balance on the account's own side, which the ledger gives
+  const ledger = useDrillLedger(ledgerParams, true);
   const analysis = useAccountAnalysis({ accountId, dateFrom: from, dateTo: to }, true);
   const types = useAccountSubkontoTypes(accountId);
   const activeType = subkontoTypeId ?? types.data?.[0]?.id ?? null;
@@ -105,7 +106,7 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
 
   const summary = total && (
     <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-      <SummaryCard title={t("app.analyticReports.opening")} value={balanceText(total.openingDebit - total.openingCredit, t)} />
+      <SummaryCard title={t("app.analyticReports.opening")} value={sideBalanceText(total.openingDebit - total.openingCredit, ledger.data?.accountTypeId ?? null, t)} />
       <SummaryCard
         title={t("app.accountDrill.debitTurnover")}
         value={money(total.debit) || "0"}
@@ -120,7 +121,7 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
         active={side === "credit" && !corr && !subkonto}
         onClick={() => showEntries({ side: "credit", corr: null, subkonto: null })}
       />
-      <SummaryCard title={t("app.analyticReports.closing")} value={balanceText(total.closingDebit - total.closingCredit, t)} />
+      <SummaryCard title={t("app.analyticReports.closing")} value={sideBalanceText(total.closingDebit - total.closingCredit, ledger.data?.accountTypeId ?? null, t)} />
     </div>
   );
 
@@ -182,6 +183,11 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
                 onCorr={(entry) =>
                   entry.corrAccountId && showEntries({ corr: { id: entry.corrAccountId, number: entry.corrAccountNumber ?? "" } })
                 }
+                showReversals={showReversals}
+                onShowReversals={(value) => {
+                  setShowReversals(value);
+                  setPage(1);
+                }}
               />
             ),
           },
@@ -276,6 +282,10 @@ function SummaryCard({ title, value, tone, active, onClick }: { title: string; v
   );
 }
 
+/** A row of the card: an entry, or the opening balance standing at its top (1C «Сальдо на начало»). */
+type CardRow = DrillEntry | { kind: "opening"; id: "opening" };
+const isOpening = (row: CardRow): row is { kind: "opening"; id: "opening" } => "kind" in row;
+
 function EntriesTab({
   ledger,
   loading,
@@ -287,6 +297,8 @@ function EntriesTab({
   page,
   onPage,
   onCorr,
+  showReversals,
+  onShowReversals,
 }: {
   ledger?: DrillLedger;
   loading: boolean;
@@ -298,121 +310,192 @@ function EntriesTab({
   page: number;
   onPage: (page: number) => void;
   onCorr: (entry: DrillEntry) => void;
+  showReversals: boolean;
+  onShowReversals: (value: boolean) => void;
 }) {
   const { t } = useTranslation();
   const [exporting, setExporting] = useState(false);
   const partial = ledger?.partial ?? false;
+  const typeId = ledger?.accountTypeId ?? null;
 
-  const columns = useMemo<ColumnsType<DrillEntry>>(
-    () => [
-      { title: t("app.analyticReports.date"), width: 100, render: (_, row) => dayjs(row.postingDate).format("DD.MM.YYYY") },
+  // laid out as 1C's «Карточка счета»: the analytics of each side, the debit and the credit each with its
+  // account and sum (the sum on this account's side), the running balance on the account's own side
+  const columns = useMemo<ColumnsType<CardRow>>(() => {
+    const own = (row: DrillEntry) => row.accountNumber ?? ledger?.accountCode ?? "";
+    const corrLink = (row: DrillEntry) =>
+      row.corrAccountNumber ? (
+        <Tooltip title={row.corrAccountName}>
+          <button type="button" className="font-medium text-primary hover:underline" onClick={() => onCorr(row)}>
+            {row.corrAccountNumber}
+          </button>
+        </Tooltip>
+      ) : (
+        "—"
+      );
+    const isDebit = (row: DrillEntry) => row.debit !== 0;
+    return [
+      {
+        title: t("app.analyticReports.date"),
+        width: 96,
+        onCell: (row) => (isOpening(row) ? { colSpan: 8 } : {}),
+        render: (_, row) =>
+          isOpening(row) ? (
+            <span className="font-semibold">{t("app.analyticReports.opening")}</span>
+          ) : (
+            dayjs(row.postingDate).format("DD.MM.YYYY")
+          ),
+      },
       {
         title: t("app.accountDrill.document"),
-        width: 210,
+        width: 230,
+        onCell: (row) => (isOpening(row) ? { colSpan: 0 } : {}),
         render: (_, row) => {
+          if (isOpening(row)) return null;
           const label = `${row.documentType}${row.documentNumber ? ` №${row.documentNumber}` : ""}`;
           const path = documentRoute(row.documentTypeId, row.documentId);
-          return path ? (
-            <Link to={path} className="text-primary hover:underline">
-              {label}
-            </Link>
-          ) : (
-            label
+          return (
+            <div className={row.isReversal ? "italic text-secondary-text" : ""}>
+              {path ? (
+                <Link to={path} className="text-primary hover:underline">
+                  {label}
+                </Link>
+              ) : (
+                label
+              )}
+              {row.isReversal && <Tag className="ml-1">{t("app.accountDrill.storno")}</Tag>}
+              {row.description && <div className="text-xs text-secondary-text">{row.description}</div>}
+            </div>
           );
         },
       },
       {
-        title: t("app.accountDrill.content"),
-        render: (_, row) => (
-          <div>
-            <div>{row.description}</div>
-            {row.analytics && <div className="text-xs text-secondary-text">{row.analytics}</div>}
-          </div>
-        ),
+        title: t("app.accountDrill.analyticsDt"),
+        width: 200,
+        onCell: (row) => (isOpening(row) ? { colSpan: 0 } : {}),
+        render: (_, row) =>
+          isOpening(row) ? null : <span className="text-xs">{(isDebit(row) ? row.analytics : row.corrAnalytics) ?? ""}</span>,
       },
       {
-        title: t("app.accountDrill.corr"),
-        width: 170,
+        title: t("app.accountDrill.analyticsKt"),
+        width: 200,
+        onCell: (row) => (isOpening(row) ? { colSpan: 0 } : {}),
         render: (_, row) =>
-          row.corrAccountNumber ? (
-            <div>
-              <Tooltip title={row.corrAccountName}>
-                <button type="button" className="font-medium text-primary hover:underline" onClick={() => onCorr(row)}>
-                  {row.corrAccountNumber}
-                </button>
-              </Tooltip>
-              {row.corrAnalytics && <div className="text-xs text-secondary-text">{row.corrAnalytics}</div>}
-            </div>
-          ) : (
-            "—"
-          ),
+          isOpening(row) ? null : <span className="text-xs">{(isDebit(row) ? row.corrAnalytics : row.analytics) ?? ""}</span>,
       },
       {
         title: t("app.analyticReports.debit"),
-        width: 140,
-        align: "right",
-        render: (_, row) => (
-          <div className="tabular-nums text-success">
-            {money(row.debit)}
-            {row.debit !== 0 && <Extra row={row} />}
-          </div>
-        ),
+        children: [
+          {
+            title: t("app.accountDrill.account"),
+            width: 80,
+            onCell: (row: CardRow) => (isOpening(row) ? { colSpan: 0 } : {}),
+            render: (_: unknown, row: CardRow) => (isOpening(row) ? null : isDebit(row) ? own(row) : corrLink(row)),
+          },
+          {
+            title: t("app.accountDrill.amount"),
+            width: 130,
+            align: "right" as const,
+            onCell: (row: CardRow) => (isOpening(row) ? { colSpan: 0 } : {}),
+            render: (_: unknown, row: CardRow) =>
+              isOpening(row) || !isDebit(row) ? null : (
+                <div className={`tabular-nums ${row.debit < 0 ? "text-danger" : "text-success"}`}>
+                  {money(row.debit)}
+                  <Extra row={row} />
+                </div>
+              ),
+          },
+        ],
       },
       {
         title: t("app.analyticReports.credit"),
-        width: 140,
-        align: "right",
-        render: (_, row) => (
-          <div className="tabular-nums text-warning">
-            {money(row.credit)}
-            {row.credit !== 0 && <Extra row={row} />}
-          </div>
-        ),
+        children: [
+          {
+            title: t("app.accountDrill.account"),
+            width: 80,
+            onCell: (row: CardRow) => (isOpening(row) ? { colSpan: 0 } : {}),
+            render: (_: unknown, row: CardRow) => (isOpening(row) ? null : isDebit(row) ? corrLink(row) : own(row)),
+          },
+          {
+            title: t("app.accountDrill.amount"),
+            width: 130,
+            align: "right" as const,
+            onCell: (row: CardRow) => (isOpening(row) ? { colSpan: 0 } : {}),
+            render: (_: unknown, row: CardRow) =>
+              isOpening(row) || isDebit(row) ? null : (
+                <div className={`tabular-nums ${row.credit < 0 ? "text-danger" : "text-warning"}`}>
+                  {money(row.credit)}
+                  <Extra row={row} />
+                </div>
+              ),
+          },
+        ],
       },
       ...(partial
         ? []
         : [
             {
-              title: t("app.accountDrill.balance"),
+              title: t("app.accountDrill.currentBalance"),
               width: 160,
               align: "right" as const,
-              render: (_: unknown, row: DrillEntry) => <span className="whitespace-nowrap tabular-nums">{balanceText(row.runningBalance, t)}</span>,
+              render: (_: unknown, row: CardRow) => (
+                <SideBalance value={isOpening(row) ? (ledger?.openingBalance ?? 0) : row.runningBalance} typeId={typeId} />
+              ),
             },
           ]),
-    ],
-    [onCorr, partial, t],
-  );
+    ];
+  }, [ledger?.accountCode, ledger?.openingBalance, onCorr, partial, t, typeId]);
+
+  const rows: CardRow[] = [
+    ...(!partial && page === 1 && ledger ? [{ kind: "opening" as const, id: "opening" as const }] : []),
+    ...(ledger?.transactions ?? []),
+  ];
 
   const outputTable = async (): Promise<ReportTable | null> => {
     setExporting(true);
     try {
-      const all = await getJson<DrillLedger>("/register/ledger", { ...params, page: 1, pageSize: 10000 });
-      const rows = all.transactions.map((row) => [
-        dayjs(row.postingDate).format("DD.MM.YYYY"),
-        `${row.documentType}${row.documentNumber ? ` №${row.documentNumber}` : ""}`,
-        [row.description, row.analytics].filter(Boolean).join(" / "),
-        row.corrAccountNumber ?? "—",
-        row.debit || null,
-        row.credit || null,
-        ...(all.partial ? [] : [row.runningBalance]),
-      ]);
+      // every entry, a part at a time: a long account is exported whole, not cut at one request's size
+      const EXPORT_PAGE = 5000;
+      const all = await getJson<DrillLedger>("/register/ledger", { ...params, page: 1, pageSize: EXPORT_PAGE });
+      for (let next = 2; all.transactions.length < all.totalCount; next++) {
+        const part = await getJson<DrillLedger>("/register/ledger", { ...params, page: next, pageSize: EXPORT_PAGE });
+        if (part.transactions.length === 0) break;
+        all.transactions.push(...part.transactions);
+      }
+      const side = (value: number) => sideBalanceText(value, all.accountTypeId ?? null, t);
+      const rows = all.transactions.map((row) => {
+        const debit = row.debit !== 0;
+        const own = row.accountNumber ?? all.accountCode;
+        return [
+          dayjs(row.postingDate).format("DD.MM.YYYY"),
+          [`${row.documentType}${row.documentNumber ? ` №${row.documentNumber}` : ""}`, row.description].filter(Boolean).join("\n"),
+          (debit ? row.analytics : row.corrAnalytics) ?? "",
+          (debit ? row.corrAnalytics : row.analytics) ?? "",
+          debit ? own : (row.corrAccountNumber ?? ""),
+          debit ? row.debit : null,
+          debit ? (row.corrAccountNumber ?? "") : own,
+          debit ? null : row.credit,
+          ...(all.partial ? [] : [side(row.runningBalance)]),
+        ];
+      });
       return {
-        fileName: `hisob-${all.accountCode}`,
-        title: `${t("app.accountDrill.title")}: ${accountTitle}`,
+        fileName: `hisob-kartochkasi-${all.accountCode}`,
+        title: `${t("app.accountDrill.cardTitle")}: ${accountTitle}`,
         headerLines: [`${dayjs(String(params.dateFrom)).format("DD.MM.YYYY")} — ${dayjs(String(params.dateTo)).format("DD.MM.YYYY")}`],
         columns: [
           t("app.analyticReports.date"),
           t("app.accountDrill.document"),
-          t("app.accountDrill.content"),
-          t("app.accountDrill.corr"),
-          t("app.analyticReports.debit"),
-          t("app.analyticReports.credit"),
-          ...(all.partial ? [] : [t("app.accountDrill.balance")]),
+          t("app.accountDrill.analyticsDt"),
+          t("app.accountDrill.analyticsKt"),
+          `${t("app.analyticReports.debit")}: ${t("app.accountDrill.account")}`,
+          `${t("app.analyticReports.debit")}: ${t("app.accountDrill.amount")}`,
+          `${t("app.analyticReports.credit")}: ${t("app.accountDrill.account")}`,
+          `${t("app.analyticReports.credit")}: ${t("app.accountDrill.amount")}`,
+          ...(all.partial ? [] : [t("app.accountDrill.currentBalance")]),
         ],
         rows: [
-          [t("app.analyticReports.opening"), "", "", "", null, null, ...(all.partial ? [] : [all.openingBalance])],
+          [t("app.analyticReports.opening"), "", "", "", "", null, "", null, ...(all.partial ? [] : [side(all.openingBalance)])],
           ...rows,
-          [t("app.analyticReports.total"), "", "", "", all.totalDebit, all.totalCredit, ...(all.partial ? [] : [all.closingBalance])],
+          [t("app.accountDrill.turnoverAndClosing"), "", "", "", "", all.totalDebit, "", all.totalCredit, ...(all.partial ? [] : [side(all.closingBalance)])],
         ],
         boldRows: [0, rows.length + 1],
       };
@@ -434,6 +517,12 @@ function EntriesTab({
           onChange={(event) => !event.target.value && onSearch("")}
         />
         {filters}
+        <Tooltip title={t("app.accountDrill.showReversalsHint")}>
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-secondary-text">
+            <Switch size="small" checked={showReversals} onChange={onShowReversals} />
+            {t("app.accountDrill.showReversals")}
+          </label>
+        </Tooltip>
         <div className="ml-auto flex gap-2">
           <Button
             icon={<FileSpreadsheet className="size-4 text-success" />}
@@ -454,51 +543,84 @@ function EntriesTab({
         </div>
       </div>
       {partial && <div className="text-xs text-secondary-text">{t("app.accountDrill.partialHint")}</div>}
-      <Table<DrillEntry>
+      <Table<CardRow>
         size="small"
         bordered
-        rowKey={(row) => `${row.id}-${row.debit !== 0 ? "d" : "c"}`}
+        rowKey={(row) => (isOpening(row) ? "opening" : `${row.id}-${row.debit !== 0 ? "d" : "c"}`)}
+        rowClassName={(row) => (isOpening(row) ? "bg-surface-muted" : row.isReversal ? "opacity-70" : "")}
         loading={loading}
         columns={columns}
-        dataSource={ledger?.transactions ?? []}
+        dataSource={rows}
         locale={{ emptyText: <Empty description={t("app.accountDrill.noEntries")} /> }}
-        scroll={{ x: 1000 }}
-        pagination={{
-          current: page,
-          pageSize: PAGE_SIZE,
-          total: ledger?.totalCount ?? 0,
-          showSizeChanger: false,
-          onChange: onPage,
-          showTotal: (count) => t("app.accountDrill.entriesCount", { count }),
-        }}
+        scroll={{ x: 1150 }}
+        // the server pages the entries; the opening row on page 1 is extra, so the table itself does not page
+        // (it would cut the page's last entry to keep 50 rows)
+        pagination={false}
         summary={() =>
           ledger ? (
             <Table.Summary.Row className="bg-surface-muted font-semibold">
-              <Table.Summary.Cell index={0} colSpan={4}>
-                {t("app.analyticReports.total")}
-                {!partial && (
-                  <span className="ml-3 font-normal text-secondary-text">
-                    {t("app.analyticReports.opening")}: {balanceText(ledger.openingBalance, t)}
-                  </span>
-                )}
-              </Table.Summary.Cell>
-              <Table.Summary.Cell index={4} align="right">
-                <span className="tabular-nums text-success">{money(ledger.totalDebit)}</span>
+              <Table.Summary.Cell index={0} colSpan={5}>
+                {partial ? t("app.analyticReports.total") : t("app.accountDrill.turnoverAndClosing")}
               </Table.Summary.Cell>
               <Table.Summary.Cell index={5} align="right">
-                <span className="tabular-nums text-warning">{money(ledger.totalCredit)}</span>
+                <span className="tabular-nums text-success">{money(ledger.totalDebit) || "0"}</span>
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={6} />
+              <Table.Summary.Cell index={7} align="right">
+                <span className="tabular-nums text-warning">{money(ledger.totalCredit) || "0"}</span>
               </Table.Summary.Cell>
               {!partial && (
-                <Table.Summary.Cell index={6} align="right">
-                  <span className="whitespace-nowrap tabular-nums">{balanceText(ledger.closingBalance, t)}</span>
+                <Table.Summary.Cell index={8} align="right">
+                  <SideBalance value={ledger.closingBalance} typeId={typeId} />
                 </Table.Summary.Cell>
               )}
             </Table.Summary.Row>
           ) : null
         }
       />
+      {(ledger?.totalCount ?? 0) > 0 && (
+        <div className="flex justify-end">
+          <Pagination
+            size="small"
+            current={page}
+            pageSize={PAGE_SIZE}
+            total={ledger?.totalCount ?? 0}
+            showSizeChanger={false}
+            onChange={onPage}
+            showTotal={(count) => t("app.accountDrill.entriesCount", { count })}
+          />
+        </div>
+      )}
     </div>
   );
+}
+
+/**
+ * A balance on the account's own side, as 1C's card and trial balance show it: an active account's in
+ * the debit — below zero with a minus, in red (4610 «Д -2 600 000»); a passive one's in the credit; an
+ * active-passive one's on the side of its sign.
+ */
+function sideBalance(net: number, typeId: number | null): { side: "dt" | "kt"; value: number } {
+  if (typeId === ACTIVE || typeId === COUNTER_PASSIVE) return { side: "dt", value: net };
+  if (typeId === PASSIVE || typeId === COUNTER_ACTIVE) return { side: "kt", value: -net };
+  return net >= 0 ? { side: "dt", value: net } : { side: "kt", value: -net };
+}
+
+const ACTIVE = 1;
+const PASSIVE = 2;
+const COUNTER_ACTIVE = 4;
+const COUNTER_PASSIVE = 5;
+
+function sideBalanceText(net: number, typeId: number | null, t: (key: string) => string) {
+  if (net === 0) return "0";
+  const { side, value } = sideBalance(net, typeId);
+  return `${t(side === "dt" ? "app.accountDrill.dt" : "app.accountDrill.kt")} ${value < 0 ? "-" : ""}${numberSpacing(Math.abs(value), undefined, true)}`;
+}
+
+function SideBalance({ value, typeId }: { value: number; typeId: number | null }) {
+  const { t } = useTranslation();
+  const negative = value !== 0 && sideBalance(value, typeId).value < 0;
+  return <span className={`whitespace-nowrap tabular-nums ${negative ? "font-medium text-danger" : ""}`}>{sideBalanceText(value, typeId, t)}</span>;
 }
 
 /** The quantity and the currency amount of an entry, under its sum. */

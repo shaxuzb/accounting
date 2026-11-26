@@ -10,6 +10,8 @@ import dayjs, { type Dayjs } from "dayjs";
 import { GitCompareArrows } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Card from "@/components/ui/card/Card";
+import { useLinkHighlight } from "@/shared/hooks/useLinkHighlight";
+import EdoStatusBadge from "../components/EdoStatusBadge";
 import { $axiosPrivate } from "@/services/AxiosService";
 import { errorHandlers } from "@/utils/helpers/errorHandlers";
 
@@ -109,6 +111,13 @@ export default function EsfReconciliationPage() {
     meta: { onError: errorHandlers },
   });
 
+  // a finding's rows (?highlight=doc:123,esf:abc): flashed once the comparison is there
+  const { flashing } = useLinkHighlight(Boolean(data));
+  const flashKeys = (row: ReconciliationRow) =>
+    [row.documentId ? `doc:${row.documentId}` : null, row.esfProviderDocumentId ? `esf:${row.esfProviderDocumentId}` : null]
+      .filter(Boolean)
+      .join(" ");
+
   const columns: TableColumnsType<ReconciliationRow> = useMemo(
     () => [
       {
@@ -141,8 +150,9 @@ export default function EsfReconciliationPage() {
               >
                 № {row.esfNumber}
               </button>
-              <div className="text-xs text-(--theme-text-secondary)">
-                {row.esfDate ? dayjs(row.esfDate).format("DD.MM.YYYY") : ""} · {row.esfStatus}
+              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-(--theme-text-secondary)">
+                {row.esfDate ? <span>{dayjs(row.esfDate).format("DD.MM.YYYY")}</span> : null}
+                {row.esfStatus ? <EdoStatusBadge status={row.esfStatus} className="m-0 text-xs" /> : null}
               </div>
             </div>
           ) : (
@@ -238,6 +248,12 @@ export default function EsfReconciliationPage() {
             size="small"
             columns={columns}
             dataSource={rows}
+            onRow={(row) => ({ "data-flash": flashKeys(row) }) as React.HTMLAttributes<HTMLElement>}
+            rowClassName={(row) =>
+              flashing(row.documentId ? `doc:${row.documentId}` : null, row.esfProviderDocumentId ? `esf:${row.esfProviderDocumentId}` : null)
+                ? "row-flash"
+                : ""
+            }
             pagination={{ pageSize: 50, showSizeChanger: false }}
             scroll={{ x: "max-content" }}
             locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("esfReconciliation.noProblems")} /> }}

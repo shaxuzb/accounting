@@ -60,12 +60,15 @@ interface OrganizationsModalProps {
   open: boolean;
   onClose: () => void;
   id?: number | null;
+  /** Fields a link points at (oked, legalForm): flashed. */
+  flash?: string[];
 }
 
 export default function OrganizationAddEditPage({
   open,
   onClose,
   id,
+  flash = [],
 }: OrganizationsModalProps) {
   const { t } = useTranslation();
   const editId = id ?? null;
@@ -276,6 +279,12 @@ export default function OrganizationAddEditPage({
               />
             </Col>
             <Col span={12}>
+              <div data-flash="oked" className={flash.includes("oked") ? "flash-block" : undefined}>
+                <InputText formik={formik} fieldName="oked" label="settings.fields.oked" />
+              </div>
+            </Col>
+            <Col span={12}>
+              <div data-flash="legalForm" className={flash.includes("legalForm") ? "flash-block" : undefined}>
               <Form.Item label={t("settings.fields.legalForm")}>
                 <Select
                   allowClear
@@ -287,6 +296,7 @@ export default function OrganizationAddEditPage({
                   }}
                 />
               </Form.Item>
+              </div>
             </Col>
             {formik.values.legalFormId === LEGAL_FORM_ENTREPRENEUR && (
               <Col span={12}>

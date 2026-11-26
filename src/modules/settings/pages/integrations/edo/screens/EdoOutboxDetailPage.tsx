@@ -1,4 +1,4 @@
-import { Alert, Button, Descriptions, Input, Select } from "antd";
+import { Alert, Button, Descriptions, Input } from "antd";
 import { Download, FileSignature } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router";
@@ -26,6 +26,7 @@ import {
   saveEdoOutboxDocument,
 } from "../utils/outboxDocument";
 import EdoDocumentStatusPanel from "../components/EdoDocumentStatusPanel";
+import EimzoCertificateSelect from "../components/EimzoCertificateSelect";
 import { createEimzoSignature } from "../utils/eimzoSignature";
 import { getEimzoSigningDataBase64 } from "../utils/signingPayload";
 
@@ -210,17 +211,7 @@ export default function EdoOutboxDetailPage() {
             <label className="mb-2 block text-sm font-medium">
               {t("settings.integrations.eimzo.selectCertificate")}
             </label>
-            <Select
-              className="w-full"
-              value={selectedSerial}
-              onChange={setSelectedSerial}
-              options={certificates.map((item) => ({
-                value: item.serialNumber,
-                label: `${item.ownerName || item.CN} — ${item.serialNumber}`,
-              }))}
-              showSearch
-              optionFilterProp="label"
-            />
+            <EimzoCertificateSelect certificates={certificates} value={selectedSerial} onChange={setSelectedSerial} />
           </div>
         )}
         <div className="mt-4 flex flex-wrap justify-end gap-2">

@@ -43,6 +43,9 @@ const previewColor: Record<OneCPreviewStatus, string> = {
   INVALID: "red",
   UNSUPPORTED: "default",
   SKIP: "default",
+  UPDATE: "cyan",
+  CANCEL: "volcano",
+  CONFLICT: "magenta",
 };
 
 const kindColor: Record<string, string> = { ACCOUNT: "purple", CATALOG: "cyan", BALANCE: "gold", DOCUMENT: "geekblue", OSV: "default" };
@@ -368,7 +371,7 @@ function SectionObjects({
           placeholder={t(`${P}.allStates`)}
           value={filter.previewStatus}
           onChange={(previewStatus) => setFilter({ ...filter, previewStatus, page: 1 })}
-          options={(["NEW_ENTITY", "MATCHED", "NEEDS_MAPPING", "INVALID", "UNSUPPORTED", "SKIP"] as const).map((status) => ({
+          options={(["NEW_ENTITY", "MATCHED", "UPDATE", "CANCEL", "CONFLICT", "NEEDS_MAPPING", "INVALID", "UNSUPPORTED", "SKIP"] as const).map((status) => ({
             value: status,
             label: t(`${P}.statuses.${status}`),
           }))}
@@ -636,6 +639,9 @@ export default function OneCPreviewPage() {
         ["INVALID", item.invalid],
         ["UNSUPPORTED", item.unsupported],
         ["SKIP", item.skip],
+        ["UPDATE", item.update],
+        ["CANCEL", item.cancel],
+        ["CONFLICT", item.conflict],
       ] as [OneCPreviewStatus, number][]
     )
       .filter(([, count]) => count > 0)

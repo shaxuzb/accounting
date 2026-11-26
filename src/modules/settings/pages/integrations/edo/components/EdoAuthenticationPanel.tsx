@@ -1,8 +1,8 @@
-import { Alert, Button, Empty, Select, Spin } from "antd";
+import { Alert, Button, Empty, Spin } from "antd";
 import { CheckCircle2, KeyRound, LogOut, RefreshCw, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useEimzo, type ICertificate } from "@/features/eimzo";
+import { useEimzo } from "@/features/eimzo";
 import { useQuery } from "@tanstack/react-query";
 import { $axiosPrivate } from "@/services/AxiosService";
 import { useAppSelector } from "@/store/hooks";
@@ -25,13 +25,11 @@ import {
   saveEdoAuthSession,
 } from "../utils/authSession";
 import { createEimzoSignature } from "../utils/eimzoSignature";
+import EimzoCertificateSelect from "./EimzoCertificateSelect";
 import { getEimzoSigningDataBase64 } from "../utils/signingPayload";
 
 // outside the component: the clock is read when signing, not while rendering
 const isExpired = (at: string) => new Date(at).getTime() <= Date.now();
-
-const getOwner = (certificate: ICertificate) =>
-  certificate.ownerName || certificate.CN || certificate.name;
 
 export default function EdoAuthenticationPanel({
   onAuthenticated,
@@ -287,23 +285,11 @@ export default function EdoAuthenticationPanel({
             <label className="mb-2 block text-sm font-medium text-heading">
               {t("settings.integrations.eimzo.selectCertificate")}
             </label>
-            <Select
-              className="w-full"
+            <EimzoCertificateSelect
+              certificates={certificates}
               value={selectedSerial}
               onChange={setSelectedSerial}
-              options={certificates.map((certificate) => ({
-                value: certificate.serialNumber,
-                label: [
-                  getOwner(certificate),
-                  certificate.TIN,
-                  certificate.serialNumber,
-                ]
-                  .filter(Boolean)
-                  .join(" — "),
-              }))}
               placeholder={t("settings.integrations.eimzo.selectCertificate")}
-              showSearch
-              optionFilterProp="label"
             />
             {keyMismatch && (
               <Alert

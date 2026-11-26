@@ -1355,6 +1355,7 @@
       "kindEntrepreneur": "Individual entrepreneur",
       "isResident": "Resident",
       "pinfl": "PINFL",
+      "oked": "OKED",
       "legalForm": "Legal form",
       "vatRegistrationCode": "VAT registration code",
       "actualAddress": "Actual address",
@@ -1487,6 +1488,7 @@
           "settled": "Settled",
           "settledAt": "Settled: {{date}}",
           "settledList": "Settled ({{count}})",
+          "notesList": "For information: carried over as in 1C ({{count}})",
           "chooseAccount": "Choose our account",
           "chooseBank": "Choose the bank branch (MFO)",
           "chooseGround": "Choose the dismissal ground",
@@ -1494,6 +1496,21 @@
           "exclude": "Leave out of the import ({{count}})",
           "excludeConfirm": "Leave {{count}} document(s) out of the import? They will not come over.",
           "importBlocked": "First settle {{count}} issue(s) in «To settle».",
+          "decision": {
+            "excluded": "Left out of the import: {{count}} documents",
+            "excludedHint": "These documents are not brought over; the rest of 1C imports as usual.",
+            "mapAccount": "1C account mapped to ours: {{account}}",
+            "pickAccount": "Account chosen: {{account}}",
+            "pickBank": "Bank branch chosen: {{bank}}",
+            "pickGround": "Dismissal ground chosen: {{ground}}",
+            "change": "Change the decision",
+            "keep": "Keep it",
+            "undo": "Take the decision back",
+            "undoConfirm": "Take the decision back? The issue returns to «To settle».",
+            "undone": "Decision taken back",
+            "take1c": "1C's version is taken: the document is posted again as in 1C.",
+            "keepOurs": "Our document stays: 1C's change is marked as seen."
+          },
           "grounds": {
             "AGREEMENT": "Соглашение сторон (ст.155 ч.1 п.1)",
             "CONTRACT_EXPIRY": "Истечение срочного договора (ст.155 ч.1 п.2)",
@@ -1515,6 +1532,11 @@
             "LEGAL_IMPEDIMENT": "Законное препятствие (ст.168 ч.1 п.5)",
             "COURT_LIQUIDATION": "Ликвидация по решению суда (ст.168 ч.1 п.6)",
             "REINSTATEMENT_REVERSED": "Отмена восстановления (ст.168 ч.1 п.7)"
+          },
+          "sync": {
+            "take": "Take 1C's",
+            "keep": "Keep ours",
+            "takeConfirm": "Our change is lost and 1C's is taken (a document is posted again, a catalog's fields are replaced). Go on?"
           }
         },
         "compare": {
@@ -1588,7 +1610,8 @@
             "PAYROLL_NOT_POSTED": "Payroll not posted",
             "DOUBLE_HIRE": "Hired twice",
             "CHOSEN_ACCOUNT": "Chosen account",
-            "CONCURRENT_JOBS": "Two jobs at once"
+            "CONCURRENT_JOBS": "Two jobs at once",
+            "SYNC_CONFLICT": "Conflict (sync)"
           }
         },
         "load": {
@@ -1620,7 +1643,10 @@
             "INVALID": "Error",
             "UNSUPPORTED": "No import yet",
             "SKIP": "Left out",
-            "PENDING": "Waiting for analysis"
+            "PENDING": "Waiting for analysis",
+            "UPDATE": "Will be updated",
+            "CANCEL": "Will be cancelled",
+            "CONFLICT": "Conflict"
           },
           "import": "Import ({{count}} selected)",
           "importConfirm": "Import the {{count}} selected objects?",
@@ -1802,6 +1828,73 @@
           "type": "1C object",
           "status": "Status",
           "count": "Count"
+        },
+        "sync": {
+          "title": "Automatic sync",
+          "on": "On",
+          "agentOffline": "Agent offline",
+          "last": "Last: {{date}}",
+          "now": "Sync now",
+          "started": "Sync started",
+          "saved": "Sync settings saved",
+          "hint": "While the agent runs, 1C's new and changed documents and catalogs come by themselves. A document changed in 1C is posted again here, a deleted one cancelled; one changed here too is settled in «To settle».",
+          "every": "Every",
+          "minutes": "minutes",
+          "from": "Track from:",
+          "fromDefault": "First import date",
+          "save": "Save",
+          "modes": {
+            "AUTO": "Auto import",
+            "REVIEW": "With review"
+          },
+          "modeHints": {
+            "AUTO": "Changes are imported by themselves when nothing needs settling; otherwise you are notified.",
+            "REVIEW": "Changes wait in the preview: you are notified and press «Import» yourself."
+          }
+        },
+        "names": {
+          "title": "Name check",
+          "hint": "1C names are often written freely («банк», «ООО ...», a TIN inside the name). Counterparties are checked by TIN in the tax register, bank accounts by MFO in the Central Bank classifier, and the official name is offered. Nothing changes by itself — apply or dismiss.",
+          "check": "Check",
+          "showPending": "Suggestions",
+          "showAll": "All",
+          "pendingCount": "{{count}} suggestions",
+          "selected": "{{count}} selected",
+          "apply": "Apply",
+          "dismiss": "Dismiss",
+          "applySelected": "Apply selected",
+          "dismissSelected": "Dismiss selected",
+          "kind": "Type",
+          "current": "Current name",
+          "official": "Official name (suggested)",
+          "source": "Source",
+          "status": "Action",
+          "kinds": {
+            "counterparty": "Counterparty",
+            "org_bank_account": "Bank account"
+          },
+          "sources": {
+            "TAX_REGISTER": "Tax register",
+            "BANK_CLASSIFIER": "Central Bank classifier"
+          },
+          "statuses": {
+            "PENDING": "Suggested",
+            "APPLIED": "Applied",
+            "DISMISSED": "Dismissed",
+            "MISMATCH": "Wrong TIN"
+          },
+          "checkedAt": "Checked: {{date}}",
+          "found": "Official names found for {{count}}",
+          "nothingNew": "No new suggestions",
+          "checkFailed": "Could not check",
+          "applied": "{{count}} names updated",
+          "dismissed": "{{count}} suggestions dismissed",
+          "decideFailed": "Could not save",
+          "emptyPending": "No suggestions — press «Check»",
+          "empty": "Not checked yet",
+          "checking": "Checking… ({{count}})",
+          "mismatch": "The card's TIN belongs to another organization — it may have been mistyped in 1C. The register gives for it:",
+          "understood": "Got it"
         }
       },
       "items": {
@@ -1830,8 +1923,8 @@
           "description": "Send and receive electronic documents through Didox, Edocs, and other providers."
         },
         "aslBelgi": {
-          "name": "Asl Belgisi",
-          "description": "Product marking and tracking service."
+          "name": "ASL BELGISI",
+          "description": "Checks marking codes in the national system: genuineness, status and owner. Each organization connects with its own API key."
         }
       },
       "messages": {
@@ -2324,6 +2417,9 @@
       "confirmPermissionDenied": "You do not have permission to confirm this document",
       "notPieceTracked": "This product is not marked",
       "duplicateMarkings": "The entered markings have already been added",
+      "markingUsedInPurchase": "Already in purchase {{doc}}: {{product}}",
+      "markingUsedInSystem": "Already in the system: {{product}}",
+      "markingUsedMore": "{{count}} more code(s) already exist and were not added",
       "missingMxiksDeleted": "Missing MXIK codes deleted",
       "productListLoadError": "Failed to load the product list. Please try again.",
       "listLoadError": "Failed to load purchase documents",
@@ -2378,6 +2474,28 @@
       "viewMarkings": "View markings",
       "noMarkingData": "No marking data",
       "saveAsDraft": "Save as draft"
+    },
+    "esf": {
+      "button": "E-invoice",
+      "title": "Supplier's invoice (ESF)",
+      "signIn": "Sign in to EDO with E-IMZO to get the invoice from Didox. You will come back to this purchase.",
+      "signInButton": "Sign in to EDO",
+      "searching": "Looking for the invoice…",
+      "failed": "Could not look up the invoice. Try again later.",
+      "fileFailed": "Could not get the invoice file.",
+      "notPdf": "The operator did not return a PDF — download the file.",
+      "notFound": "No invoice for this purchase at Didox (searched 60 days before and 30 days after its date).",
+      "several": "Several invoices fit. Choose this purchase's:",
+      "pick": "No exact invoice by number and amount. The supplier's invoices of the period:",
+      "byAmount": "Found by amount — please check",
+      "back": "Back to the list",
+      "download": "Download",
+      "number": "Number",
+      "date": "Date",
+      "supplier": "Supplier",
+      "total": "Amount",
+      "state": "Status",
+      "open": "Open"
     }
   },
   "bank": {
@@ -2621,6 +2739,14 @@
     }
   },
   "products": {
+    "mxik": {
+      "placeholder": "Search by code or name",
+      "resolving": "Loading from the tax classifier...",
+      "notFound": "This code was not found in the tax classifier",
+      "unavailable": "The tax classifier did not answer, the details can be entered by hand",
+      "noResults": "Nothing found",
+      "package": "Package"
+    },
     "title": "Products",
     "createTitle": "Create product group",
     "editTitle": "Edit product group",
@@ -3396,7 +3522,15 @@
       "corrHint": "Click a row for its entries; ↗ opens that account.",
       "openPage": "Open as a page",
       "period": "Period",
-      "trialHint": "Click an account or an amount for details: entries, where from / where to, analytics, months."
+      "trialHint": "Click an account or an amount for details: entries, where from / where to, analytics, months.",
+      "storno": "reversal",
+      "analyticsDt": "Analytics Dr",
+      "analyticsKt": "Analytics Cr",
+      "currentBalance": "Running balance",
+      "turnoverAndClosing": "Turnover and closing balance",
+      "cardTitle": "Account card",
+      "showReversals": "Cancelled",
+      "showReversalsHint": "A cancelled posting and its reversal cancel each other and are not shown in 1C's card. Turn on to show both (the balance does not change)."
     }
   },
   "hr": {
@@ -5467,7 +5601,8 @@
     "cancelConfirm": "Cancel the revaluation? The batches return to their old price.",
     "saved": "Saved",
     "postedMessage": "The revaluation is posted",
-    "cancelledMessage": "The revaluation is cancelled"
+    "cancelledMessage": "The revaluation is cancelled",
+    "linesTitle": "Goods"
   },
   "faGroups": {
     "code": "Code",
@@ -6340,6 +6475,139 @@
         "REJECTED": "The buyer rejected or cancelled the ESF, the sale is posted. Fix the document or send a new ESF.",
         "PENDING": "The ESF awaits the buyer's signature.",
         "MATCHED": "The ESF and the document agree."
+      }
+    }
+  },
+  "aslBelgi": {
+    "connection": {
+      "subtitle": "Connected with the organization's own API key",
+      "statuses": {
+        "NOT_CONNECTED": "Not connected",
+        "ACTIVE": "Connected",
+        "EXPIRING": "Expiring",
+        "EXPIRED": "Expired"
+      },
+      "expiring": "The API key expires in {{days}} days. Get a new one in the cabinet and enter it here.",
+      "expired": "The API key has expired: codes are not checked. Get a new one in the cabinet.",
+      "tin": "Organization INN",
+      "key": "API key",
+      "expiresOn": "Valid until",
+      "enterKey": "Enter the API key",
+      "replaceKey": "Replace the key",
+      "keyHelp": "ASL BELGISI cabinet → Profile → Users → “API keys”. The user needs the Observer role with the “Marking codes” privilege. The key is checked to belong to this organization's INN and stored encrypted.",
+      "keyPlaceholder": "API key",
+      "connect": "Connect",
+      "test": "Test",
+      "disconnect": "Disconnect",
+      "disconnectConfirm": "Disconnect? The key is removed and codes are no longer checked.",
+      "connected": "ASL BELGISI connected",
+      "testOk": "The key works",
+      "disconnected": "Disconnected"
+    },
+    "check": {
+      "recheck": "Check again",
+      "results": {
+        "OK": "Valid",
+        "WARNING": "Warning",
+        "ERROR": "Error",
+        "UNCHECKED": "Not checked"
+      },
+      "reasons": {
+        "INVALID_FORMAT": "Invalid code format (Cyrillic or too short)",
+        "NOT_GENUINE": "The code is not genuine",
+        "NOT_FOUND": "The code is not in ASL BELGISI",
+        "WITHDRAWN": "The code is out of circulation (sold)",
+        "WRITTEN_OFF": "The code is written off",
+        "OTHER_OWNER": "The code belongs to another company",
+        "NOT_IN_CIRCULATION": "The code is not yet in circulation",
+        "OWNER_UNKNOWN": "The owner could not be determined",
+        "GTIN_MISMATCH": "Another product's code (GTIN differs)",
+        "EXPIRED": "Past its expiry date",
+        "EXTENDED_STATUS": "The code has an extended status (customs or shipment)",
+        "NAME_MISMATCH": "The name at ASL BELGISI does not look like this product",
+        "MIXED_GTIN": "Other codes of this product have another GTIN",
+        "STILL_OURS": "Gone from the books but still ours at ASL BELGISI"
+      },
+      "notice": {
+        "notConnected": "ASL BELGISI is not connected: codes are not checked. Settings → Integrations → ASL BELGISI.",
+        "KEY_REJECTED": "ASL BELGISI rejected the API key: renew it. Codes were not checked.",
+        "ROLE_DENIED": "The key owner lacks the role (Observer + Marking codes). Codes were not checked.",
+        "SERVICE_UNAVAILABLE": "ASL BELGISI is not answering. Codes were not checked; the purchase can go on."
+      },
+      "blockedTitle": "{{count}} code(s) failed the check",
+      "backToFix": "Go back and fix",
+      "postAnyway": "Post with a reason",
+      "overrideReason": "Why is it posted all the same?",
+      "overrideHint": "E.g. the supplier sent the ESF, ownership has not moved yet",
+      "noOverride": "You may not post a purchase with failed codes. Fix them or ask someone who may.",
+      "aslName": "ASL BELGISI: {{name}}"
+    },
+    "monitor": {
+      "title": "Marking monitoring",
+      "description": "All marked goods are checked at ASL BELGISI every morning",
+      "lastRun": "Last check: {{at}}",
+      "neverRun": "Not checked yet",
+      "run": "Check now",
+      "done": "Check finished",
+      "open": "Details",
+      "notConnected": "ASL BELGISI is not connected. Enter a key and goods will be checked automatically.",
+      "lastProblem": "The last check did not complete",
+      "keyDays": "Key: {{days}} days",
+      "total": "Total codes",
+      "ok": "Correct",
+      "warning": "Warnings",
+      "error": "Errors",
+      "unchecked": "Unchecked",
+      "overrides": "Posted with a reason",
+      "overridesHint": "In 30 days: {{count}}",
+      "byStock": "State in the books",
+      "byAslStatus": "ASL BELGISI status",
+      "byOwner": "Code owner",
+      "byReason": "Problem types",
+      "noData": "No data",
+      "products": "By product",
+      "product": "Product",
+      "history": "Check history",
+      "date": "Date",
+      "newProblems": "New problems",
+      "runState": "State",
+      "runOk": "Completed",
+      "problems": "Problem codes",
+      "search": "Code or product",
+      "allResults": "All",
+      "allReasons": "All reasons",
+      "code": "Code",
+      "aslName": "Name at ASL BELGISI",
+      "stock": "In the books",
+      "aslStatus": "ASL BELGISI",
+      "owner": "Owner",
+      "reason": "Reason",
+      "since": "Since",
+      "noProblems": "No problem codes",
+      "owners": {
+        "Organization": "Ours",
+        "Other": "Another company",
+        "Supplier": "Supplier",
+        "Unknown": "Unknown"
+      },
+      "stocks": {
+        "1": "In stock",
+        "2": "Reserved",
+        "3": "Sold",
+        "4": "Returned to supplier",
+        "5": "Returned by customer",
+        "6": "Written off",
+        "7": "Lost",
+        "8": "Blocked",
+        "NONE": "Not in a warehouse"
+      },
+      "statuses": {
+        "INTRODUCED": "In circulation",
+        "APPLIED": "Applied, not in circulation",
+        "RECEIVED": "Received, not in circulation",
+        "WITHDRAWN": "Withdrawn",
+        "WRITTEN_OFF": "Written off",
+        "NOT_FOUND": "Not found"
       }
     }
   }

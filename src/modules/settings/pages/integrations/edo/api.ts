@@ -46,8 +46,9 @@ const hasPdfSignature = async (blob: Blob) => {
 export const edoService = {
   activeProvider: () =>
     $axiosPrivate
-      .get<EdoProviderDto>(edoEndpoints.activeProvider)
-      .then((response) => response.data),
+      .get<EdoProviderDto | "">(edoEndpoints.activeProvider)
+      // 204: the organization has not chosen a provider yet
+      .then((response) => response.data || null),
 
   capabilities: () =>
     $axiosPrivate
