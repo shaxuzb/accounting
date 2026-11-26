@@ -338,3 +338,16 @@ body {
     height: 32px !important;
   }
 } */
+
+/* 1C preview: the evidence row «Importdan chiqarish» takes out — framed in red */
+.onec-excluded-row > td {
+  background: #fff1f0 !important;
+  border-top: 2px solid #ff4d4f !important;
+  border-bottom: 2px solid #ff4d4f !important;
+}
+.onec-excluded-row > td:first-child {
+  border-left: 2px solid #ff4d4f !important;
+}
+.onec-excluded-row > td:last-child {
+  border-right: 2px solid #ff4d4f !important;
+}

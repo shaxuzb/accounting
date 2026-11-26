@@ -1540,6 +1540,7 @@
           }
         },
         "compare": {
+        "excludedRow": "Excluded from import",
           "tab": "Compare with 1C",
           "run": "Compare",
           "again": "Compare again",

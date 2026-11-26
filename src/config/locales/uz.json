@@ -1542,6 +1542,7 @@
           }
         },
         "compare": {
+        "excludedRow": "Importdan chiqariladi",
           "tab": "1C bilan taqqoslash",
           "run": "Taqqoslash",
           "again": "Qayta taqqoslash",

@@ -42,9 +42,23 @@ const verdictCard: Record<OneCVerdict, string> = {
 const money = (value: number | null | undefined) =>
   value === null || value === undefined ? "—" : value.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
 
-export function EvidenceTable({ rows, onOpen }: { rows: OneCEvidenceRow[]; onOpen: (id: number) => void }) {
+/**
+ * The rows behind a finding. `excluded` — the objects «Importdan chiqarish» takes out (or took out): their rows
+ * are framed in red and marked, so it is seen which of them goes (the second hire of two, the payment that
+ * overdraws…).
+ */
+export function EvidenceTable({
+  rows,
+  onOpen,
+  excluded = [],
+}: {
+  rows: OneCEvidenceRow[];
+  onOpen: (id: number) => void;
+  excluded?: number[];
+}) {
   const { t } = useTranslation();
   if (rows.length === 0) return null;
+  const isExcluded = (row: OneCEvidenceRow) => row.objectId !== null && excluded.includes(row.objectId);
   const hasQuantity = rows.some((row) => row.quantity !== null);
   const hasBalance = rows.some((row) => row.balance !== null);
   const columns: TableColumnsType<OneCEvidenceRow> = [
@@ -78,7 +92,15 @@ export function EvidenceTable({ rows, onOpen }: { rows: OneCEvidenceRow[]; onOpe
           },
         ]
       : []),
-    { title: t(`${C}.note`), render: (_, row) => row.note ?? "" },
+    {
+      title: t(`${C}.note`),
+      render: (_, row) => (
+        <span className="inline-flex flex-wrap items-center gap-1">
+          {row.note ?? ""}
+          {isExcluded(row) && <Tag color="red">{t(`${C}.excludedRow`)}</Tag>}
+        </span>
+      ),
+    },
   ];
   return (
     <Table
@@ -88,6 +110,7 @@ export function EvidenceTable({ rows, onOpen }: { rows: OneCEvidenceRow[]; onOpe
       scroll={{ x: "max-content" }}
       columns={columns}
       dataSource={rows}
+      rowClassName={(row) => (isExcluded(row) ? "onec-excluded-row" : "")}
     />
   );
 }

@@ -283,7 +283,7 @@ export function PreflightTab({ runId, version, editable, onOpen }: { runId: numb
         ) : (
           editable && item.blocking && <Settle runId={runId} item={item} />
         )}
-        <EvidenceTable rows={item.evidence} onOpen={onOpen} />
+        <EvidenceTable rows={item.evidence} onOpen={onOpen} excluded={item.related} />
       </div>
     ),
   });
