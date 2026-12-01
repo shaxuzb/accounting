@@ -1,5 +1,6 @@
 import { Button, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import dayjs from "dayjs";
 import { useFormik } from "formik";
 import {
   ArrowDownRight,
@@ -7,9 +8,9 @@ import {
   BookOpenText,
   Scale,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { documentRoute } from "@/shared/constants/documentRoutes";
 import SelectCustom from "@/components/fields/SelectCustom";
 import {
@@ -40,10 +41,37 @@ const money = (value: number) => numberSpacing(value, undefined, true);
 export default function AccountCardPage() {
   const { t } = useTranslation();
   const filtersKey = useScopedStorageKey("report-state", "account-card");
-  const [filters, setFilters] = usePersistedState<AccountCardQuery>(
+  const [savedFilters, setSavedFilters] = usePersistedState<AccountCardQuery>(
     filtersKey,
     {},
     { debounceMs: 0 },
+  );
+  // opened from a link (a dashboard warning: «the account from the day it went below zero») — the link's
+  // account and dates win until the user sets other filters
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedAccountId = Number(searchParams.get("accountId"));
+  const filters = useMemo<AccountCardQuery>(
+    () =>
+      linkedAccountId > 0
+        ? {
+            accountId: linkedAccountId,
+            // a date the link does not give stays unset (an empty one reads as an invalid date)
+            ...(searchParams.get("dateFrom") ? { dateFrom: searchParams.get("dateFrom")! } : {}),
+            // up to today when the link does not say
+            dateTo: searchParams.get("dateTo") || dayjs().format("YYYY-MM-DD"),
+            page: 1,
+            pageSize: 50,
+          }
+        : savedFilters,
+    [linkedAccountId, searchParams, savedFilters],
+  );
+  const setFilters = useCallback(
+    (next: AccountCardQuery | ((current: AccountCardQuery) => AccountCardQuery)) => {
+      const value = typeof next === "function" ? next(filters) : next;
+      if (linkedAccountId > 0) setSearchParams({}, { replace: true });
+      setSavedFilters(value);
+    },
+    [filters, linkedAccountId, setSearchParams, setSavedFilters],
   );
   const query = useGetAccountCard(filters.accountId ? filters : undefined);
   const formik = useFormik<AccountCardQuery>({

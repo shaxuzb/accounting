@@ -28,6 +28,7 @@ import {
   type SaleServiceLine,
 } from "../../sale/utils/serviceLines";
 import { roundMoney } from "../../sale/utils/pricing";
+import { useVatBenefitLines } from "../../sale/hooks/useVatBenefitLines";
 // import { getSaleCostingValidationError } from "../../sale/utils/saleCostingValidation";
 import { saleDocLinesSchema } from "../../sale/types/schema";
 import type { SaleSelectedProduct } from "../../sale/types/type";
@@ -323,6 +324,40 @@ export default function RetailSaleEditorPage() {
     setSavedDraft,
   ]);
 
+  // the organization's VAT benefits (accounting policy): their lines take the benefit's rate, locked (as on a sale)
+  const benefitProductIds = useMemo(
+    () => [...products.map((line) => line.productId), ...services.map((line) => line.productId ?? 0)],
+    [products, services],
+  );
+  const benefitCounterpartyId = Number(formik.values.counterpartyId) > 0 ? Number(formik.values.counterpartyId) : null;
+  const vatBenefits = useVatBenefitLines(
+    formik.values.docDate ? dayjs(formik.values.docDate, formatDate).format("YYYY-MM-DD") : null,
+    benefitCounterpartyId,
+    benefitProductIds,
+    vatPayer.isVatPayer,
+  );
+  // the benefits come from the server after the lines are picked: the lines follow them once
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (vatBenefits.size === 0) return;
+    const rateOf = (productId: number | null) => (productId ? vatBenefits.get(productId)?.vatRateId : undefined);
+    if (products.some((line) => rateOf(line.productId) !== undefined && line.vatRateId !== rateOf(line.productId)))
+      setSelectedProducts(
+        products.map((line) => {
+          const rate = rateOf(line.productId);
+          return rate !== undefined && line.vatRateId !== rate ? { ...line, vatRateId: rate } : line;
+        }),
+      );
+    if (services.some((line) => rateOf(line.productId) !== undefined && line.vatRateId !== rateOf(line.productId)))
+      setSelectedServices(
+        services.map((line) => {
+          const rate = rateOf(line.productId);
+          return rate !== undefined && line.vatRateId !== rate ? { ...line, vatRateId: rate } : line;
+        }),
+      );
+  }, [vatBenefits, products, services]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
   useEffect(() => {
     const warehouseId = formik.values.warehouseId;
     if (
@@ -425,6 +460,7 @@ export default function RetailSaleEditorPage() {
         <SaleProductSelection
           allowDiscount
           vatPayer={vatPayer.isVatPayer}
+          vatBenefits={vatBenefits}
           warehouseId={formik.values.warehouseId}
           comment={formik.values.comment}
           products={products}
@@ -447,6 +483,7 @@ export default function RetailSaleEditorPage() {
           lines={services}
           onChange={setSelectedServices}
           vatPayer={vatPayer.isVatPayer}
+          vatBenefits={vatBenefits}
           disabled={isSubmitting}
         />
       </div>

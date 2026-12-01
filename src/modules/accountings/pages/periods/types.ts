@@ -54,6 +54,11 @@ export interface MonthCloseCheck {
   vatInput: number;
   vatOutput: number;
   vatOffset: number;
+  /** Tax Code art. 268: the exempt share of the year's turnover (%), the year's input VAT on it, taken before, taken now (to 9430). */
+  exemptVatShare?: number | null;
+  exemptVatYear?: number | null;
+  exemptVatCharged?: number | null;
+  exemptVat?: number | null;
   /** Profit tax (VAT payers): the year's profit before tax, rate, year's tax, charged before, this month's charge. */
   profitTaxBase?: number | null;
   profitTaxRate?: number | null;
@@ -61,6 +66,10 @@ export interface MonthCloseCheck {
   profitTaxCharged?: number | null;
   profitTax?: number | null;
   taxRegimeName?: string | null;
+  /** A benefit on the profit or turnover tax: the regime's own rate and the benefit taken. */
+  taxRegimeRate?: number | null;
+  taxBenefitTitle?: string | null;
+  taxBenefitLegalBasis?: string | null;
   taxRateMissing?: boolean;
   turnoverTaxBase?: number | null;
   turnoverTaxRate?: number | null;

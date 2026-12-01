@@ -364,7 +364,39 @@
     "chooseTypeFirst": "Choose the document kind first",
     "noDocuments": "No posted documents found"
   },
+  "documentContext": {
+    "settlements": "Linked documents (what it settled)",
+    "document": "Settlement document",
+    "account": "Account",
+    "advance": "Advance",
+    "noDocument": "No document (general debt)",
+    "noSettlements": "No settlement with a counterparty",
+    "debt": "Counterparty debt",
+    "before": "Before the document",
+    "after": "After the document",
+    "owesUs": "owes us",
+    "weOwe": "we owe",
+    "settled": "no debt",
+    "money": "Money balance",
+    "entries": "Entries"
+  },
+  "accountReclass": {
+    "button": "Fix account",
+    "title": "Fix an account (closed month)",
+    "hint": "Choose the right account instead of the wrong one. A manual operation dated in an open period moves the amount from the old account to the new one with its analytics (debit: Dt new – Cr old; credit: Dt old – Cr new). The closed month is not changed; balances from that date on are right.",
+    "openPeriodHint": "This document's month is open: better change the document itself with «Edit» — it is re-posted.",
+    "date": "Date",
+    "closed": "Month closed",
+    "newDebit": "New Dt account",
+    "newCredit": "New Cr account",
+    "comment": "Comment",
+    "commentPlaceholder": "Why it is corrected",
+    "submit": "Record the correction",
+    "done": "The correction was recorded and posted as a manual operation"
+  },
   "common": {
+    "editPosted": "Edit",
+    "editPostedHint": "The document is posted. On saving it is re-posted as in 1C: its old entries and its stock, counterparty and money movements are removed and written again (number and date stay). Open periods only.",
     "add": "Add",
     "exportExcel": "Export to Excel",
     "save": "Save",
@@ -621,7 +653,168 @@
       "description": "The generic task table is not available in the backend yet."
     },
     "lowStock": "{{count}} items below the minimum stock",
-    "lowStockOpen": "Show"
+    "lowStockOpen": "Show",
+    "ceo": {
+      "title": "Business control center",
+      "subtitle": "Financial and operational indicators",
+      "viewCeo": "Head (CEO)",
+      "viewAccountant": "Accountant",
+      "mln": "mln",
+      "mlrd": "bn",
+      "soum": "UZS",
+      "vsPrevious": "vs previous period",
+      "kpis": {
+        "netProfit": "Net profit",
+        "cash": "Cash",
+        "revenue": "Sales revenue",
+        "expenses": "Business expenses",
+        "receivables": "Owed to us",
+        "payables": "We owe"
+      },
+      "kpiHints": {
+        "netProfit": "Form 2, line 270: the period's net profit (loss)",
+        "cash": "Money in cash desks and bank accounts (50–57) at the period end",
+        "revenue": "Form 2, line 010: net revenue from sales",
+        "expenses": "Cost of sales + period expenses + financial expenses + taxes",
+        "receivables": "Customers' debt (40xx, 41xx) at the period end",
+        "payables": "Debt to suppliers (60xx, 61xx) at the period end"
+      },
+      "dynamics": "Financial results dynamics",
+      "dynamicsHint": "Revenue, expenses and net profit by month (as form 2)",
+      "modes": {
+        "profit": "Profit",
+        "revenue": "Revenue",
+        "expenses": "Expenses",
+        "gross": "Gross profit"
+      },
+      "months": "{{count}} months",
+      "series": {
+        "revenue": "Revenue",
+        "expenses": "Expenses",
+        "netProfit": "Net profit",
+        "gross": "Gross profit"
+      },
+      "cashFlow": "Cash flow",
+      "cashFlowHint": "Transfers between the organization's own accounts are neither in nor out",
+      "cash": {
+        "opening": "Opening balance",
+        "inflow": "Total in",
+        "outflow": "Total out",
+        "closing": "Closing balance",
+        "net": "Net cash flow"
+      },
+      "pnl": "From revenue to net profit (P&L)",
+      "pnlHint": "Form 2 (financial results) in short",
+      "pl": {
+        "revenue": "Sales revenue",
+        "costOfSales": "Cost of sales (COGS)",
+        "grossProfit": "Gross profit",
+        "operatingExpenses": "Operating expenses",
+        "taxesAndOther": "Taxes and other",
+        "netProfit": "Net profit"
+      },
+      "margin": "Net profit margin",
+      "marginHint": "Every 100 of sales leaves {{value}} of net profit",
+      "detailedReport": "Detailed report",
+      "more": "More",
+      "view": "View",
+      "debts": "Debts",
+      "debtsHint": "Debts by age (from the contracts' payment terms)",
+      "receivablesTab": "Owed to us (receivables)",
+      "payablesTab": "We owe (payables)",
+      "buckets": {
+        "0-30": "0 – 30 days",
+        "31-60": "31 – 60 days",
+        "61-90": "61 – 90 days",
+        "90+": "Over 90 days"
+      },
+      "noAging": "No breakdown by age",
+      "top": {
+        "receivables": "Largest debtors (Top 5)",
+        "payables": "Largest suppliers we owe (Top 5)",
+        "counterparty": "Counterparty",
+        "supplier": "Supplier",
+        "amount": "Debt (mln UZS)",
+        "share": "Share",
+        "others": "Others"
+      },
+      "empty": "No data",
+      "tax": "Taxes",
+      "taxHint": "Output VAT — credit turnover of 6410, input VAT — debit turnover of 4410",
+      "vat": {
+        "output": "Output VAT",
+        "input": "Input VAT",
+        "difference": "VAT difference",
+        "reconciled": "VAT settlements reconcile",
+        "notReconciled": "VAT settlements have errors",
+        "deadline": "VAT return due: {{date}}",
+        "findings": "{{count}} mismatches in invoices and VAT"
+      },
+      "balance": "Financial position (Balance)",
+      "balanceHint": "Form 1 (balance sheet) at the period end",
+      "balanceReport": "Balance sheet",
+      "bal": {
+        "assets": "Total assets",
+        "liabilities": "Total liabilities",
+        "equity": "Equity",
+        "inventory": "Inventory value",
+        "fixedAssets": "Fixed assets",
+        "currentLiabilities": "Current liabilities",
+        "longTermLiabilities": "Long-term liabilities"
+      },
+      "operations": "Operations",
+      "operationsHint": "Warehouse, staff, payroll, e-documents and marking",
+      "ops": {
+        "warehouse": "Warehouse",
+        "warehouseNote": "Stock value",
+        "lowStock": "Low stock",
+        "lowStockNote": "To replenish",
+        "production": "Production",
+        "productionNote": "Reports in the period",
+        "employees": "Employees",
+        "employeesNote": "Employed",
+        "payroll": "Payroll",
+        "payrollNote": "Current month",
+        "edo": "E-documents",
+        "edoNote": "New",
+        "marking": "Marking",
+        "markingNote": "Unchecked codes"
+      },
+      "count": "{{count}}",
+      "people": "{{count}}",
+      "attention": "Needs attention",
+      "attentionHint": "Errors and warnings of the daily check",
+      "comparison": "Key figures compared",
+      "comparisonHint": "Previous period: {{from}} — {{to}}",
+      "cmp": {
+        "indicator": "Indicator",
+        "current": "Current",
+        "previous": "Previous",
+        "change": "Change"
+      },
+      "mini": {
+        "marking": "Marking monitor",
+        "edo": "E-documents",
+        "edoTotal": "Documents in all",
+        "relations": "Relationships",
+        "incoming": "Incoming",
+        "outgoing": "Outgoing",
+        "tasks": "Task calendar",
+        "tasksTotal": "Tasks in all: {{count}}",
+        "noSource": "No source"
+      },
+      "summaryTitle": "In short",
+      "detailedAnalysis": "Detailed analysis",
+      "summary": {
+        "profit": "The business is profitable in the period ({{amount}}, {{change}}).",
+        "loss": "The business is at a loss in the period ({{amount}}, {{change}}).",
+        "revenue": "Revenue changed {{revenue}}, expenses {{expenses}}.",
+        "cashUp": "Cash flow is positive (+{{amount}}).",
+        "cashDown": "Cash flow is negative (−{{amount}}).",
+        "issues": "{{errors}} errors and {{warnings}} warnings should be fixed.",
+        "noIssues": "No serious issues found."
+      }
+    }
   },
   "menu": {
     "dashboard": "Dashboard",
@@ -1537,10 +1730,12 @@
             "take": "Take 1C's",
             "keep": "Keep ours",
             "takeConfirm": "Our change is lost and 1C's is taken (a document is posted again, a catalog's fields are replaced). Go on?"
-          }
+          },
+          "excludePayment": "Leave this payment out too",
+          "excludePaymentConfirm": "This payment will not come over either and the bank balance will differ from 1C. Continue? (Better: fix the missing receipt.)"
         },
         "compare": {
-        "excludedRow": "Excluded from import",
+          "excludedRow": "Excluded from import",
           "tab": "Compare with 1C",
           "run": "Compare",
           "again": "Compare again",
@@ -1616,6 +1811,10 @@
           }
         },
         "load": {
+          "firstDate": "The 1C data begins on {{date}}.",
+          "useFirstDate": "Start from this date",
+          "firstDateUnknown": "It is not known yet when the 1C data begins.",
+          "findFirstDate": "Ask 1C",
           "period": "Period:",
           "button": "Load",
           "hint": "The 1C base is read: accounts, catalogs, balances at the period's start and documents within. Then the preview opens — nothing is imported by itself."
@@ -1724,7 +1923,10 @@
           "object": "Object",
           "reason": "Reason",
           "secondsAgo": "last report {{n}} s ago",
-          "minutesAgo": "last report {{n}} min ago"
+          "minutesAgo": "last report {{n}} min ago",
+          "elapsed": "Elapsed",
+          "remaining": "Left",
+          "estimating": "estimating…"
         },
         "liveness": {
           "WORKING": "Working",
@@ -1989,7 +2191,8 @@
         "provider": {
           "title": "EDO provider",
           "description": "Select the electronic document operator for this organization.",
-          "notConfigured": "Provider credentials are not configured"
+          "notConfigured": "keys not set",
+          "notConfiguredHint": "The platform has no connection keys (client ID, secret …) for this operator. It can be chosen once they are set."
         },
         "auth": {
           "signOut": "Sign out",
@@ -2250,6 +2453,98 @@
       "allowedHint": "A document may write off more than the records hold: the shortfall stands as a negative balance at the last known cost. The next receipt covers it and the sequence re-run gives the issue the receipt's real cost (as 1C does). Marked goods never go negative.",
       "forbiddenHint": "A document may write off only the stock on record; short of it, it does not post.",
       "saved": "Setting saved"
+    },
+    "taxBenefitsPolicy": {
+      "title": "Tax benefits",
+      "hint": "The system suggests benefits by OKED and special status. Nothing turns on by itself: you apply a benefit with its certificate and dates.",
+      "okeds": "Activities (OKED)",
+      "mainOked": "Main",
+      "mainOkedHint": "The main OKED is changed on the organization card.",
+      "noMainOked": "No main OKED",
+      "addOked": "Add another OKED",
+      "okedSearch": "Search by code or name (5-digit code)",
+      "okedCodeOnly": "Not in the classifier — type the 5-digit code",
+      "groupName": "group name",
+      "statuses": "Special statuses",
+      "statusesPlaceholder": "No status",
+      "suggested": "Suggested",
+      "suggestedEmpty": "No new benefits match the OKEDs and statuses",
+      "applied": "Applied benefits",
+      "appliedEmpty": "No benefits applied",
+      "apply": "Apply",
+      "applyOther": "Apply another benefit",
+      "matchedOn": "Matched on",
+      "notMatched": "Conditions do not hold",
+      "notMatchedHint": "The organization's OKED or status does not meet the benefit's conditions; check the basis.",
+      "benefit": "Benefit",
+      "period": "Period",
+      "validFrom": "Applies from",
+      "validTo": "End date",
+      "validToHint": "Empty — open-ended (or until the law ends)",
+      "certificate": "Certificate",
+      "certificateNumber": "Certificate number",
+      "certificateDate": "Certificate date",
+      "note": "Note",
+      "lawPeriod": "By law",
+      "soliqCode": "Tax code",
+      "effects": "Effects",
+      "remove": "Remove",
+      "removeConfirm": "Remove the benefit? If it has ended, set its end date instead.",
+      "saved": "Saved",
+      "applyTitle": "Apply a benefit",
+      "editTitle": "Applied benefit",
+      "chooseBenefit": "Choose a benefit",
+      "status": {
+        "ACTIVE": "Active",
+        "NOT_STARTED": "Not started",
+        "ENDED": "Ended"
+      },
+      "vat": "VAT accounting",
+      "vatExemptSales": "Has sales exempt from VAT or at 0%",
+      "vatExemptSalesHint": "As 1C's «sales without VAT or at 0%»: exempt and 0% sales are kept apart.",
+      "inputVatSplit": "Input VAT split (Tax Code art. 268)",
+      "split": {
+        "SEPARATE": "Separately — by what each purchase served",
+        "PROPORTIONAL": "Proportionally — by the share of taxable sales"
+      },
+      "taxKinds": {
+        "VAT": "VAT",
+        "PROFIT": "Profit tax",
+        "TURNOVER": "Turnover tax",
+        "PIT": "Personal income tax",
+        "SOCIAL": "Social tax",
+        "PROPERTY": "Property tax",
+        "LAND": "Land tax",
+        "WATER": "Water tax",
+        "EXCISE": "Excise",
+        "CUSTOMS": "Customs",
+        "OTHER": "Other"
+      },
+      "effectKinds": {
+        "EXEMPT": "Exempt",
+        "ZERO_RATE": "Zero rate",
+        "REDUCED_RATE": "Reduced rate",
+        "BASE_EXCLUSION": "Base exclusion",
+        "DEDUCTION": "Deduction"
+      },
+      "scopeKinds": {
+        "ORGANIZATION": "Whole organization",
+        "PRODUCT_KIND": "Product kind",
+        "MXIK": "MXIK",
+        "EXPORT": "Export",
+        "EMPLOYEE_GROUP": "Marked employees"
+      },
+      "group": {
+        "title": "Employees the benefit reaches",
+        "hint": "Pick departments, positions or employees: the benefit's rate applies to an employee matching any of them. None picked: all employees.",
+        "departments": "Departments",
+        "positions": "Positions",
+        "employees": "Employees",
+        "none": "No group chosen: all employees",
+        "summary": "Group: {{departments}} departments, {{positions}} positions, {{employees}} employees"
+      },
+      "fullCost5": "If the taxable share of turnover is 5% or less, all input VAT goes to cost",
+      "fullCost5Hint": "Tax Code art. 268, last part: optional. While the year-to-date share is 5% or less, month close moves all input VAT to 9430 and none is offset."
     }
   },
   "openingBalance": {
@@ -2395,7 +2690,8 @@
       "service": "Service",
       "accounts": "Accounts",
       "priceIncludesVat": "Price includes VAT",
-      "currency": "Currency"
+      "currency": "Currency",
+      "inputVatUse": "Input VAT serves (Tax Code art. 268, separate method)"
     },
     "messages": {
       "nonVatPayerHint": "The organization is not a VAT payer: the supplier's VAT is added to the cost of goods (not 4410); no VAT account is needed.",
@@ -2497,6 +2793,11 @@
       "total": "Amount",
       "state": "Status",
       "open": "Open"
+    },
+    "inputVatUse": {
+      "TAXABLE": "Taxable activity — offset in full",
+      "EXEMPT": "Exempt activity — all to expense (9430)",
+      "MIXED": "Both — split by the share"
     }
   },
   "bank": {
@@ -2532,7 +2833,10 @@
       "bankDocumentNumber": "Bank document number",
       "classification": "Classification",
       "closingBalance": "Closing balance",
-      "bankBranch": "Bank branch"
+      "bankBranch": "Bank branch",
+      "loanCurrencyAmount": "Debt in currency",
+      "conversionAccount": "Exchange difference account",
+      "loanSettlementRate": "Bank rate (UZS)"
     },
     "messages": {
       "imported": "Bank statement imported",
@@ -2571,7 +2875,8 @@
       "documentCancelled": "Document cancelled",
       "fillRequired": "Fill in the required fields",
       "documentCreated": "Bank document created",
-      "cancelPostedConfirm": "The entries are reversed, and so are the money movement and the counterparty's debt or advance. The document stays as cancelled."
+      "cancelPostedConfirm": "The entries are reversed, and so are the money movement and the counterparty's debt or advance. The document stays as cancelled.",
+      "loanCurrencyHint": "A currency loan in soums: enter the rate agreed with the bank — the debt moves by the soums ÷ rate (at the Central Bank rate). The difference from the Central Bank rate is the exchange difference: a loss to 9620 (or the chosen account, e.g. 9690), a gain to 9540. The balance is revalued at the month end."
     },
     "import": {
       "title": "Bank statement import",
@@ -2691,6 +2996,76 @@
     }
   },
   "contract": {
+    "loan": {
+      "column": "Schedule",
+      "open": "Schedule",
+      "title": "Loan terms and payment schedule",
+      "intro": "Enter the bank's schedule by hand or from Excel, or work it out from the terms. Each month close books the interest of the month's rows (Dt 9610 Ct 6920/6925); a currency loan is revalued at the month-end Central Bank rate (exchange difference 9540/9620).",
+      "amount": "Loan amount",
+      "annualRate": "Annual rate",
+      "termMonths": "Term (months)",
+      "issueDate": "Issue date",
+      "firstPaymentDate": "First payment",
+      "principalAccount": "Debt account",
+      "interestPayableAccount": "Interest payable account",
+      "interestExpenseAccount": "Interest expense account",
+      "conversionAccount": "Exchange difference account (empty — 9620/9540)",
+      "methods": {
+        "ANNUITY": "Annuity (equal payments)",
+        "EQUAL": "Equal principal"
+      },
+      "calculate": "Calculate",
+      "fromExcel": "Load from Excel",
+      "addRow": "Add row",
+      "save": "Save",
+      "delete": "Delete",
+      "deleteConfirm": "Delete the loan schedule?",
+      "excelEmpty": "No schedule rows found in the file (date, principal and interest columns are needed).",
+      "excelRead": "{{count}} rows read from Excel",
+      "mismatch": "The schedule's principal ({{rows}}) does not equal the loan amount ({{amount}}).",
+      "uncounted": "{{count}} soum payments have no amount in the loan currency — not counted.",
+      "date": "Date",
+      "principal": "Principal",
+      "interest": "Interest",
+      "payment": "Payment",
+      "balance": "Balance",
+      "paid": "Paid",
+      "status": "Status",
+      "statuses": {
+        "PAID": "Paid",
+        "PARTIAL": "Partial",
+        "OVERDUE": "Overdue",
+        "DUE": "Due"
+      },
+      "totalPrincipal": "Total principal",
+      "totalInterest": "Total interest",
+      "received": "Received",
+      "principalPaid": "Principal repaid",
+      "interestPaid": "Interest paid",
+      "principalLeft": "Debt left",
+      "empty": "No schedule yet",
+      "paidUzs": "Paid (UZS)",
+      "receivedUzs": "Received (UZS)",
+      "principalPaidUzs": "Principal paid (UZS)",
+      "interestPaidUzs": "Interest paid (UZS)",
+      "rateDifference": "Exchange difference (repaid − at the receipt rate)",
+      "movements": "Bank and cash payments",
+      "docNumber": "Document",
+      "source": "Source",
+      "kind": "Operation",
+      "amountUzs": "UZS",
+      "amountInCurrency": "In currency",
+      "rate": "Rate",
+      "sources": {
+        "BANK": "Bank",
+        "CASH": "Cash"
+      },
+      "kinds": {
+        "4": "Loan received",
+        "26": "Principal repaid",
+        "27": "Interest paid"
+      }
+    },
     "loanTitle": "Loan contracts",
     "filters": {
       "dateFrom": "Date from",
@@ -2997,6 +3372,11 @@
       "date": "Date",
       "agent": "Agent's name",
       "pinfl": "Agent's PINFL"
+    },
+    "exportDeclaration": {
+      "title": "Export: cargo customs declaration (for 0% VAT, Tax Code art. 261)",
+      "number": "Declaration number",
+      "date": "Declaration date"
     }
   },
   "retailSale": {
@@ -4369,7 +4749,8 @@
       "cancelText": "The postings will be reversed.",
       "deleteTitle": "Delete the draft document?",
       "deleteText": "This action cannot be undone.",
-      "notFound": "Document not found"
+      "notFound": "Document not found",
+      "taxBenefit": "Benefit rate: {{title}}"
     },
     "payments": {
       "bankRegistry": "Bank registry (Excel)",
@@ -5408,7 +5789,12 @@
     "stepLease": "Lease schedules (lessee: interest Dt 9610 — Cr 6920, current part Dt 7910 — Cr 6950; lessor: interest Dt 4830 — Cr 9530, current part Dt 4810 — Cr 0920)",
     "leaseReceipt": "Document — lease party",
     "leaseInterest": "Interest",
-    "leasePrincipal": "Current part"
+    "leasePrincipal": "Current part",
+    "exemptVatShare": "Exempt turnover share (year to date, Tax Code art. 268)",
+    "exemptVatYear": "Input VAT on exempt turnover (year)",
+    "exemptVatCharged": "earlier months: {{amount}}",
+    "exemptVat": "Not offset: to 9430 (this month)",
+    "taxBenefit": "Benefit: {{title}} — rate {{rate}}% (regime rate {{regimeRate}}%)"
   },
   "expenseReport": {
     "title": "Expense reports",
@@ -6610,6 +6996,20 @@
         "WRITTEN_OFF": "Written off",
         "NOT_FOUND": "Not found"
       }
+    }
+  },
+  "vatBenefit": {
+    "code": "soliq.uz benefit code: {{code}}",
+    "kind": {
+      "EXEMPT": "Benefit: no VAT",
+      "ZERO_RATE": "Benefit: 0%",
+      "REDUCED_RATE": "Benefit: reduced rate",
+      "GENERIC": "Benefit"
+    },
+    "hint": {
+      "EXEMPT": "Under the benefit the organization applies, this line is VAT-exempt: the rate is locked and the ESF gets the benefit code.",
+      "ZERO_RATE": "Export (non-resident buyer): 0% rate, input VAT stays creditable.",
+      "REDUCED_RATE": "The benefit's reduced rate applies."
     }
   }
 }

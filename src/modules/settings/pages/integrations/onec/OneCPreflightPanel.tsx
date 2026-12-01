@@ -142,9 +142,12 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
         </Button>
       )}
       {actions.includes("EXCLUDE") && (
-        <Popconfirm title={t(`${F}.excludeConfirm`, { count: item.related.length })} onConfirm={() => send("EXCLUDE")}>
+        <Popconfirm
+          title={t(item.category === "BANK_BALANCE" ? `${F}.excludePaymentConfirm` : `${F}.excludeConfirm`, { count: item.related.length })}
+          onConfirm={() => send("EXCLUDE")}
+        >
           <Button danger loading={resolve.isPending}>
-            {t(`${F}.exclude`, { count: item.related.length })}
+            {t(item.category === "BANK_BALANCE" ? `${F}.excludePayment` : `${F}.exclude`, { count: item.related.length })}
           </Button>
         </Popconfirm>
       )}
@@ -277,7 +280,7 @@ export function PreflightTab({ runId, version, editable, onOpen }: { runId: numb
     ),
     children: (
       <div className="space-y-3">
-        {item.explanation && <p className="m-0 text-sm">{item.explanation}</p>}
+        {item.explanation && <p className="m-0 whitespace-pre-line text-sm">{item.explanation}</p>}
         {item.resolvedAt ? (
           <Decision runId={runId} item={item} editable={editable} />
         ) : (

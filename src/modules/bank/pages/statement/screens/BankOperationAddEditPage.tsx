@@ -1,4 +1,4 @@
-import { Button, Col, Form, Input, Popconfirm, Row, Spin } from "antd";
+import { Alert, Button, Col, Form, Input, Popconfirm, Row, Spin } from "antd";
 import { useFormik } from "formik";
 import {
   Ban,
@@ -15,13 +15,15 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import dayjs from "@/config/dayjs";
 import Card from "@/components/ui/card/Card";
 import DocumentAccountSelect from "@/components/fields/DocumentAccountSelect";
 import MoneyOffsetAccountSelect from "@/shared/moneyOperationKinds/MoneyOffsetAccountSelect";
+import { useGetDetailContract } from "@/modules/contract/hooks/useGetDetailContract";
+import { chartAccountSelectDisplayConfig } from "@/shared/constants/selectLists";
 import { useContractSettlementAccount } from "@/shared/hooks/useContractSettlementAccount";
 import { useMoneyCardAccount } from "@/shared/hooks/useMoneyCardAccount";
 import { MoneyOperationKindSelect, useMoneyOperationKinds } from "@/shared/moneyOperationKinds";
@@ -99,6 +101,12 @@ type BankOperationForm = {
   /** How the money settles the debt (1C «Погашение задолженности»): 1 automatic, 2 by document, 3 none. */
   debtSettlementMode: number;
   exchangeRate: number | null;
+  /** A loan in a foreign currency received or repaid in soums: the sum in the loan's currency. */
+  settlementCurrencyAmount: number | null;
+  /** The rate agreed with the bank (soums per unit of the loan's currency), 1C «Курс взаиморасчетов». */
+  settlementRate: number | null;
+  /** Where the bank's conversion difference goes (9690 by default). */
+  conversionAccountId: number | null;
   bankDocumentNumber: string;
   classificationCategoryId: number | null;
   classificationRuleId: number | null;
@@ -125,6 +133,9 @@ const createDefaultValues = (): BankOperationForm => ({
   contractId: null,
   employeeId: null,
   exchangeRate: null,
+  settlementCurrencyAmount: null,
+  settlementRate: null,
+  conversionAccountId: null,
   docDate: dayjs().format("YYYY-MM-DDTHH:mm:ss"),
   // National currency, as on the other documents; a foreign account is changed by hand.
   currencyId: 1,
@@ -182,7 +193,14 @@ export default function BankOperationAddEditPage() {
   const { data: classificationOptions = [] } = useGetBankOperationCategories();
   const queryClient = useQueryClient();
   const record = detailQuery.data;
-  const isDraft = isCreate || record?.statusId === 1;
+  // a posted operation opened for change (1C: open, change, «Провести»): saved, it is re-posted
+  // the detail page's «Edit» opens it straight in that mode
+  const location = useLocation();
+  const [editingPosted, setEditingPosted] = useState(
+    () => Boolean((location.state as { editPosted?: boolean } | null)?.editPosted),
+  );
+  const isEditingPosted = editingPosted && record?.statusId === POSTED_STATUS_ID;
+  const isDraft = isCreate || record?.statusId === 1 || isEditingPosted;
   const previousCounterpartyId = useRef<number | null>(null);
   const [counterpartyCreateOpen, setCounterpartyCreateOpen] = useState(false);
   const [
@@ -212,6 +230,9 @@ export default function BankOperationAddEditPage() {
         (record as { employeeId?: number | null } | undefined)?.employeeId ??
         null,
       exchangeRate: record?.exchangeRate ?? createDefaultValues().exchangeRate,
+      settlementCurrencyAmount: (record as { settlementCurrencyAmount?: number | null } | undefined)?.settlementCurrencyAmount ?? null,
+      settlementRate: (record as { settlementRate?: number | null } | undefined)?.settlementRate ?? null,
+      conversionAccountId: (record as { conversionAccountId?: number | null } | undefined)?.conversionAccountId ?? null,
       docDate: record?.docDate ?? createDefaultValues().docDate,
       currencyId: record?.currencyId ?? createDefaultValues().currencyId,
       amount: record?.amount ?? null,
@@ -260,6 +281,9 @@ export default function BankOperationAddEditPage() {
           currencyId: Number(values.currencyId),
           amount: Number(values.amount),
           exchangeRate: Number(values.exchangeRate) || 1,
+          settlementRate: toPositiveNumber(values.settlementRate),
+          settlementCurrencyAmount: toPositiveNumber(values.settlementCurrencyAmount),
+          conversionAccountId: toPositiveNumber(values.conversionAccountId),
           contractId: toPositiveNumber(values.contractId),
           comment: values.comment.trim() || null,
           cashFlowItemId: toPositiveNumber(values.cashFlowItemId),
@@ -277,6 +301,7 @@ export default function BankOperationAddEditPage() {
         await updateMutation.mutateAsync({ id, payload });
         toast.success(t("bank.messages.documentSaved"));
         formik.resetForm({ values });
+        if (isEditingPosted) setEditingPosted(false);
       } catch (error) {
         errorHandlers(error);
         throw error;
@@ -362,6 +387,14 @@ export default function BankOperationAddEditPage() {
   const kindDirection = Number(formik.values.directionId) === -1 ? 2 : 1;
   const { data: kinds = [] } = useMoneyOperationKinds("bank", kindDirection);
   const kind = kinds.find((item) => item.id === Number(formik.values.operationKindId));
+  // a loan in a foreign currency received or repaid from a soum account: the sum in the loan's
+  // currency moves the debt at the Central Bank rate; the rest is the bank's conversion difference
+  const { data: selectedContract } = useGetDetailContract(toPositiveNumber(formik.values.contractId) ?? "");
+  const loanCurrencyCode = (selectedContract as { currencyCode?: string | null } | undefined)?.currencyCode;
+  const isCurrencyLoan =
+    [4, 26, 27].includes(Number(formik.values.operationKindId)) &&
+    Number(selectedContract?.currencyId ?? 1) > 1 &&
+    Number(formik.values.currencyId) !== Number(selectedContract?.currencyId);
   // the bank account card's own account (5110.x / 5210 / 55xx) goes on the statement
   useMoneyCardAccount(formik, "bankAccountId", "bankChartAccountId", selectListEndpoints.orgBankAccountsSelectList);
 
@@ -466,10 +499,16 @@ export default function BankOperationAddEditPage() {
       }
     };
 
+    const canEditPosted =
+      record.statusId === POSTED_STATUS_ID && permissions.includes(bankPermissions.update);
     return (
       <div className="space-y-2">
-        {canCancelPosted && (
-          <div className="flex justify-end">
+        {(canCancelPosted || canEditPosted) && (
+          <div className="flex justify-end gap-2">
+            {canEditPosted && (
+              <Button onClick={() => setEditingPosted(true)}>{t("common.editPosted")}</Button>
+            )}
+            {canCancelPosted && (
             <Popconfirm
               title={t("bank.actions.cancelPosted")}
               description={
@@ -490,6 +529,7 @@ export default function BankOperationAddEditPage() {
                 {t("bank.actions.cancelPosted")}
               </Button>
             </Popconfirm>
+            )}
           </div>
         )}
         <BankReadonlyDetailsCard record={record} />
@@ -499,6 +539,7 @@ export default function BankOperationAddEditPage() {
 
   return (
     <div className="min-w-0 space-y-2 pb-2">
+      {isEditingPosted && <Alert showIcon type="warning" message={t("common.editPostedHint")} />}
       <DocumentSummary>
         <DocumentSummaryItem
           icon={<Building2 size={24} strokeWidth={1.8} />}
@@ -760,6 +801,53 @@ export default function BankOperationAddEditPage() {
                 }}
               />
             </Col>
+            {isCurrencyLoan && (
+              <>
+                <Col span={4}>
+                  <InputNumberFormat
+                    formik={formik}
+                    fieldName="settlementRate"
+                    label="bank.fields.loanSettlementRate"
+                    min={0}
+                    precision={4}
+                  />
+                </Col>
+                <Col span={4}>
+                  <div className="mt-7 text-sm">
+                    {t("bank.fields.loanCurrencyAmount")}:{" "}
+                    <b>
+                      {Number(formik.values.settlementRate) > 0 && Number(formik.values.amount) > 0
+                        ? (Math.round((Number(formik.values.amount) / Number(formik.values.settlementRate)) * 100) / 100).toLocaleString("ru-RU", {
+                            minimumFractionDigits: 2,
+                          })
+                        : "—"}{" "}
+                      {loanCurrencyCode ?? ""}
+                    </b>
+                  </div>
+                </Col>
+                <Col span={4}>
+                  <SelectCustom
+                    formik={formik}
+                    fieldName="conversionAccountId"
+                    label="bank.fields.conversionAccount"
+                    path={selectListEndpoints.chartAccountsSelectList}
+                    displayConfig={chartAccountSelectDisplayConfig}
+                    search
+                    clearable
+                    optional
+                    getFirst={false}
+                    autoSelectSingle={false}
+                    filterOption={(item) => {
+                      const number = String(item.number ?? "");
+                      return !(item as { isGroup?: boolean }).isGroup && number.startsWith("96");
+                    }}
+                  />
+                </Col>
+                <Col span={12}>
+                  <div className="mt-7 text-xs text-secondary-text">{t("bank.messages.loanCurrencyHint")}</div>
+                </Col>
+              </>
+            )}
             <MoneyDocumentAnalytics formik={formik} offsetAccountId={toPositiveNumber(formik.values.offsetAccountId)} />
           </Row>
         </Form>
@@ -833,7 +921,12 @@ export default function BankOperationAddEditPage() {
             >
               {t("common.save")}
             </Button>
-            {!isCreate && (
+            {isEditingPosted && (
+              <Button size="large" onClick={() => { formik.resetForm(); setEditingPosted(false); }}>
+                {t("common.close")}
+              </Button>
+            )}
+            {!isCreate && !isEditingPosted && (
               <>
                 <Button
                   type="primary"

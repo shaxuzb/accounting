@@ -27,6 +27,8 @@ import {
   type SaleInvoiceLine,
 } from "./api";
 import SaleInvoiceStatusTag from "./SaleInvoiceStatusTag";
+import { useVatBenefitLines } from "@/modules/sale/pages/sale/hooks/useVatBenefitLines";
+import VatBenefitTag from "@/modules/sale/pages/sale/components/VatBenefitTag";
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
 const percentOf = (name?: string | null) => Number(name?.match(/(\d+(?:[.,]\d+)?)/)?.[1]?.replace(",", ".") ?? 0);
@@ -78,16 +80,25 @@ function SaleInvoiceEditor({ id, data }: { id: number | null; data?: SaleInvoice
   });
   const rateOf = (vatRateId?: number | null) =>
     vatPayer.isVatPayer ? percentOf(vatRates.find((rate) => rate.id === vatRateId)?.name) : 0;
+  // the organization's VAT benefits (accounting policy): their lines take the benefit's rate, locked (as on the sale)
+  const vatBenefits = useVatBenefitLines(
+    docDate.format("YYYY-MM-DD"),
+    counterpartyId,
+    lines.map((line) => Number(line.productId) || 0),
+    vatPayer.isVatPayer,
+  );
+  const benefitOf = (line: SaleInvoiceLine) => (line.productId ? vatBenefits.get(Number(line.productId)) : undefined);
+  const lineRate = (line: SaleInvoiceLine) => benefitOf(line)?.vatRateId ?? line.vatRateId ?? null;
 
   const computed = useMemo(
     () =>
       lines.map((line) => {
         const amount = round2((Number(line.quantity) || 0) * (Number(line.price) || 0));
-        const vat = round2((amount * rateOf(line.vatRateId)) / 100);
+        const vat = round2((amount * rateOf(lineRate(line))) / 100);
         return { ...line, amount, vatAmount: vat, totalAmount: amount + vat };
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lines, vatRates, vatPayer.isVatPayer],
+    [lines, vatRates, vatPayer.isVatPayer, vatBenefits],
   );
   const totals = computed.reduce(
     (sum, line) => ({ amount: sum.amount + line.amount, vat: sum.vat + line.vatAmount, total: sum.total + line.totalAmount }),
@@ -112,7 +123,7 @@ function SaleInvoiceEditor({ id, data }: { id: number | null; data?: SaleInvoice
         unitId: line.unitId ?? null,
         quantity: Number(line.quantity) || 0,
         price: Number(line.price) || 0,
-        vatRateId: vatPayer.isVatPayer ? line.vatRateId ?? null : null,
+        vatRateId: vatPayer.isVatPayer ? lineRate(line) : null,
       })),
   });
 
@@ -168,16 +179,19 @@ function SaleInvoiceEditor({ id, data }: { id: number | null; data?: SaleInvoice
             title: t("saleInvoice.vatRate"),
             width: 140,
             render: (_: unknown, line: SaleInvoiceLine, index: number) => (
-              <Select
-                allowClear
-                showSearch
-                optionFilterProp="label"
-                className="w-full"
-                disabled={!canEdit}
-                value={line.vatRateId ?? undefined}
-                options={vatRates.map((rate) => ({ value: rate.id, label: rate.name }))}
-                onChange={(value?: number) => patchLine(index, { vatRateId: value ?? null })}
-              />
+              <div className="flex flex-col gap-1">
+                <Select
+                  allowClear
+                  showSearch
+                  optionFilterProp="label"
+                  className="w-full"
+                  disabled={!canEdit || Boolean(benefitOf(line))}
+                  value={lineRate(line) ?? undefined}
+                  options={vatRates.map((rate) => ({ value: rate.id, label: rate.name }))}
+                  onChange={(value?: number) => patchLine(index, { vatRateId: value ?? null })}
+                />
+                {benefitOf(line) && <VatBenefitTag benefit={benefitOf(line)!} />}
+              </div>
             ),
           },
           {

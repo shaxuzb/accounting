@@ -571,6 +571,21 @@ function CloseMonthModal({
 
           <div className="font-semibold">{t("periods.stepVat")}</div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-md border border-border p-3 md:grid-cols-3">
+            {check.exemptVatShare != null && (
+              <>
+                <span className="text-secondary-text">{t("periods.exemptVatShare")}</span>
+                <b className="text-right md:col-span-2 md:text-left">{check.exemptVatShare.toFixed(2)} %</b>
+                <span className="text-secondary-text">{t("periods.exemptVatYear")}</span>
+                <b className="text-right md:col-span-2 md:text-left">
+                  {money(check.exemptVatYear ?? 0)}
+                  <span className="ml-2 font-normal text-secondary-text">
+                    {t("periods.exemptVatCharged", { amount: money(check.exemptVatCharged ?? 0) })}
+                  </span>
+                </b>
+                <span className="text-secondary-text">{t("periods.exemptVat")}</span>
+                <b className="text-right md:col-span-2 md:text-left">{money(check.exemptVat ?? 0)}</b>
+              </>
+            )}
             <span className="text-secondary-text">{t("periods.vatInput")}</span>
             <b className="text-right md:col-span-2 md:text-left">{money(check.vatInput)}</b>
             <span className="text-secondary-text">{t("periods.vatOutput")}</span>
@@ -655,6 +670,19 @@ function CloseMonthModal({
           )}
           {!check.taxRegimeName && (
             <Alert type="warning" showIcon message={t("periods.taxRegimeNone")} />
+          )}
+
+          {check.taxBenefitTitle && (check.turnoverTax != null || check.profitTax != null) && (
+            <Alert
+              type="success"
+              showIcon
+              message={t("periods.taxBenefit", {
+                title: check.taxBenefitTitle,
+                rate: check.turnoverTax != null ? check.turnoverTaxRate : check.profitTaxRate,
+                regimeRate: check.taxRegimeRate,
+              })}
+              description={check.taxBenefitLegalBasis ?? undefined}
+            />
           )}
 
           {check.turnoverTax != null && (

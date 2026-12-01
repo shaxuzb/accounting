@@ -1,4 +1,5 @@
-import { Alert, Button, Skeleton } from "antd";
+import { useState } from "react";
+import { Alert, Button, Segmented, Skeleton } from "antd";
 import { useTranslation } from "react-i18next";
 import DashboardHeader from "../../../components/DashboardHeader";
 import CashSummaryWidget from "../../../components/CashSummaryWidget";
@@ -11,7 +12,19 @@ import OrganizationHealthWidget from "../../../components/OrganizationHealthWidg
 import AslBelgiWidget from "../../../components/AslBelgiWidget";
 import UnavailableWidget from "../../../components/UnavailableWidget";
 import LowStockAlert from "../../../components/LowStockAlert";
+import CeoDashboard from "../../../ceo/CeoDashboard";
 import { useDashboard } from "../../../hooks/useDashboard";
+
+type View = "ceo" | "accountant";
+const VIEW_KEY = "dashboard-view";
+
+function readView(): View {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "accountant" ? "accountant" : "ceo";
+  } catch {
+    return "ceo";
+  }
+}
 
 function DashboardSkeleton() {
   return (
@@ -32,6 +45,16 @@ export default function DashboardPage() {
   const { t } = useTranslation();
   const { data, error, isLoading, isFetching, refetch, filters, setFilters } =
     useDashboard();
+  const [view, setView] = useState<View>(readView);
+
+  const changeView = (next: View) => {
+    setView(next);
+    try {
+      localStorage.setItem(VIEW_KEY, next);
+    } catch {
+      // the choice is only a convenience
+    }
+  };
 
   return (
     <div className="w-full min-w-0 pb-8">
@@ -42,46 +65,68 @@ export default function DashboardPage() {
         isFetching={isFetching}
       />
 
-      {isLoading && !data ? <DashboardSkeleton /> : null}
-
-      {error && !data ? (
-        <Alert
-          type="error"
-          showIcon
-          message={t("dashboard.loadError")}
-          description={t("dashboard.loadErrorDescription")}
-          action={
-            <Button size="small" onClick={() => void refetch()}>
-              {t("common.reload")}
-            </Button>
-          }
-        />
-      ) : null}
-
-      {data ? (
-        <div className="space-y-5">
-          <LowStockAlert />
-          <OrganizationHealthWidget />
-          <AslBelgiWidget />
-          <TaxSummaryWidget summary={data.tax} />
-          <TaxBenefitsWidget />
-          <CashSummaryWidget summary={data.cash} />
-          <RelationshipsWidget summary={data.relationships} />
-          <ReceivablesPayablesWidget
-            receivables={data.receivables}
-            payables={data.payables}
-          />
-          <ElectronicDocumentsWidget
-            summary={data.electronicDocuments}
-            relationships={data.relationships}
-          />
-          <UnavailableWidget
-            title={t("dashboard.tasks.title")}
-            description={t("dashboard.tasks.description")}
-            status={data.tasks.sourceStatus}
-          />
+      <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-(--theme-bg-card) px-5 py-4 shadow-(--theme-shadow)">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-heading">{t("dashboard.ceo.title")}</h1>
+          <p className="text-sm text-(--theme-text-secondary)">{t("dashboard.ceo.subtitle")}</p>
         </div>
-      ) : null}
+        <Segmented<View>
+          size="large"
+          value={view}
+          onChange={changeView}
+          options={[
+            { value: "ceo", label: t("dashboard.ceo.viewCeo") },
+            { value: "accountant", label: t("dashboard.ceo.viewAccountant") },
+          ]}
+        />
+      </section>
+
+      {view === "ceo" ? (
+        <CeoDashboard filters={filters} overview={data} />
+      ) : (
+        <>
+          {isLoading && !data ? <DashboardSkeleton /> : null}
+
+          {error && !data ? (
+            <Alert
+              type="error"
+              showIcon
+              message={t("dashboard.loadError")}
+              description={t("dashboard.loadErrorDescription")}
+              action={
+                <Button size="small" onClick={() => void refetch()}>
+                  {t("common.reload")}
+                </Button>
+              }
+            />
+          ) : null}
+
+          {data ? (
+            <div className="space-y-5">
+              <LowStockAlert />
+              <OrganizationHealthWidget />
+              <AslBelgiWidget />
+              <TaxSummaryWidget summary={data.tax} />
+              <TaxBenefitsWidget />
+              <CashSummaryWidget summary={data.cash} />
+              <RelationshipsWidget summary={data.relationships} />
+              <ReceivablesPayablesWidget
+                receivables={data.receivables}
+                payables={data.payables}
+              />
+              <ElectronicDocumentsWidget
+                summary={data.electronicDocuments}
+                relationships={data.relationships}
+              />
+              <UnavailableWidget
+                title={t("dashboard.tasks.title")}
+                description={t("dashboard.tasks.description")}
+                status={data.tasks.sourceStatus}
+              />
+            </div>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }

@@ -4,7 +4,9 @@ import { Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Card from "@/components/ui/card/Card";
 import { numberSpacing } from "@/utils/utils";
+import type { VatBenefitLine } from "../hooks/useVatBenefitLines";
 import { roundMoney } from "../utils/pricing";
+import VatBenefitTag from "./VatBenefitTag";
 import {
   newServiceLine,
   serviceNet,
@@ -18,13 +20,15 @@ interface Props {
   onChange: (lines: SaleServiceLine[]) => void;
   vatPayer?: boolean;
   disabled?: boolean;
+  /** The VAT benefits by product: their lines keep the benefit's rate. */
+  vatBenefits?: Map<number, VatBenefitLine>;
 }
 
 /**
  * The services of a sale: chosen from the service catalog with quantity, price and VAT; they
  * leave no stock and post their income to the services account (sale_service, 9030).
  */
-export default function SaleServiceLines({ lines, onChange, vatPayer = true, disabled }: Props) {
+export default function SaleServiceLines({ lines, onChange, vatPayer = true, disabled, vatBenefits }: Props) {
   const { t } = useTranslation();
   const { services, vatRates, loading } = useSaleServiceOptions();
 
@@ -93,15 +97,21 @@ export default function SaleServiceLines({ lines, onChange, vatPayer = true, dis
             title: t("saleServices.vat"),
             dataIndex: "vatRateId",
             width: 140,
-            render: (value: number | null, line: SaleServiceLine) => (
-              <Select
-                className="w-full"
-                disabled={disabled}
-                value={value ?? undefined}
-                options={vatRates.map((rate) => ({ value: rate.id, label: rate.name }))}
-                onChange={(id: number) => update(line.rowKey, { vatRateId: id })}
-              />
-            ),
+            render: (value: number | null, line: SaleServiceLine) => {
+              const benefit = line.productId ? vatBenefits?.get(line.productId) : undefined;
+              return (
+                <div className="flex flex-col gap-1">
+                  <Select
+                    className="w-full"
+                    disabled={disabled || Boolean(benefit)}
+                    value={value ?? undefined}
+                    options={vatRates.map((rate) => ({ value: rate.id, label: rate.name }))}
+                    onChange={(id: number) => update(line.rowKey, { vatRateId: id })}
+                  />
+                  {benefit && <VatBenefitTag benefit={benefit} />}
+                </div>
+              );
+            },
           },
         ]
       : []),

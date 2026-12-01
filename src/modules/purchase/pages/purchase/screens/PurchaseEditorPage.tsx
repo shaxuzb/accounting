@@ -1,7 +1,7 @@
 import { useVatPayer } from "@/shared/hooks/useVatPayer";
 import { useQueryClient } from "@tanstack/react-query";
 import { resolveProductAccounts } from "@/shared/productAccounts";
-import { Button, Form, Spin } from "antd";
+import { Alert, Button, Form, Spin } from "antd";
 import { useFormik } from "formik";
 import {
   useCallback,
@@ -51,6 +51,7 @@ import PurchaseImportHeader from "../components/PurchaseImportHeader";
 import PurchaseImportLinesSection from "../components/PurchaseImportLinesSection";
 import PurchaseImportMxikActions from "../components/PurchaseImportMxikActions";
 import PurchaseMarkingModal from "../components/PurchaseMarkingModal";
+import { useOrganizationTaxProfile } from "@/modules/settings/pages/accountingPolicy/hooks/useTaxBenefits";
 import PurchaseLineAccountsModal, {
   type PurchaseLineAccountValues,
 } from "../components/PurchaseLineAccountsModal";
@@ -284,6 +285,7 @@ const mapDetailLinesToRows = (
         vatAccountName: String(detailLine.vatAccountName ?? ""),
         deferredExpenseItemId: getNumberValue(detailLine.deferredExpenseItemId, NaN) || null,
         deferredExpenseName: detailLine.deferredExpenseName ? String(detailLine.deferredExpenseName) : null,
+        inputVatUse: detailLine.inputVatUse ? String(detailLine.inputVatUse) : null,
         isSerial: false,
         isPieceTracked: Boolean(
           resolvedProduct?.isPieceTracked || markingNumbers.length,
@@ -348,6 +350,7 @@ const mapDetailLinesToRows = (
       vatAccountName: detailLine.vatAccountName,
       deferredExpenseItemId: detailLine.deferredExpenseItemId ?? null,
       deferredExpenseName: detailLine.deferredExpenseName ?? null,
+      inputVatUse: detailLine.inputVatUse ?? null,
       isSerial: false,
       isPieceTracked: Boolean(
         product?.isPieceTracked ||
@@ -361,10 +364,16 @@ const mapDetailLinesToRows = (
 
 export interface PurchaseEditorProps {
   purchaseId?: number;
+  /** A posted purchase opened for change (1C: open, change, «Провести»): saved, it is re-posted. */
+  editPosted?: boolean;
+  /** Called once the posted purchase was saved (re-posted). */
+  onDone?: () => void;
 }
 
 export const PurchaseEditor = ({
   purchaseId: purchaseIdProp,
+  editPosted = false,
+  onDone,
 }: PurchaseEditorProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -476,7 +485,8 @@ export const PurchaseEditor = ({
   useEffect(() => {
     if (!isEdit || !detailData || !resolvedDetailPurchaseMode) return;
 
-    if (detailData.statusId !== 1) {
+    // only a draft is opened here — or a posted purchase the user chose to change (re-posted on saving)
+    if (detailData.statusId !== 1 && !(editPosted && detailData.statusId === 2)) {
       navigate(`/main/purchases/purchase/${purchaseId}`, { replace: true });
       return;
     }
@@ -490,6 +500,7 @@ export const PurchaseEditor = ({
       return () => window.clearTimeout(timeoutId);
     }
   }, [
+    editPosted,
     detailData,
     detailPurchaseMode,
     isEdit,
@@ -598,7 +609,8 @@ export const PurchaseEditor = ({
         return;
       }
 
-      await persistPurchase(values, true);
+      const saved = await persistPurchase(values, true);
+      if (saved && editPosted) onDone?.();
     },
   });
 
@@ -1008,6 +1020,10 @@ export const PurchaseEditor = ({
     [commitRows],
   );
 
+  // art. 268 «separate» method: each line says what its input VAT serves (the accounts modal asks)
+  const taxProfile = useOrganizationTaxProfile();
+  const inputVatSeparate = Boolean(taxProfile.data?.vatExemptSales && taxProfile.data.inputVatSplit === "SEPARATE");
+
   const handleApplyLineAccounts = useCallback(
     (values: PurchaseLineAccountValues, applyToAll: boolean) => {
       const nextRows = linesRef.current.map((item, index) =>
@@ -1020,6 +1036,7 @@ export const PurchaseEditor = ({
               vatAccountName: values.vatAccountName,
               deferredExpenseItemId: values.deferredExpenseItemId,
               deferredExpenseName: values.deferredExpenseName,
+              inputVatUse: values.inputVatUse,
             }
           : item,
       );
@@ -1656,6 +1673,9 @@ export const PurchaseEditor = ({
   return (
     <div>
       <Form onFinish={formik.handleSubmit} layout="vertical">
+        {editPosted && detailData?.statusId === 2 && (
+          <Alert className="mb-3" showIcon type="warning" message={t("common.editPostedHint")} />
+        )}
         {isEdit && detailData && (
           <Card className="mb-3 p-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1768,6 +1788,7 @@ export const PurchaseEditor = ({
           onClose={() => setAccountRowIndex(null)}
           onApply={handleApplyLineAccounts}
           vatPayer={vatPayer.isVatPayer}
+          inputVatSeparate={inputVatSeparate}
         />
         <ProductsCreateModal
           open={productCreateOpen}

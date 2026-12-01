@@ -1,7 +1,7 @@
 import { Alert, Button, DatePicker, Modal, Popconfirm, Progress, Table, Tag, Tooltip } from "antd";
 import type { TableColumnsType } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { Download, Eraser, KeyRound, Plus, Power, RefreshCw } from "lucide-react";
+import { Download, Eraser, Hourglass, KeyRound, Plus, Power, RefreshCw, Timer } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
@@ -15,6 +15,7 @@ import {
   errorText,
   useCancelOneCRun,
   useCreateOneCConnection,
+  useCreateOneCRun,
   useLoadOneC,
   useNewOneCPairingCode,
   useOneCConnections,
@@ -94,6 +95,69 @@ function Ago({ seconds }: { seconds: number | null }) {
   );
 }
 
+/** 3725 → «01:02:05». */
+function clock(seconds: number) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
+  return [h, m, s].map((x) => String(x).padStart(2, "0")).join(":");
+}
+
+/** What the stage has done of how much, by its parts. */
+function stageCounts(run: OneCRun) {
+  const parts = run.status === "EXTRACTING" ? run.extractProgress : run.importProgress;
+  return parts.reduce(
+    (sum, part) => ({ done: sum.done + Math.min(part.done, part.total), total: sum.total + part.total }),
+    { done: 0, total: 0 },
+  );
+}
+
+/**
+ * What each run's stage had done when the page last saw it: the time left is told by how fast it went
+ * these last minutes, not by its average since it began (a stage that stood still a while, or ran
+ * through quick parts first, would be told wrong).
+ */
+const samples = new Map<string, { at: number; done: number }[]>();
+const RATE_WINDOW_MS = 3 * 60 * 1000;
+
+function recentRemaining(run: OneCRun): number | null {
+  const { done, total } = stageCounts(run);
+  const key = `${run.id}:${run.status}`;
+  const now = Date.now();
+  const list = (samples.get(key) ?? []).filter((x) => now - x.at <= RATE_WINDOW_MS);
+  if (list.length === 0 || list[list.length - 1].done !== done) list.push({ at: now, done });
+  samples.set(key, list);
+  const first = list[0];
+  const seconds = (now - first.at) / 1000;
+  if (seconds < 20 || done <= first.done || total <= done) return null;
+  return Math.round((total - done) / ((done - first.done) / seconds));
+}
+
+/** How long the stage has run and about how long is left, as two small clocks. */
+function StageTime({ run }: { run: OneCRun }) {
+  const { t } = useTranslation();
+  if (run.stageElapsedSeconds == null) return null;
+  // the pace of the last minutes, once the page has seen some (the average since the stage began
+  // misleads when it stood still a while); until then «estimating»
+  const remaining = recentRemaining(run);
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+      <span className="inline-flex items-center gap-1 text-secondary-text">
+        <Timer size={13} />
+        {t(`${T}.progress.elapsed`)}
+        <span className="font-mono font-semibold tabular-nums text-primary-text">{clock(run.stageElapsedSeconds)}</span>
+      </span>
+      <span className="inline-flex items-center gap-1 text-secondary-text">
+        <Hourglass size={13} />
+        {t(`${T}.progress.remaining`)}
+        <span className="font-mono font-semibold tabular-nums text-primary-text">
+          {remaining == null ? t(`${T}.progress.estimating`) : `≈ ${clock(remaining)}`}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 /** The run's bar: the stage it is in, how far, and whether anyone is on it. */
 export function RunProgress({ run }: { run: OneCRun }) {
   const { t } = useTranslation();
@@ -125,6 +189,7 @@ export function RunProgress({ run }: { run: OneCRun }) {
         percent={run.percent}
         status={failed ? "exception" : run.status === "DONE" ? "success" : run.liveness === "WORKING" ? "active" : "normal"}
       />
+      <StageTime run={run} />
       {run.liveness && <Ago seconds={run.secondsSinceHeartbeat} />}
     </div>
   );
@@ -219,9 +284,28 @@ function ConnectionRuns({ connection }: { connection: OneCConnection }) {
   const navigate = useNavigate();
   const load = useLoadOneC();
   const cancelRun = useCancelOneCRun();
+  const findFirstDate = useCreateOneCRun();
   const [period, setPeriod] = useState<[Dayjs, Dayjs]>([dayjs().startOf("year"), dayjs()]);
+  // the person's own choice of period stays; until then the start follows where the 1C data begins
+  const [periodTouched, setPeriodTouched] = useState(false);
+  const firstDate = connection.firstDate ? dayjs(connection.firstDate) : null;
+  useEffect(() => {
+    if (!periodTouched && connection.firstDate) {
+      const from = dayjs(connection.firstDate);
+      // the start follows the 1C data until the person picks a period: a sync from the server value
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPeriod(([, to]) => [from, to.isBefore(from) ? dayjs() : to]);
+    }
+  }, [connection.firstDate, periodTouched]);
   const open = runs.data?.find((run) => OPEN_RUN_STATUSES.includes(run.status));
   const canRun = connection.status === "ACTIVE" && !open;
+
+  // no date from 1C yet (an older processing, or nothing read so far): a short run asks 1C for its metadata
+  const askFirstDate = () =>
+    findFirstDate.mutate(
+      { connectionId: connection.id, kind: "METADATA" },
+      { onError: (error) => toast.error(errorText(error, t(`${T}.error`))) },
+    );
 
   // «Yuklash»: the base for the period is read and analysed, the preview opens by itself
   const start = () =>
@@ -321,13 +405,44 @@ function ConnectionRuns({ connection }: { connection: OneCConnection }) {
           value={period}
           format="DD.MM.YYYY"
           allowClear={false}
-          onChange={(value) => value?.[0] && value[1] && setPeriod([value[0], value[1]])}
+          onChange={(value) => {
+            if (value?.[0] && value[1]) {
+              setPeriod([value[0], value[1]]);
+              setPeriodTouched(true);
+            }
+          }}
         />
         <Button type="primary" disabled={!canRun} loading={load.isPending} onClick={start}>
           {t(`${T}.load.button`)}
         </Button>
         <span className="text-xs text-secondary-text">{t(`${T}.load.hint`)}</span>
       </div>
+      {firstDate ? (
+        <div className="text-xs text-secondary-text">
+          {t(`${T}.load.firstDate`, { date: firstDate.format("DD.MM.YYYY") })}
+          {periodTouched && !period[0].isSame(firstDate, "day") && (
+            <Button
+              type="link"
+              size="small"
+              onClick={() => {
+                setPeriod(([, to]) => [firstDate, to]);
+                setPeriodTouched(false);
+              }}
+            >
+              {t(`${T}.load.useFirstDate`)}
+            </Button>
+          )}
+        </div>
+      ) : (
+        connection.status === "ACTIVE" && (
+          <div className="text-xs text-secondary-text">
+            {t(`${T}.load.firstDateUnknown`)}
+            <Button type="link" size="small" disabled={!canRun} loading={findFirstDate.isPending} onClick={askFirstDate}>
+              {t(`${T}.load.findFirstDate`)}
+            </Button>
+          </div>
+        )
+      )}
       <Table
         rowKey="id"
         size="small"
@@ -377,6 +492,7 @@ export default function OneCPage() {
   // the newest live connection is opened by itself
   const firstActive = connections.data?.find((connection) => connection.status !== "REVOKED")?.id;
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (firstActive && expanded.length === 0) setExpanded([firstActive]);
   }, [firstActive, expanded.length]);
 

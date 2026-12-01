@@ -396,6 +396,7 @@ const toPurchaseDocumentPayload = (
       debitAccountId: Number(item.debitAccountId ?? 0),
       vatAccountId: Number(item.vatAccountId ?? 0),
       deferredExpenseItemId: item.deferredExpenseItemId ?? null,
+      inputVatUse: item.inputVatUse ?? null,
     };
 
     if (!hasMarking) return line;

@@ -56,6 +56,8 @@ import SaleLineAccountsDrawer, {
   type SaleLineAccountValues,
 } from "./SaleLineAccountsModal";
 import SaleMarkingModal from "./SaleMarkingModal";
+import VatBenefitTag from "./VatBenefitTag";
+import type { VatBenefitLine } from "../hooks/useVatBenefitLines";
 import { useGetStockPolicy } from "@/modules/settings/pages/accountingPolicy/hooks/useStockPolicy";
 import { useTranslation } from "react-i18next";
 
@@ -87,6 +89,8 @@ interface Props {
    * (1C «Без НДС»): no VAT columns, the price is simply the price.
    */
   vatPayer?: boolean;
+  /** The VAT benefits by product: their lines keep the benefit's rate (set by the page). */
+  vatBenefits?: Map<number, VatBenefitLine>;
   /** A retail sale: lines take a discount off the price (1C «% скидки»). */
   allowDiscount?: boolean;
   /**
@@ -292,6 +296,7 @@ export default function SaleProductSelection({
   disabled = false,
   exchangeRate,
   vatPayer = true,
+  vatBenefits,
   allowDiscount = false,
   typePrices,
   refillToken = 0,
@@ -1529,7 +1534,7 @@ export default function SaleProductSelection({
             size="middle"
             className="min-w-28"
             value={record.vatRateId ?? undefined}
-            disabled={isNewRow(record.rowKey) || disabled}
+            disabled={isNewRow(record.rowKey) || disabled || Boolean(vatBenefits?.get(record.productId))}
             options={vatRateOptions.map((item) => ({
               value: item.id,
               label: item.name,
@@ -1547,6 +1552,9 @@ export default function SaleProductSelection({
               true,
             )}
           </span>
+          {vatBenefits?.get(record.productId) && (
+            <VatBenefitTag benefit={vatBenefits.get(record.productId)!} />
+          )}
         </div>
       ),
     },

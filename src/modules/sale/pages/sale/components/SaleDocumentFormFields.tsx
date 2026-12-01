@@ -265,6 +265,16 @@ export default function SaleDocumentFormFields({
         <Col span={24} sm={12} lg={6} xl={4}>
           <InputText formik={formik} fieldName="buyerAgentPinfl" label="sale.buyerPower.pinfl" />
         </Col>
+        {/* export at 0% (Tax Code art. 261): the cargo customs declaration the goods left under */}
+        <Col span={24}>
+          <div className="mb-2 text-sm font-medium text-secondary-text">{t("sale.exportDeclaration.title")}</div>
+        </Col>
+        <Col span={24} sm={12} lg={6} xl={4}>
+          <InputText formik={formik} fieldName="exportDeclarationNumber" label="sale.exportDeclaration.number" />
+        </Col>
+        <Col span={24} sm={12} lg={6} xl={4}>
+          <SelectDate formik={formik} fieldName="exportDeclarationDate" label={t("sale.exportDeclaration.date")} valueFormat="YYYY-MM-DD" />
+        </Col>
         <CounterpartyAddEditPage
           open={counterpartyCreateOpen}
           onClose={() => {

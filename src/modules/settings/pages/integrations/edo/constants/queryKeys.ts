@@ -7,6 +7,7 @@ import type {
 export const edoQueryKeys = {
   all: ["settings", "integrations", "edo"] as const,
   activeProvider: () => [...edoQueryKeys.all, "active-provider"] as const,
+  providers: () => [...edoQueryKeys.all, "providers"] as const,
   capabilities: (providerCode?: string) =>
     [...edoQueryKeys.all, "capabilities", providerCode ?? "none"] as const,
   inboxes: () => [...edoQueryKeys.all, "inbox"] as const,

@@ -1,4 +1,4 @@
-import { Button, Form, Input, Popconfirm, Spin } from "antd";
+import { Alert, Button, Form, Input, Popconfirm, Spin } from "antd";
 import { useFormik } from "formik";
 import {
   Ban,
@@ -10,10 +10,11 @@ import {
   FileText,
   Info,
   Printer,
+  ReceiptText,
   Save,
   WalletCards,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -41,6 +42,8 @@ import {
 } from "@/components/ui/card/DocumentSummary";
 import { useAppSelector } from "@/store/hooks";
 import { useAutoExchangeRate } from "@/modules/accountings/pages/currency/useAutoExchangeRate";
+import AccountingEntriesButton from "@/modules/accounting/components/AccountingEntriesButton";
+import DocumentContextPanel from "@/modules/accounting/components/DocumentContextPanel";
 
 const createDefaultValues = (): CashDocumentForm => ({
   cashBoxId: null,
@@ -85,7 +88,10 @@ export default function CashDocumentDetailPage() {
   const confirmMutation = useConfirmCashDocument(kind, id);
   const cancelMutation = useCancelCashDocument(kind, id);
   const record = detailQuery.data;
-  const isDraft = isCreate || record?.statusId === 1;
+  // a posted order opened for change (1C: open, change, «Провести»): saved, it is re-posted
+  const [editingPosted, setEditingPosted] = useState(false);
+  const isEditingPosted = editingPosted && record?.statusId === 2;
+  const isDraft = isCreate || record?.statusId === 1 || isEditingPosted;
   const isActionBusy =
     confirmMutation.isPending ||
     cancelMutation.isPending ||
@@ -159,6 +165,7 @@ export default function CashDocumentDetailPage() {
 
         await updateMutation.mutateAsync(values);
         toast.success(t("cash.messages.documentSaved"));
+        if (isEditingPosted) setEditingPosted(false);
         navigate("/main/cash-operationses/cash-documents/" + kind + "/" + id, {
           replace: true,
         });
@@ -251,6 +258,7 @@ export default function CashDocumentDetailPage() {
     <div className="min-w-0 space-y-2 pb-2">
       {isDraft ? (
         <>
+          {isEditingPosted && <Alert showIcon type="warning" message={t("common.editPostedHint")} />}
           <DocumentSummary>
             <DocumentSummaryItem
               icon={<Building2 size={24} strokeWidth={1.8} />}
@@ -375,7 +383,12 @@ export default function CashDocumentDetailPage() {
                 >
                   {t("common.save")}
                 </Button>
-                {!isCreate && (
+                {isEditingPosted && (
+                  <Button size="large" onClick={() => setEditingPosted(false)}>
+                    {t("common.close")}
+                  </Button>
+                )}
+                {!isCreate && !isEditingPosted && (
                   <>
                     <Button
                       type="primary"
@@ -411,12 +424,23 @@ export default function CashDocumentDetailPage() {
             {/* a posted order is taken back by storno (1C «Отмена проведения»): its
                 entries, the money movement and the counterparty's debt or advance */}
             <div className="flex justify-end gap-2">
+              <AccountingEntriesButton
+                documentTypeId={4}
+                documentId={record.id}
+                statusId={record.statusId}
+                icon={<ReceiptText className="size-4" />}
+              >
+                {t("documentContext.entries")}
+              </AccountingEntriesButton>
               <Button
                 icon={<Printer className="size-4" />}
                 onClick={() => navigate("print")}
               >
                 {t("cashPrint.print")}
               </Button>
+            {record.statusId === 2 && permissions.includes(cashDocumentPermissions.update) && (
+              <Button onClick={() => setEditingPosted(true)}>{t("common.editPosted")}</Button>
+            )}
             {record.statusId === 2 &&
               permissions.includes(cashDocumentPermissions.cancel) && (
                 <>
@@ -454,6 +478,7 @@ export default function CashDocumentDetailPage() {
               )}
             </div>
             <CashReadonlyDetailsCard record={record} />
+            {record.statusId === 2 && <DocumentContextPanel documentTypeId={4} documentId={record.id} />}
           </div>
         )
       )}

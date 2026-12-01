@@ -16,6 +16,7 @@ import { useInventoryValuation } from "@/shared/hooks/useInventoryValuation";
 import { COSTING_METHOD } from "../utils/salePricingDetails";
 import { SaleDocumentFormFields, SaleProductSelection } from "../components";
 import SaleServiceLines from "../components/SaleServiceLines";
+import { useVatBenefitLines } from "../hooks/useVatBenefitLines";
 import {
   savedServiceLines,
   serviceLinesError,
@@ -202,6 +203,8 @@ export default function SaleAddEditPage() {
           buyerEmpowermentDate: document.buyerEmpowermentDate ?? null,
           buyerAgentName: document.buyerAgentName ?? "",
           buyerAgentPinfl: document.buyerAgentPinfl ?? "",
+          exportDeclarationNumber: document.exportDeclarationNumber ?? "",
+          exportDeclarationDate: document.exportDeclarationDate ?? null,
           advanceOffsetMode: document.advanceOffsetMode ?? 1,
           advanceDocumentId: document.advanceDocumentId ?? null,
           warehouseId: document.warehouseId,
@@ -307,7 +310,7 @@ export default function SaleAddEditPage() {
           clearSaleDraft(organizationId);
           if (mode !== processingMode) toast.success(t("sale.messages.savedAsDraft"));
         }
-        navigate("/main/sales/sale");
+        navigate(isEdit && document?.statusId === 2 ? `/main/sales/sale/${document.id}` : "/main/sales/sale");
       } catch (error) {
         errorHandlers(error);
       }
@@ -356,6 +359,42 @@ export default function SaleAddEditPage() {
     () => toPositiveNumber(formik.values.counterpartyId),
     [formik.values.counterpartyId],
   );
+
+  // the organization's VAT benefits (accounting policy): their lines take the benefit's rate, locked
+  const benefitProductIds = useMemo(
+    () => [
+      ...products.map((line) => line.productId),
+      ...services.map((line) => line.productId ?? 0),
+    ],
+    [products, services],
+  );
+  const vatBenefits = useVatBenefitLines(
+    formik.values.docDate ? dayjs(formik.values.docDate).format("YYYY-MM-DD") : null,
+    counterpartyId,
+    benefitProductIds,
+    vatPayer.isVatPayer,
+  );
+  // the benefits come from the server after the lines are picked: the lines follow them once
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (vatBenefits.size === 0) return;
+    const rateOf = (productId: number | null) => (productId ? vatBenefits.get(productId)?.vatRateId : undefined);
+    if (products.some((line) => rateOf(line.productId) !== undefined && line.vatRateId !== rateOf(line.productId)))
+      setSelectedProducts(
+        products.map((line) => {
+          const rate = rateOf(line.productId);
+          return rate !== undefined && line.vatRateId !== rate ? { ...line, vatRateId: rate } : line;
+        }),
+      );
+    if (services.some((line) => rateOf(line.productId) !== undefined && line.vatRateId !== rateOf(line.productId)))
+      setSelectedServices(
+        services.map((line) => {
+          const rate = rateOf(line.productId);
+          return rate !== undefined && line.vatRateId !== rate ? { ...line, vatRateId: rate } : line;
+        }),
+      );
+  }, [vatBenefits, products, services]);
+  /* eslint-enable react-hooks/set-state-in-effect */
   const warehouseId = useMemo(
     () => toPositiveNumber(formik.values.warehouseId),
     [formik.values.warehouseId],
@@ -469,8 +508,8 @@ export default function SaleAddEditPage() {
     );
   }
 
-  // a posted or cancelled sale is not edited: it opens as it stands
-  if (isEdit && document && (document.statusId === 2 || document.statusId === 3)) {
+  // a cancelled sale is not edited: it opens as it stands (a posted one is re-posted on saving, as in 1C)
+  if (isEdit && document && document.statusId === 3) {
     return <Navigate to={`/main/sales/sale/${document.id}`} replace />;
   }
 
@@ -513,6 +552,9 @@ export default function SaleAddEditPage() {
             });
           }}
         />
+        {isEdit && document?.statusId === 2 && (
+          <Alert showIcon type="warning" message={t("common.editPostedHint")} />
+        )}
         {invoice && (
           <Alert
             showIcon
@@ -533,6 +575,7 @@ export default function SaleAddEditPage() {
           typePrices={typePrices}
           refillToken={refillToken}
           vatPayer={vatPayer.isVatPayer}
+          vatBenefits={vatBenefits}
           warehouseId={warehouseId}
           exchangeRate={Number(formik.values.currencyId) > 1 ? formik.values.exchangeRate : 1}
           comment={formik.values.comment}
@@ -560,6 +603,7 @@ export default function SaleAddEditPage() {
             lines={services}
             onChange={setSelectedServices}
             vatPayer={vatPayer.isVatPayer}
+            vatBenefits={vatBenefits}
             disabled={createSale.isPending || updateSale.isPending}
           />
         )}

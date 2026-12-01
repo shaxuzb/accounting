@@ -32,6 +32,7 @@ import {
   type CorrectionKind,
 } from "./constants";
 import { CorrectionStatusTag } from "./CorrectionListPage";
+import VatBenefitTag from "@/modules/sale/pages/sale/components/VatBenefitTag";
 
 /** A value that settles: the preview asks the server only once the user stops typing. */
 function useSettled<T>(value: T, delay = 400) {
@@ -125,7 +126,19 @@ function CorrectionEditor({ kind, id, data }: { kind: CorrectionKind; id: number
   const columns: TableColumnsType<CorrectionLine> = [
     { dataIndex: "productName", title: t("correction.product") },
     { dataIndex: "quantity", title: t("correction.quantity"), align: "right", width: 100 },
-    { dataIndex: "vatRateName", title: t("correction.vatRate"), width: 110, render: (value?: string | null) => value || "-" },
+    {
+      dataIndex: "vatRateName",
+      title: t("correction.vatRate"),
+      width: 130,
+      render: (value: string | null | undefined, line: CorrectionLine) => (
+        <div className="flex flex-col items-start gap-1">
+          <span>{value || "-"}</span>
+          {line.taxBenefitId && line.taxBenefitTitle && (
+            <VatBenefitTag benefit={{ title: line.taxBenefitTitle, legalBasis: null, soliqCode: null }} />
+          )}
+        </div>
+      ),
+    },
     { dataIndex: "oldUnitPrice", title: t("correction.oldPrice"), align: "right", width: 140, render: (value: number) => money(value) },
     {
       dataIndex: "newUnitPrice",

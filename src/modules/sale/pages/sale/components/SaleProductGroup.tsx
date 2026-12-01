@@ -10,6 +10,7 @@ import type { SaleProductGroupForm } from "../types/form";
 import type { SaleProductGroupData } from "../types/type";
 import { getLineTotal, getNetPrice } from "../utils/pricing";
 import SaleProductLinesTable from "./SaleProductLinesTable";
+import VatBenefitTag from "./VatBenefitTag";
 import { useTranslation } from "react-i18next";
 
 interface Props {
@@ -60,6 +61,8 @@ function SaleProductGroup({
     [group.lines],
   );
   const productMxik = group.lines[0]?.productMxik;
+  // a tax benefit gives the rate (exempt, export): it is not picked here, the save keeps it anyway
+  const benefitLine = group.lines.find((line) => line.taxBenefitId && line.taxBenefitTitle);
   const initialVatRateId = group.lines.every(
     (line) => line.vatRateId === group.lines[0]?.vatRateId,
   )
@@ -183,8 +186,20 @@ function SaleProductGroup({
                 path={selectListEndpoints.vatRatesSelectList}
                 formik={formik}
                 marginBottom="mb-0"
-                clearable
+                clearable={!benefitLine}
+                disabled={Boolean(benefitLine)}
               />
+              {benefitLine && (
+                <div className="mt-1">
+                  <VatBenefitTag
+                    benefit={{
+                      title: benefitLine.taxBenefitTitle!,
+                      legalBasis: benefitLine.taxBenefitLegalBasis ?? null,
+                      soliqCode: benefitLine.taxBenefitSoliqCode ?? null,
+                    }}
+                  />
+                </div>
+              )}
             </div>
           )}
           <div className="min-w-0">

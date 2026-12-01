@@ -28,6 +28,9 @@ export interface CorrectionLine {
   quantity: number;
   vatRateId?: number | null;
   vatRateName?: string | null;
+  /** The sale line's benefit the correction keeps (exempt, 0%, reduced). */
+  taxBenefitId?: number | null;
+  taxBenefitTitle?: string | null;
   oldUnitPrice: number;
   newUnitPrice: number;
   oldAmount: number;

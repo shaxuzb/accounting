@@ -42,6 +42,9 @@ export interface PayrollTaxLine {
   liabilityAccountId: number;
   /** The tax regime whose rate the line was charged by. */
   taxRegimeName?: string | null;
+  /** The tax benefit whose rate charged the line (IT Park: PIT 7.5% ...). */
+  taxBenefitTitle?: string | null;
+  taxBenefitLegalBasis?: string | null;
   /** The minimum base the tax was charged on, and the minimum wage it came from. */
   minimumBase?: number | null;
   minimumWageAmount?: number | null;

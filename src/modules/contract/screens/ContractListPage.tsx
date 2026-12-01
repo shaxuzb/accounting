@@ -1,6 +1,6 @@
 import { Button, Space, Table } from "antd";
 import type { TableColumnType, TableColumnsType } from "antd";
-import { FileSpreadsheet, Plus, RefreshCw } from "lucide-react";
+import { CalendarClock, FileSpreadsheet, Plus, RefreshCw } from "lucide-react";
 import { useLocation, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { formatDate, generateKeyTable } from "@/utils/utils";
@@ -20,6 +20,7 @@ import { contractPermissions } from "../constants/permissions";
 import { contractEndpoints } from "../constants/endpoints";
 import { useExportContracts } from "../hooks/useExportContracts";
 import ContractDetailModal from "./ContractDetailModal";
+import LoanScheduleModal from "./LoanScheduleModal";
 import LineClampCell from "@/components/widget/text/LineClampCell";
 import ListPagination from "@/components/ui/table/ListPagination";
 
@@ -38,6 +39,7 @@ export default function ContractListPage() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [detailId, setDetailId] = useState<number | null>(null);
+  const [loanId, setLoanId] = useState<number | null>(null);
   // supplier contracts under purchases, customer ones under sales, credits and loans under the bank
   const contractTypeId = pathname.startsWith("/main/sales/contracts")
     ? 2
@@ -157,9 +159,26 @@ export default function ContractListPage() {
     permissions.includes(contractPermissions.update) ||
     permissions.includes(contractPermissions.delete);
 
+  // a loan's terms and schedule (the bank's, or worked out) and what is paid of it
+  const loanColumns: TableColumnType<Contract>[] = isLoanContract
+    ? [
+        {
+          dataIndex: "loan",
+          title: t("contract.loan.column"),
+          align: "center",
+          width: 110,
+          render: (_, record) => (
+            <Button size="small" icon={<CalendarClock size={14} />} onClick={() => setLoanId(record.id)}>
+              {t("contract.loan.open")}
+            </Button>
+          ),
+        },
+      ]
+    : [];
   const columns: TableColumnType<Contract>[] = hasActions
     ? [
         ...tableColumns,
+        ...loanColumns,
         {
           dataIndex: "actions",
           title: t("common.actions"),
@@ -187,7 +206,7 @@ export default function ContractListPage() {
           ),
         },
       ]
-    : tableColumns;
+    : [...tableColumns, ...loanColumns];
   return (
     <div className="w-full">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -262,6 +281,7 @@ export default function ContractListPage() {
         id={editId}
         contractTypeId={contractTypeId}
       />
+      <LoanScheduleModal contractId={loanId} open={loanId !== null} onClose={() => setLoanId(null)} />
       <ContractDetailModal
         id={detailId}
         contractTypeId={contractTypeId}

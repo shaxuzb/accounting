@@ -1,4 +1,4 @@
-import { Button, Modal, Select, Space } from "antd";
+import { Button, Modal, Radio, Select, Space } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useFormik } from "formik";
@@ -23,6 +23,8 @@ export interface PurchaseLineAccountValues {
   vatAccountName: string;
   deferredExpenseItemId: number | null;
   deferredExpenseName: string | null;
+  /** Tax Code art. 268 «separate» method: TAXABLE, EXEMPT or null (mixed). */
+  inputVatUse: string | null;
 }
 
 interface Props {
@@ -33,6 +35,8 @@ interface Props {
   onApply: (values: PurchaseLineAccountValues, applyToAll: boolean) => void;
   /** A non-payer's VAT goes into the cost: no VAT account is asked for. */
   vatPayer?: boolean;
+  /** The organization splits input VAT by the «separate» method: the line says what its VAT serves. */
+  inputVatSeparate?: boolean;
 }
 
 const getInitialValues = (
@@ -44,6 +48,7 @@ const getInitialValues = (
   vatAccountName: line?.vatAccountName ?? "",
   deferredExpenseItemId: line?.deferredExpenseItemId ?? null,
   deferredExpenseName: line?.deferredExpenseName ?? null,
+  inputVatUse: line?.inputVatUse ?? null,
 });
 
 export default function PurchaseLineAccountsModal({
@@ -53,6 +58,7 @@ export default function PurchaseLineAccountsModal({
   onClose,
   onApply,
   vatPayer = true,
+  inputVatSeparate = false,
 }: Props) {
   const { t } = useTranslation();
   const formik = useFormik<PurchaseLineAccountValues>({
@@ -160,6 +166,22 @@ export default function PurchaseLineAccountsModal({
             required
             clearable
           />
+        )}
+        {vatPayer && inputVatSeparate && (
+          <div className="pt-2">
+            <span className="mb-1 block text-sm">{t("purchase.fields.inputVatUse")}</span>
+            <Radio.Group
+              value={formik.values.inputVatUse ?? "MIXED"}
+              onChange={(event) =>
+                void formik.setFieldValue("inputVatUse", event.target.value === "MIXED" ? null : event.target.value)
+              }
+              className="flex flex-col gap-1"
+            >
+              <Radio value="TAXABLE">{t("purchase.inputVatUse.TAXABLE")}</Radio>
+              <Radio value="EXEMPT">{t("purchase.inputVatUse.EXEMPT")}</Radio>
+              <Radio value="MIXED">{t("purchase.inputVatUse.MIXED")}</Radio>
+            </Radio.Group>
+          </div>
         )}
         {isDeferredAccount && (
           <div className="pt-2">

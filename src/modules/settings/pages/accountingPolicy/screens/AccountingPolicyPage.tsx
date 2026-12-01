@@ -10,6 +10,7 @@ import {
 import CurrentPolicyTab from "../components/CurrentPolicyTab";
 import SettlementPolicyCard from "../components/SettlementPolicyCard";
 import StockPolicyCard from "../components/StockPolicyCard";
+import TaxBenefitsPolicyCard from "../components/TaxBenefitsPolicyCard";
 import PolicyHistoryTab from "../components/PolicyHistoryTab";
 import AccountingPolicyAddEditPage from "./AccountingPolicyAddEditPage";
 
@@ -43,6 +44,7 @@ export default function AccountingPolicyPage() {
           <div className="space-y-4">
             <SettlementPolicyCard />
             <StockPolicyCard />
+            <TaxBenefitsPolicyCard />
             <CurrentPolicyTab
               data={current.data}
               isLoading={current.isLoading}

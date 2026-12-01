@@ -11,6 +11,7 @@ import type {
 } from "../types/type";
 import { groupSaleDocumentLines } from "../utils/saleDocumentGroups";
 import SaleUnitMarkingCell from "./SaleUnitMarkingCell";
+import VatBenefitTag from "./VatBenefitTag";
 import { useTranslation } from "react-i18next";
 import { useVatPayer } from "@/shared/hooks/useVatPayer";
 
@@ -96,7 +97,7 @@ export default function SaleConfirmedLinesTable({
       dataIndex: "vatRateName",
       width: 120,
       align: "center",
-      render: (value) => value || "-",
+      render: (value, record) => <VatRateCell value={value} line={"lines" in record ? record.lines[0] : record} />,
     },
     {
       title: t("sale.fields.vatAmount"),
@@ -218,7 +219,7 @@ export default function SaleConfirmedLinesTable({
       dataIndex: "vatRateName",
       width: 120,
       align: "center",
-      render: (value) => value || "-",
+      render: (value, record) => <VatRateCell value={value} line={"lines" in record ? record.lines[0] : record} />,
     },
     {
       title: t("sale.fields.vatAmount"),
@@ -262,5 +263,23 @@ export default function SaleConfirmedLinesTable({
         ),
       }}
     />
+  );
+}
+
+/** The line's VAT rate and, when a tax benefit gave it, the benefit. */
+function VatRateCell({ value, line }: { value?: string | null; line?: SaleDocTable }) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <span>{value || "-"}</span>
+      {line?.taxBenefitId && line.taxBenefitTitle && (
+        <VatBenefitTag
+          benefit={{
+            title: line.taxBenefitTitle,
+            legalBasis: line.taxBenefitLegalBasis ?? null,
+            soliqCode: line.taxBenefitSoliqCode ?? null,
+          }}
+        />
+      )}
+    </div>
   );
 }

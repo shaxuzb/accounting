@@ -52,6 +52,8 @@ export interface OneCConnection {
   syncMode: OneCSyncMode;
   lastSyncAt: string | null;
   lastSyncRunId: number | null;
+  /** When the data in the 1C base begins (sent with its metadata); null until 1C has sent it. */
+  firstDate: string | null;
   createdByName: string | null;
   createdDate: string;
 }
@@ -87,6 +89,10 @@ export interface OneCRun {
   percent: number;
   heartbeatAt: string | null;
   secondsSinceHeartbeat: number | null;
+  /** How long the current stage (reading 1C, analysis, import) has run; null when none runs. */
+  stageElapsedSeconds: number | null;
+  /** About how long the stage still needs, by the share done so far; null until it can be told. */
+  stageRemainingSeconds: number | null;
   /** Is anyone on the run: null once it is finished. */
   liveness: "WORKING" | "WAITING" | "CLIENT_OFFLINE" | "STALLED" | null;
 }

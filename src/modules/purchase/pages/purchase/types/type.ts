@@ -155,6 +155,8 @@ export interface PurchaseImportRow {
   /** A service posted to 31xx: the deferred expense it is kept by. */
   deferredExpenseItemId?: number | null;
   deferredExpenseName?: string | null;
+  /** Tax Code art. 268 «separate» method: what the line's input VAT serves (TAXABLE, EXEMPT; empty — mixed). */
+  inputVatUse?: string | null;
   isSerial?: boolean;
   isPieceTracked?: boolean;
   markingCount?: number;
@@ -194,6 +196,8 @@ export interface PurchaseDetailLine {
   vatAccountName?: string;
   deferredExpenseItemId?: number | null;
   deferredExpenseName?: string | null;
+  /** Tax Code art. 268 «separate» method: what the line's input VAT serves (TAXABLE, EXEMPT; empty — mixed). */
+  inputVatUse?: string | null;
 }
 
 export interface PurchaseDetailLineItem {

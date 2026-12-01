@@ -1,4 +1,8 @@
-import { Alert, Button, Select, Tag } from "antd";
+import { Alert, Button, Select, Tag, Tooltip } from "antd";
+import { useQuery } from "@tanstack/react-query";
+import { $axiosPrivate } from "@/services/AxiosService";
+import { edoEndpoints } from "../constants/endpoints";
+import { edoQueryKeys } from "../constants/queryKeys";
 import { CheckCircle2, ServerCog } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
@@ -17,6 +21,15 @@ export default function EdoProviderPanel({
   const activeProviderQuery = useEdoActiveProvider();
   const setActiveProvider = useSetEdoActiveProvider();
   const activeCode = activeProviderQuery.data?.code;
+  // which providers have their keys set on the platform: one without them cannot be chosen
+  const providersQuery = useQuery({
+    queryKey: edoQueryKeys.providers(),
+    queryFn: async () =>
+      (await $axiosPrivate.get<{ providerCode: EdoProviderCode; isConfigured: boolean }[]>(edoEndpoints.providers)).data,
+    staleTime: 60 * 1000,
+  });
+  const configured = new Map((providersQuery.data ?? []).map((provider) => [provider.providerCode, provider.isConfigured]));
+  const isDisabled = (code: EdoProviderCode) => providersQuery.isSuccess && configured.get(code) === false;
 
   const handleSelect = async (providerCode: EdoProviderCode) => {
     if (providerCode === activeCode) return;
@@ -74,7 +87,19 @@ export default function EdoProviderPanel({
             value={activeCode}
             options={edoProviderOptions.map((provider) => ({
               value: provider.providerCode,
-              label: provider.displayName,
+              disabled: isDisabled(provider.providerCode) && provider.providerCode !== activeCode,
+              label: isDisabled(provider.providerCode) ? (
+                <Tooltip title={t("settings.integrations.edo.provider.notConfiguredHint")}>
+                  <span>
+                    {provider.displayName}{" "}
+                    <span className="text-xs text-secondary-text">
+                      ({t("settings.integrations.edo.provider.notConfigured")})
+                    </span>
+                  </span>
+                </Tooltip>
+              ) : (
+                provider.displayName
+              ),
             }))}
             loading={
               activeProviderQuery.isLoading || setActiveProvider.isPending

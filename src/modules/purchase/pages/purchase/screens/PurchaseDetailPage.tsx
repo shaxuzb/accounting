@@ -87,6 +87,7 @@ const PurchaseDetailPage = () => {
   const cancelMutation = useCancelPurchase(Number(params.id));
   const isDraft = data?.statusId === 1;
   const isPosted = data?.statusId === 2;
+  const [editingPosted, setEditingPosted] = useState(false);
   const currency = data?.currencyName || "UZS";
   const documentAmount = data?.finalAmount || data?.totalAmount || 0;
   // a non-payer's supplier VAT went into the cost, not to 4410
@@ -251,6 +252,10 @@ const PurchaseDetailPage = () => {
   if (isDraft && canUpdate) {
     return <PurchaseEditor purchaseId={Number(params.id)} />;
   }
+  // a posted purchase changed as in 1C: re-posted on saving (open period only)
+  if (isPosted && canUpdate && editingPosted) {
+    return <PurchaseEditor purchaseId={Number(params.id)} editPosted onDone={() => setEditingPosted(false)} />;
+  }
   return (
     <div className="">
       {markingGateModal}
@@ -356,6 +361,9 @@ const PurchaseDetailPage = () => {
                   >
                     {t("common.cancel")}</Button>
                 </PermissionCard>
+              )}
+              {isPosted && data && canUpdate && (
+                <Button onClick={() => setEditingPosted(true)}>{t("common.editPosted")}</Button>
               )}
               {isPosted && data && (
                 <CreateReturnButton kind={returnKind.toSupplier} baseId={Number(data.id)} />

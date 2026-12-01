@@ -1,5 +1,6 @@
 export const edoEndpoints = {
   activeProvider: "/edo/active-provider",
+  providers: "/edo/providers",
   capabilities: "/edo/capabilities",
   authChallenge: "/edo/auth/challenge",
   authComplete: "/edo/auth/complete",

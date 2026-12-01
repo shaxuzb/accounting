@@ -364,7 +364,39 @@
     "chooseTypeFirst": "Avval hujjat turini tanlang",
     "noDocuments": "O'tkazilgan hujjat topilmadi"
   },
+  "documentContext": {
+    "settlements": "Bog'liq hujjatlar (nimani yopdi)",
+    "document": "Hisob-kitob hujjati",
+    "account": "Schyot",
+    "advance": "Avans",
+    "noDocument": "Hujjatsiz (umumiy qarz)",
+    "noSettlements": "Kontragent bilan hisob-kitob yo'q",
+    "debt": "Kontragent qarzi",
+    "before": "Hujjatdan oldin",
+    "after": "Hujjatdan keyin",
+    "owesUs": "bizga qarz",
+    "weOwe": "biz qarzmiz",
+    "settled": "qarz yo'q",
+    "money": "Pul qoldig'i",
+    "entries": "Provodkalar"
+  },
+  "accountReclass": {
+    "button": "Schyotni tuzatish",
+    "title": "Schyotni tuzatish (yopilgan oy uchun)",
+    "hint": "Noto'g'ri schyot o'rniga to'g'risini tanlang. Ochiq davrdagi sanada qo'lda operatsiya yoziladi: summa eski schyotdan yangisiga analitikasi bilan o'tkaziladi (debet uchun Dt yangi – Kt eski, kredit uchun Dt eski – Kt yangi). Yopilgan oyning o'zi o'zgarmaydi, shu sanadan boshlab qoldiqlar to'g'ri bo'ladi.",
+    "openPeriodHint": "Bu hujjatning oyi ochiq: hujjatning o'zini «Tahrirlash» orqali o'zgartirish to'g'riroq — u qayta o'tkaziladi.",
+    "date": "Sana",
+    "closed": "Oy yopilgan",
+    "newDebit": "Yangi Dt schyot",
+    "newCredit": "Yangi Kt schyot",
+    "comment": "Izoh",
+    "commentPlaceholder": "Nima uchun tuzatilmoqda",
+    "submit": "Tuzatishni yozish",
+    "done": "Tuzatish qo'lda operatsiya sifatida yozildi va o'tkazildi"
+  },
   "common": {
+    "editPosted": "Tahrirlash",
+    "editPostedHint": "Hujjat o'tkazilgan. Saqlaganingizda u 1C dagidek qayta o'tkaziladi: eski provodkalar, ombor, kontragent va pul harakatlari o'chirilib, yangidan yoziladi (raqam va sana o'sha qoladi). Faqat ochiq davrda mumkin.",
     "add": "Qo'shish",
     "exportExcel": "Excelga yuklash",
     "save": "Saqlash",
@@ -623,7 +655,168 @@
       "description": "Umumiy vazifalar jadvali backend’da hali mavjud emas."
     },
     "lowStock": "Minimal qoldiqdan kam tovarlar: {{count}} ta",
-    "lowStockOpen": "Ko'rish"
+    "lowStockOpen": "Ko'rish",
+    "ceo": {
+      "title": "Korxona boshqaruv markazi",
+      "subtitle": "Moliyaviy va operatsion ko'rsatkichlar",
+      "viewCeo": "Rahbar (CEO)",
+      "viewAccountant": "Buxgalter",
+      "mln": "mln",
+      "mlrd": "mlrd",
+      "soum": "so'm",
+      "vsPrevious": "O'tgan davrga nisbatan",
+      "kpis": {
+        "netProfit": "Sof foyda",
+        "cash": "Mavjud pul",
+        "revenue": "Sotuvdan daromad",
+        "expenses": "Biznes xarajatlari",
+        "receivables": "Bizga qarzdorlar",
+        "payables": "Bizning qarzlarimiz"
+      },
+      "kpiHints": {
+        "netProfit": "Forma 2, 270-satr: davrning sof foydasi (zarari)",
+        "cash": "Kassa va bank hisoblaridagi pul (50–57) davr oxirida",
+        "revenue": "Forma 2, 010-satr: sotishdan sof tushum",
+        "expenses": "Tannarx + davr xarajatlari + moliyaviy xarajatlar + soliqlar",
+        "receivables": "Xaridorlarning qarzi (40xx, 41xx) davr oxirida",
+        "payables": "Yetkazib beruvchilarga qarz (60xx, 61xx) davr oxirida"
+      },
+      "dynamics": "Moliyaviy natijalar dinamikasi",
+      "dynamicsHint": "Har oyning daromadi, xarajati va sof foydasi (forma 2 bo'yicha)",
+      "modes": {
+        "profit": "Foyda",
+        "revenue": "Daromad",
+        "expenses": "Xarajat",
+        "gross": "Yalpi foyda"
+      },
+      "months": "{{count}} oy",
+      "series": {
+        "revenue": "Daromad",
+        "expenses": "Xarajat",
+        "netProfit": "Sof foyda",
+        "gross": "Yalpi foyda"
+      },
+      "cashFlow": "Pul oqimi (Cash Flow)",
+      "cashFlowHint": "Tashkilotning o'z hisoblari orasidagi o'tkazmalar kirim/chiqimga kirmaydi",
+      "cash": {
+        "opening": "Davr boshidagi qoldiq",
+        "inflow": "Jami kirim",
+        "outflow": "Jami chiqim",
+        "closing": "Davr oxiridagi qoldiq",
+        "net": "Sof pul harakati"
+      },
+      "pnl": "Daromaddan sof foydagacha (P&L)",
+      "pnlHint": "Forma 2 (moliyaviy natijalar) qisqacha",
+      "pl": {
+        "revenue": "Sotuvdan daromad",
+        "costOfSales": "Mahsulot tannarxi (COGS)",
+        "grossProfit": "Yalpi foyda",
+        "operatingExpenses": "Operatsion xarajatlar",
+        "taxesAndOther": "Soliq va boshqa xarajatlar",
+        "netProfit": "Sof foyda"
+      },
+      "margin": "Sof foyda marjasi",
+      "marginHint": "Har 100 so'mlik sotuvdan {{value}} so'm sof foyda qolmoqda",
+      "detailedReport": "Batafsil hisobot",
+      "more": "Batafsil",
+      "view": "Ko'rish",
+      "debts": "Qarzdorlik holati",
+      "debtsHint": "Qarzlar muddati bo'yicha (shartnoma to'lov muddatidan)",
+      "receivablesTab": "Bizga qarzdorlar (Debitorlar)",
+      "payablesTab": "Bizning qarzlarimiz (Kreditorlar)",
+      "buckets": {
+        "0-30": "0 – 30 kun",
+        "31-60": "31 – 60 kun",
+        "61-90": "61 – 90 kun",
+        "90+": "90 kundan ortiq"
+      },
+      "noAging": "Muddatlar bo'yicha taqsimot mavjud emas",
+      "top": {
+        "receivables": "Eng ko'p qarzdor kontragentlar (Top 5)",
+        "payables": "Eng ko'p qarzimiz bo'lgan yetkazib beruvchilar (Top 5)",
+        "counterparty": "Kontragent",
+        "supplier": "Yetkazib beruvchi",
+        "amount": "Qarzdorlik (mln so'm)",
+        "share": "Ulushi",
+        "others": "Boshqalar"
+      },
+      "empty": "Ma'lumot yo'q",
+      "tax": "Soliq holati",
+      "taxHint": "Sotuvdagi QQS — 6410 kredit aylanmasi, xariddagi QQS — 4410 debet aylanmasi",
+      "vat": {
+        "output": "Sotuvdagi QQS",
+        "input": "Xariddagi QQS",
+        "difference": "QQS farqi",
+        "reconciled": "QQS hisob-kitoblari muvofiq",
+        "notReconciled": "QQS hisob-kitoblarida xato bor",
+        "deadline": "QQS hisoboti muddati: {{date}}",
+        "findings": "ESF va QQS bo'yicha {{count}} ta nomuvofiqlik mavjud"
+      },
+      "balance": "Moliyaviy holat (Balans)",
+      "balanceHint": "Forma 1 (buxgalteriya balansi) davr oxirida",
+      "balanceReport": "Balans hisoboti",
+      "bal": {
+        "assets": "Jami aktivlar",
+        "liabilities": "Jami majburiyatlar",
+        "equity": "Sof kapital",
+        "inventory": "Ombor qiymati",
+        "fixedAssets": "Asosiy vositalar",
+        "currentLiabilities": "Qisqa muddatli majburiyatlar",
+        "longTermLiabilities": "Uzoq muddatli majburiyatlar"
+      },
+      "operations": "Operatsion ko'rsatkichlar",
+      "operationsHint": "Ombor, xodimlar, ish haqi, elektron hujjatlar va markirovka",
+      "ops": {
+        "warehouse": "Ombor",
+        "warehouseNote": "Tovar qoldig'i",
+        "lowStock": "Kam qoldiq",
+        "lowStockNote": "Qayta to'ldirish kerak",
+        "production": "Ishlab chiqarish",
+        "productionNote": "Davrdagi hisobotlar",
+        "employees": "Xodimlar",
+        "employeesNote": "Faol xodimlar",
+        "payroll": "Ish haqi fondi",
+        "payrollNote": "Joriy oy",
+        "edo": "Elektron hujjatlar",
+        "edoNote": "Yangi xabarlar",
+        "marking": "Markirovka",
+        "markingNote": "Tekshirilmagan kodlar"
+      },
+      "count": "{{count}} ta",
+      "people": "{{count}} nafar",
+      "attention": "E'tibor talab qiladigan masalalar",
+      "attentionHint": "Kundalik tekshiruv topgan xato va ogohlantirishlar",
+      "comparison": "Asosiy ko'rsatkichlar taqqoslanishi",
+      "comparisonHint": "O'tgan davr: {{from}} — {{to}}",
+      "cmp": {
+        "indicator": "Ko'rsatkich",
+        "current": "Joriy davr",
+        "previous": "O'tgan davr",
+        "change": "O'zgarish"
+      },
+      "mini": {
+        "marking": "Markirovka monitoringi",
+        "edo": "Elektron hujjatlar",
+        "edoTotal": "Jami hujjatlar",
+        "relations": "Munosabatlar",
+        "incoming": "Kiruvchi",
+        "outgoing": "Chiquvchi",
+        "tasks": "Vazifalar kalendari",
+        "tasksTotal": "Umumiy vazifalar: {{count}} ta",
+        "noSource": "Manba mavjud emas"
+      },
+      "summaryTitle": "Qisqa xulosa",
+      "detailedAnalysis": "Batafsil tahlil",
+      "summary": {
+        "profit": "Korxona joriy davrda foyda bilan ishlamoqda ({{amount}}, {{change}}).",
+        "loss": "Korxona joriy davrda zarar bilan ishlamoqda ({{amount}}, {{change}}).",
+        "revenue": "Daromad {{revenue}}, xarajatlar {{expenses}} o'zgargan.",
+        "cashUp": "Pul oqimi musbat (+{{amount}}).",
+        "cashDown": "Pul oqimi manfiy (−{{amount}}).",
+        "issues": "{{errors}} ta jiddiy xato va {{warnings}} ta ogohlantirishni bartaraf etish tavsiya etiladi.",
+        "noIssues": "Jiddiy muammo topilmadi."
+      }
+    }
   },
   "menu": {
     "dashboard": "Dashboard",
@@ -1539,10 +1732,12 @@
             "take": "1C dagini olish",
             "keep": "Bizdagini qoldirish",
             "takeConfirm": "Bizdagi o'zgartirish yo'qoladi, 1C dagisi olinadi (hujjat qayta o'tkaziladi, spravochnik maydonlari almashtiriladi). Davom etilsinmi?"
-          }
+          },
+          "excludePayment": "Bu to'lovni ham importdan chiqarish",
+          "excludePaymentConfirm": "Bu to'lov ham bizga ko'chmaydi va bank qoldig'i 1C dan farq qiladi. Davom etilsinmi? (To'g'risi — yetishmayotgan kirimni tuzatish.)"
         },
         "compare": {
-        "excludedRow": "Importdan chiqariladi",
+          "excludedRow": "Importdan chiqariladi",
           "tab": "1C bilan taqqoslash",
           "run": "Taqqoslash",
           "again": "Qayta taqqoslash",
@@ -1618,6 +1813,10 @@
           }
         },
         "load": {
+          "firstDate": "1C ma'lumoti {{date}} dan boshlanadi.",
+          "useFirstDate": "Shu sanadan boshlash",
+          "firstDateUnknown": "1C ma'lumoti qaysi sanadan boshlanishi hali ma'lum emas.",
+          "findFirstDate": "1C dan aniqlash",
           "period": "Davr:",
           "button": "Yuklash",
           "hint": "1C bazasi o'qiladi: schyotlar, spravochniklar, davr boshidagi qoldiqlar va davrdagi hujjatlar. Keyin ko'rib chiqish ochiladi, hech narsa o'zi import qilinmaydi."
@@ -1726,7 +1925,10 @@
           "object": "Obyekt",
           "reason": "Sabab",
           "secondsAgo": "oxirgi xabar {{n}} soniya oldin",
-          "minutesAgo": "oxirgi xabar {{n}} daqiqa oldin"
+          "minutesAgo": "oxirgi xabar {{n}} daqiqa oldin",
+          "elapsed": "O'tdi",
+          "remaining": "Qoldi",
+          "estimating": "hisoblanmoqda…"
         },
         "liveness": {
           "WORKING": "Ishlayapti",
@@ -1991,7 +2193,8 @@
         "provider": {
           "title": "EDO provider",
           "description": "Tashkilot uchun ishlatiladigan elektron hujjat operatorini tanlang.",
-          "notConfigured": "Provider rekvizitlari sozlanmagan"
+          "notConfigured": "kalitlar kiritilmagan",
+          "notConfiguredHint": "Bu operator uchun platformada ulanish kalitlari (client ID, secret va h.k.) kiritilmagan. Ular kiritilgach tanlash mumkin bo'ladi."
         },
         "auth": {
           "signOut": "Chiqish",
@@ -2252,6 +2455,98 @@
       "allowedHint": "Hujjat hisobdagi qoldiqdan ko'proq chiqara oladi: yetishmagan qism oxirgi ma'lum tannarxda manfiy qoldiq bo'lib turadi. Keyingi kirim uni yopadi, «Ketma-ketlikni tiklash» esa chiqimga kirimning haqiqiy tannarxini beradi (1C kabi). Markirovkali tovarlar manfiyga tushmaydi.",
       "forbiddenHint": "Hujjat faqat ombordagi mavjud qoldiqni chiqara oladi; yetmasa o'tkazilmaydi.",
       "saved": "Sozlama saqlandi"
+    },
+    "taxBenefitsPolicy": {
+      "title": "Soliq imtiyozlari",
+      "hint": "Tizim OKED va maxsus maqom bo'yicha mos imtiyozlarni taklif qiladi. Imtiyoz o'zi yoqilmaydi: guvohnoma va sanalar bilan siz qo'llaysiz.",
+      "okeds": "Faoliyat turlari (OKED)",
+      "mainOked": "Asosiy",
+      "mainOkedHint": "Asosiy OKED tashkilot kartochkasida o'zgartiriladi.",
+      "noMainOked": "Asosiy OKED kiritilmagan",
+      "addOked": "Qo'shimcha OKED qo'shish",
+      "okedSearch": "Kod yoki nom bo'yicha qidiring (5 xonali kod)",
+      "okedCodeOnly": "Klassifikatorda topilmadi — 5 xonali kodni kiriting",
+      "groupName": "guruh nomi",
+      "statuses": "Maxsus maqomlar",
+      "statusesPlaceholder": "Maqom tanlanmagan",
+      "suggested": "Taklif qilinadi",
+      "suggestedEmpty": "OKED va maqomlarga mos yangi imtiyoz yo'q",
+      "applied": "Qo'llanayotgan imtiyozlar",
+      "appliedEmpty": "Imtiyoz qo'llanmayapti",
+      "apply": "Qo'llash",
+      "applyOther": "Boshqa imtiyozni qo'llash",
+      "matchedOn": "Mos keldi",
+      "notMatched": "Shartlarga mos emas",
+      "notMatchedHint": "Tashkilotning OKED yoki maqomi imtiyoz shartiga mos emas — asosini tekshiring.",
+      "benefit": "Imtiyoz",
+      "period": "Davr",
+      "validFrom": "Qo'llash boshlanadi",
+      "validTo": "Tugash sanasi",
+      "validToHint": "Bo'sh — muddatsiz (yoki qonun tugaguncha)",
+      "certificate": "Guvohnoma / sertifikat",
+      "certificateNumber": "Guvohnoma raqami",
+      "certificateDate": "Guvohnoma sanasi",
+      "note": "Izoh",
+      "lawPeriod": "Qonun bo'yicha",
+      "soliqCode": "Soliq kodi",
+      "effects": "Ta'siri",
+      "remove": "Olib tashlash",
+      "removeConfirm": "Imtiyoz olib tashlansinmi? Muddati tugagan bo'lsa, o'chirish o'rniga tugash sanasini qo'ying.",
+      "saved": "Saqlandi",
+      "applyTitle": "Imtiyozni qo'llash",
+      "editTitle": "Qo'llanayotgan imtiyoz",
+      "chooseBenefit": "Imtiyozni tanlang",
+      "status": {
+        "ACTIVE": "Amalda",
+        "NOT_STARTED": "Boshlanmagan",
+        "ENDED": "Tugagan"
+      },
+      "vat": "QQS hisobi",
+      "vatExemptSales": "QQSsiz yoki 0% savdo bor",
+      "vatExemptSalesHint": "1C dagi «реализация без НДС или с НДС 0%»: ozod va 0% oborot alohida hisobga olinadi.",
+      "inputVatSplit": "Kirim QQSni bo'lish (SK 268-modda)",
+      "split": {
+        "SEPARATE": "Alohida — har xarid nimaga ishlatilganiga qarab",
+        "PROPORTIONAL": "Proporsional — soliqqa tortiladigan oborot ulushi bo'yicha"
+      },
+      "taxKinds": {
+        "VAT": "QQS",
+        "PROFIT": "Foyda solig'i",
+        "TURNOVER": "Aylanma solig'i",
+        "PIT": "JShDS",
+        "SOCIAL": "Ijtimoiy soliq",
+        "PROPERTY": "Mol-mulk solig'i",
+        "LAND": "Yer solig'i",
+        "WATER": "Suv solig'i",
+        "EXCISE": "Aksiz",
+        "CUSTOMS": "Bojxona to'lovlari",
+        "OTHER": "Boshqa"
+      },
+      "effectKinds": {
+        "EXEMPT": "Ozod",
+        "ZERO_RATE": "0% stavka",
+        "REDUCED_RATE": "Pasaytirilgan stavka",
+        "BASE_EXCLUSION": "Bazadan chiqariladi",
+        "DEDUCTION": "Chegirma"
+      },
+      "scopeKinds": {
+        "ORGANIZATION": "Butun faoliyat",
+        "PRODUCT_KIND": "Tovar turi",
+        "MXIK": "MXIK",
+        "EXPORT": "Eksport",
+        "EMPLOYEE_GROUP": "Belgilangan xodimlar"
+      },
+      "group": {
+        "title": "Imtiyoz qaysi xodimlarga",
+        "hint": "Bo'lim, lavozim yoki xodimni tanlang — ulardan biriga mos kelgan xodimga imtiyoz stavkasi qo'llanadi. Hech narsa tanlanmasa — barcha xodimlarga.",
+        "departments": "Bo'limlar",
+        "positions": "Lavozimlar",
+        "employees": "Xodimlar",
+        "none": "Guruh tanlanmagan — barcha xodimlarga",
+        "summary": "Guruh: {{departments}} bo'lim, {{positions}} lavozim, {{employees}} xodim"
+      },
+      "fullCost5": "Soliqqa tortiladigan oborot ulushi 5% va undan kam bo'lsa, butun kirim QQS tannarxga",
+      "fullCost5Hint": "SK 268-modda oxirgi qismi: ixtiyoriy. Yil boshidan ulush 5% dan oshmasa, oy yopilishida kirim QQS to'liq 9430 ga o'tadi va hisobga olinmaydi."
     }
   },
   "openingBalance": {
@@ -2397,7 +2692,8 @@
       "service": "Xizmat",
       "accounts": "Hisobvaraqlar",
       "priceIncludesVat": "Narx QQS bilan",
-      "currency": "Valyuta"
+      "currency": "Valyuta",
+      "inputVatUse": "Kirim QQS qaysi faoliyat uchun (SK 268-m., alohida usul)"
     },
     "messages": {
       "nonVatPayerHint": "Tashkilot QQS to'lovchi emas: yetkazib beruvchi QQSi tovar tannarxiga qo'shiladi (4410 ga yozilmaydi), QQS hisobvarag'i kerak emas (1C: «НДС включается в стоимость»).",
@@ -2499,6 +2795,11 @@
       "total": "Summa",
       "state": "Holat",
       "open": "Ochish"
+    },
+    "inputVatUse": {
+      "TAXABLE": "Soliqqa tortiladigan faoliyat — to'liq hisobga olinadi",
+      "EXEMPT": "Ozod faoliyat — to'liq xarajatga (9430)",
+      "MIXED": "Ikkalasi uchun — ulush bo'yicha bo'linadi"
     }
   },
   "bank": {
@@ -2534,7 +2835,10 @@
       "bankDocumentNumber": "Bank hujjat raqami",
       "classification": "Tasniflash",
       "closingBalance": "Yakuniy qoldiq",
-      "bankBranch": "Bank filiali"
+      "bankBranch": "Bank filiali",
+      "loanCurrencyAmount": "Qarz valyutada",
+      "conversionAccount": "Kurs farqi hisobi",
+      "loanSettlementRate": "Bank kursi (so'm)"
     },
     "messages": {
       "imported": "Bank ko'chirmasi import qilindi",
@@ -2573,7 +2877,8 @@
       "documentCancelled": "Hujjat bekor qilindi",
       "fillRequired": "Majburiy maydonlarni to'ldiring",
       "documentCreated": "Bank hujjati yaratildi",
-      "cancelPostedConfirm": "Provodkalar storno qilinadi, pul harakati va kontragent qarzi (yoki avansi) qaytariladi. Hujjat «Bekor qilingan» bo'lib qoladi."
+      "cancelPostedConfirm": "Provodkalar storno qilinadi, pul harakati va kontragent qarzi (yoki avansi) qaytariladi. Hujjat «Bekor qilingan» bo'lib qoladi.",
+      "loanCurrencyHint": "Valyutadagi kredit so'mda: bank bilan kelishilgan kursni kiriting — qarz shu so'm ÷ kurs miqdorida (MB kursida) kamayadi/ko'payadi. MB kursidan farqi kurs farqi: zarar 9620 (yoki tanlangan hisob, masalan 9690), foyda 9540. Oy oxirida qoldiq MB kursida qayta baholanadi."
     },
     "import": {
       "title": "Bank ko'chirmasini import qilish",
@@ -2691,6 +2996,76 @@
     }
   },
   "contract": {
+    "loan": {
+      "column": "Grafik",
+      "open": "Grafik",
+      "title": "Kredit shartlari va to'lov grafigi",
+      "intro": "Bank grafigini qo'lda yoki Exceldan kiriting, yoki shartlardan hisoblang. Har oy yopilganda shu oy qatorlarining foizi hisoblanadi (Dt 9610 Kt 6920/6925); valyutadagi kredit oy oxirida Markaziy bank kursida qayta baholanadi (kurs farqi 9540/9620).",
+      "amount": "Kredit summasi",
+      "annualRate": "Yillik foiz",
+      "termMonths": "Muddat (oy)",
+      "issueDate": "Berilgan sana",
+      "firstPaymentDate": "Birinchi to'lov",
+      "principalAccount": "Qarz hisobi",
+      "interestPayableAccount": "Foiz qarzi hisobi",
+      "interestExpenseAccount": "Foiz xarajati hisobi",
+      "conversionAccount": "Kurs farqi hisobi (bo'sh — 9620/9540)",
+      "methods": {
+        "ANNUITY": "Annuitet (teng to'lov)",
+        "EQUAL": "Teng asosiy qarz"
+      },
+      "calculate": "Hisoblash",
+      "fromExcel": "Exceldan yuklash",
+      "addRow": "Qator qo'shish",
+      "save": "Saqlash",
+      "delete": "O'chirish",
+      "deleteConfirm": "Kredit grafigi o'chirilsinmi?",
+      "excelEmpty": "Fayldan grafik qatorlari topilmadi (sana, asosiy qarz, foiz ustunlari kerak).",
+      "excelRead": "Exceldan {{count}} ta qator o'qildi",
+      "mismatch": "Grafikdagi asosiy qarz jami ({{rows}}) kredit summasiga ({{amount}}) teng emas.",
+      "uncounted": "{{count}} ta so'mdagi to'lovda valyutadagi summa ko'rsatilmagan — ular hisobga olinmadi.",
+      "date": "Sana",
+      "principal": "Asosiy qarz",
+      "interest": "Foiz",
+      "payment": "To'lov",
+      "balance": "Qoldiq",
+      "paid": "To'langan",
+      "status": "Holat",
+      "statuses": {
+        "PAID": "To'langan",
+        "PARTIAL": "Qisman",
+        "OVERDUE": "Muddati o'tgan",
+        "DUE": "Kutilmoqda"
+      },
+      "totalPrincipal": "Asosiy qarz jami",
+      "totalInterest": "Foiz jami",
+      "received": "Olingan",
+      "principalPaid": "Qarz to'langan",
+      "interestPaid": "Foiz to'langan",
+      "principalLeft": "Qarz qoldig'i",
+      "empty": "Grafik hali kiritilmagan",
+      "paidUzs": "To'langan (so'm)",
+      "receivedUzs": "Olingan (so'm)",
+      "principalPaidUzs": "Qarz uchun to'langan (so'm)",
+      "interestPaidUzs": "Foiz uchun to'langan (so'm)",
+      "rateDifference": "Kurs farqi (qaytarilgan − olingan kursda)",
+      "movements": "Bank va kassa to'lovlari",
+      "docNumber": "Hujjat",
+      "source": "Qayerdan",
+      "kind": "Operatsiya",
+      "amountUzs": "So'm",
+      "amountInCurrency": "Valyutada",
+      "rate": "Kurs",
+      "sources": {
+        "BANK": "Bank",
+        "CASH": "Kassa"
+      },
+      "kinds": {
+        "4": "Kredit olindi",
+        "26": "Qarz qaytarildi",
+        "27": "Foiz to'landi"
+      }
+    },
     "loanTitle": "Kredit shartnomalari",
     "filters": {
       "dateFrom": "Sanadan",
@@ -2997,6 +3372,11 @@
       "date": "Ishonchnoma sanasi",
       "agent": "Vakil F.I.Sh.",
       "pinfl": "Vakil JShShIR"
+    },
+    "exportDeclaration": {
+      "title": "Eksport: bojxona yuk deklaratsiyasi (QQS 0% uchun, SK 261-m.)",
+      "number": "BYuD raqami",
+      "date": "BYuD sanasi"
     }
   },
   "retailSale": {
@@ -4359,7 +4739,8 @@
       "cancelText": "Provodkalar bekor qilinadi.",
       "deleteTitle": "Qoralama hujjatni o'chirasizmi?",
       "deleteText": "Bu amalni orqaga qaytarib bo'lmaydi.",
-      "notFound": "Hujjat topilmadi"
+      "notFound": "Hujjat topilmadi",
+      "taxBenefit": "Imtiyoz stavkasi: {{title}}"
     },
     "payments": {
       "bankRegistry": "Bank reestri (Excel)",
@@ -5408,7 +5789,12 @@
     "stepLease": "Lizing jadvallari (ijaraga oluvchi: foiz Dt 9610 — Kt 6920, joriy qism Dt 7910 — Kt 6950; ijara beruvchi: foiz Dt 4830 — Kt 9530, joriy qism Dt 4810 — Kt 0920)",
     "leaseReceipt": "Hujjat — lizing tarafi",
     "leaseInterest": "Foiz",
-    "leasePrincipal": "Joriy qism"
+    "leasePrincipal": "Joriy qism",
+    "exemptVatShare": "Ozod oborot ulushi (yil boshidan, SK 268-m.)",
+    "exemptVatYear": "Ozod oborotga to'g'ri keladigan kirim QQS (yil)",
+    "exemptVatCharged": "oldingi oylarda: {{amount}}",
+    "exemptVat": "Hisobga olinmaydi — 9430 ga (shu oy)",
+    "taxBenefit": "Imtiyoz: {{title}} — stavka {{rate}}% (rejim stavkasi {{regimeRate}}%)"
   },
   "expenseReport": {
     "title": "Bo'nak hisobotlari",
@@ -6610,6 +6996,20 @@
         "WRITTEN_OFF": "Hisobdan chiqarilgan",
         "NOT_FOUND": "Topilmagan"
       }
+    }
+  },
+  "vatBenefit": {
+    "code": "Soliq.uz imtiyoz kodi: {{code}}",
+    "kind": {
+      "EXEMPT": "Imtiyoz: QQSsiz",
+      "ZERO_RATE": "Imtiyoz: 0%",
+      "REDUCED_RATE": "Imtiyoz: past stavka",
+      "GENERIC": "Imtiyoz"
+    },
+    "hint": {
+      "EXEMPT": "Tashkilot qo'llayotgan imtiyoz bo'yicha bu qator QQSdan ozod: stavka o'zgartirilmaydi, ESF ga imtiyoz kodi chiqadi.",
+      "ZERO_RATE": "Eksport (xaridor norezident): 0% stavka, kirim QQS hisobga olinadi.",
+      "REDUCED_RATE": "Imtiyoz bo'yicha past stavka qo'llanadi."
     }
   }
 }

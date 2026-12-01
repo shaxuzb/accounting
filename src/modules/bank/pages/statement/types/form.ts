@@ -20,6 +20,12 @@ export interface BankOperationCreatePayload {
   currencyId: number;
   amount: number;
   exchangeRate?: number | null;
+  /** A loan in a foreign currency received or repaid in soums: the sum in the loan's currency. */
+  settlementCurrencyAmount?: number | null;
+  /** The rate agreed with the bank (soums per unit); the sum in the loan's currency is the soums divided by it. */
+  settlementRate?: number | null;
+  /** Where the bank's conversion difference goes (9690 by default). */
+  conversionAccountId?: number | null;
   comment?: string | null;
   contractId?: number | null;
   /** The employee the money settles with (an accountable person, 4220 ...). */

@@ -7,6 +7,7 @@ import StructuredDataView from "@/components/ui/data/StructuredDataView";
 import { useAppSelector } from "@/store/hooks";
 import { generateKeyTable, numberSpacing } from "@/utils/utils";
 import AccountingEntriesSummary from "../components/AccountingEntriesSummary";
+import AccountReclassButton from "../components/AccountReclassButton";
 import { useGetAccountingEntriesReport } from "../hooks";
 import type {
   AccountingEntriesReportPosting,
@@ -222,6 +223,16 @@ export default function AccountingEntriesReportPage() {
             data={data}
             organizationName={organizationName}
           />
+          {/* a wrong account of a closed month, moved to the right one by a manual operation */}
+          {data.postings.length > 0 && (
+            <div className="flex justify-end">
+              <AccountReclassButton
+                documentTypeId={documentTypeIdParam}
+                documentId={documentIdParam}
+                documentLabel={data.documentNumber ? `№ ${data.documentNumber}` : undefined}
+              />
+            </div>
+          )}
 
           <Card className="overflow-hidden border border-border">
             <Table<AccountingEntriesReportPosting>

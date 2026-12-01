@@ -1,5 +1,5 @@
-import { Spin } from "antd";
-import { useParams } from "react-router";
+import { Button, Spin } from "antd";
+import { useNavigate, useParams } from "react-router";
 import type { ReactNode } from "react";
 import { useAppSelector } from "@/store/hooks";
 import DocumentContractButton from "@/modules/settings/pages/contractTemplates/components/DocumentContractButton";
@@ -18,10 +18,13 @@ import {
 } from "../components";
 import { useGetDetailSale } from "../hooks";
 import { getDocumentLines } from "../utils/saleDocumentLines";
+import { salePermissions } from "../constants/permissions";
 
 export default function SaleDetailPage() {
   const { t } = useTranslation();
   const { id = "" } = useParams();
+  const navigate = useNavigate();
+  const permissions = useAppSelector((state) => state.auth.user?.user.permissions ?? []);
   const organizationName = useAppSelector(
     (state) => state.organization.name,
   );
@@ -52,6 +55,10 @@ export default function SaleDetailPage() {
         <AccountingEntriesButton documentId={Number(document.id)} documentTypeId={2} statusId={document.statusId}>
           {t("common.accountingEntries")}
         </AccountingEntriesButton>
+        {/* a posted sale is changed as in 1C: re-posted on saving (open period only) */}
+        {document.statusId === 2 && permissions.includes(salePermissions.update) && (
+          <Button onClick={() => navigate(`/main/sales/sale/edit/${document.id}`)}>{t("common.editPosted")}</Button>
+        )}
         {document.statusId === 2 && (
           <CreateReturnButton kind={returnKind.fromCustomer} baseId={Number(document.id)} />
         )}

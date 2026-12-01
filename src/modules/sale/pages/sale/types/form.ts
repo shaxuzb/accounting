@@ -10,6 +10,9 @@ export interface SaleDocForm {
   buyerEmpowermentDate?: string | null;
   buyerAgentName?: string | null;
   buyerAgentPinfl?: string | null;
+  /** Export at 0%: the cargo customs declaration (BYuD) number and date. */
+  exportDeclarationNumber?: string | null;
+  exportDeclarationDate?: string | null;
   /** How the advances are offset (1C «Способ зачета аванса»): 1 automatic, 2 by document, 3 none. */
   advanceOffsetMode?: number;
   /** The advance offset when by document (a cmn_document_registry id). */
@@ -82,6 +85,9 @@ export interface SaleDocCreateForm {
   buyerEmpowermentDate?: string | null;
   buyerAgentName?: string | null;
   buyerAgentPinfl?: string | null;
+  /** Export at 0%: the cargo customs declaration (BYuD) number and date. */
+  exportDeclarationNumber?: string | null;
+  exportDeclarationDate?: string | null;
 }
 
 export interface SaleDocUpdateForm {
@@ -97,6 +103,9 @@ export interface SaleDocUpdateForm {
   buyerEmpowermentDate?: string | null;
   buyerAgentName?: string | null;
   buyerAgentPinfl?: string | null;
+  /** Export at 0%: the cargo customs declaration (BYuD) number and date. */
+  exportDeclarationNumber?: string | null;
+  exportDeclarationDate?: string | null;
   /** How the advances are offset (1C «Способ зачета аванса»): 1 automatic, 2 by document, 3 none. */
   advanceOffsetMode?: number;
   /** The advance offset when by document (a cmn_document_registry id). */

@@ -25,7 +25,15 @@ export default function PayrollTaxLinesTable({ lines }: Props) {
       width: 90,
       // the regime the rate came from, kept with the line as history
       render: (value: number, record) =>
-        record.taxRegimeName ? (
+        record.taxBenefitTitle ? (
+          <Tooltip
+            title={`${t("payroll.documents.taxBenefit", { title: record.taxBenefitTitle })}${
+              record.taxBenefitLegalBasis ? ` (${record.taxBenefitLegalBasis})` : ""
+            }`}
+          >
+            <Tag color="green" className="m-0">{`${value}%`}</Tag>
+          </Tooltip>
+        ) : record.taxRegimeName ? (
           <Tooltip title={t("payroll.documents.regimeRate", { regime: record.taxRegimeName })}>
             <Tag color="blue" className="m-0">{`${value}%`}</Tag>
           </Tooltip>

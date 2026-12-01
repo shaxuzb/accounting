@@ -10,6 +10,9 @@ export interface SaleDoc {
   buyerEmpowermentDate?: string | null;
   buyerAgentName?: string | null;
   buyerAgentPinfl?: string | null;
+  /** Export at 0%: the cargo customs declaration (BYuD) number and date. */
+  exportDeclarationNumber?: string | null;
+  exportDeclarationDate?: string | null;
   advanceOffsetMode?: number;
   advanceDocumentId?: number | null;
   contractName?: string | null;
@@ -124,6 +127,11 @@ export interface SaleDocTable {
   amount: number;
   vatRateId: number | null;
   vatRateName: string | null;
+  /** The tax benefit the line's VAT rate comes from. */
+  taxBenefitId?: number | null;
+  taxBenefitTitle?: string | null;
+  taxBenefitLegalBasis?: string | null;
+  taxBenefitSoliqCode?: string | null;
   inventoryAccountId?: number | null;
   incomeAccountId?: number | null;
   costAccountId?: number | null;

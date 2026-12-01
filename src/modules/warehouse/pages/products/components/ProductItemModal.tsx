@@ -60,6 +60,8 @@ export default function ProductItemModal({
   const isService = formik.values.isService;
   const { data: kinds = [], isLoading: kindsLoading } = useProductKinds();
   const stockKinds = kinds.filter((kind) => !kind.isService);
+  // a service or a software product (its own kind, so a VAT benefit can name it)
+  const serviceKinds = kinds.filter((kind) => kind.isService);
   const { data: mxikUnits = [] } = useMxikUnits();
   const [mxikPackages, setMxikPackages] = useState<MxikPackage[]>([]);
 
@@ -232,7 +234,7 @@ export default function ProductItemModal({
           </Col>
           {/* The kind (1C «Вид номенклатуры») says which account keeps the item: goods 2910,
               materials 1010, finished products 2810 ... A service is always a service. */}
-          {!isService && (
+          {(!isService || serviceKinds.length > 1) && (
             <Col span={24} md={12}>
               <Form.Item
                 label={t("products.fields.productKind")}
@@ -247,9 +249,9 @@ export default function ProductItemModal({
               >
                 <Select
                   loading={kindsLoading}
-                  value={productFormik.values.productKindId ?? GOODS_KIND_ID}
+                  value={productFormik.values.productKindId ?? (isService ? SERVICE_KIND_ID : GOODS_KIND_ID)}
                   onChange={(value: number) => productFormik.setFieldValue("productKindId", value)}
-                  options={stockKinds.map((kind) => ({ value: kind.id, label: kind.name }))}
+                  options={(isService ? serviceKinds : stockKinds).map((kind) => ({ value: kind.id, label: kind.name }))}
                 />
               </Form.Item>
             </Col>
