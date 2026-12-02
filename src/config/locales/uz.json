@@ -1704,7 +1704,8 @@
             "undoConfirm": "Qaror bekor qilinsinmi? Masala yana «Hal qilish kerak» ro'yxatiga qaytadi.",
             "undone": "Qaror bekor qilindi",
             "take1c": "1C dagi versiya olinadi: bizdagi hujjat 1C dagidek qayta o'tkaziladi.",
-            "keepOurs": "Bizdagi hujjat qoldirildi: 1C dagi o'zgarish qabul qilingan deb belgilanadi."
+            "keepOurs": "Bizdagi hujjat qoldirildi: 1C dagi o'zgarish qabul qilingan deb belgilanadi.",
+            "takeNegative": "Sotuv 1C dagidek minus bilan ko'chiriladi: bor donalar kodi bilan, yetishmagani kodsiz; keyingi kirim minusni yopadi va o'sha miqdordagi yangi donalar sotilgan deb belgilanadi."
           },
           "grounds": {
             "AGREEMENT": "Tomonlar kelishuvi (155-m. 1-q. 1-b.)",
@@ -1727,6 +1728,10 @@
             "LEGAL_IMPEDIMENT": "Qonuniy to'siq (168-m. 1-q. 5-b.)",
             "COURT_LIQUIDATION": "Sud qarori bilan tugatish (168-m. 1-q. 6-b.)",
             "REINSTATEMENT_REVERSED": "Tiklash bekor qilingan (168-m. 1-q. 7-b.)"
+          },
+          "marked": {
+            "take": "Minus bilan olish (1C dagidek)",
+            "takeConfirm": "Sotuv ko'chiriladi, yetishmagan donalar ombor qoldig'ida minus bo'ladi (dashboardda ogohlantirish). Keyingi kirim minusni yopadi va o'sha miqdordagi yangi donalar avtomatik sotilgan deb belgilanadi. Davom etilsinmi?"
           },
           "sync": {
             "take": "1C dagini olish",

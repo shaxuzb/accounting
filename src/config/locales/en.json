@@ -1702,7 +1702,8 @@
             "undoConfirm": "Take the decision back? The issue returns to «To settle».",
             "undone": "Decision taken back",
             "take1c": "1C's version is taken: the document is posted again as in 1C.",
-            "keepOurs": "Our document stays: 1C's change is marked as seen."
+            "keepOurs": "Our document stays: 1C's change is marked as seen.",
+            "takeNegative": "The sale comes over as in 1C, below zero: the units in stock with their codes, the missing ones without; the next receipt covers the shortfall and as many new units are marked sold."
           },
           "grounds": {
             "AGREEMENT": "Соглашение сторон (ст.155 ч.1 п.1)",
@@ -1725,6 +1726,10 @@
             "LEGAL_IMPEDIMENT": "Законное препятствие (ст.168 ч.1 п.5)",
             "COURT_LIQUIDATION": "Ликвидация по решению суда (ст.168 ч.1 п.6)",
             "REINSTATEMENT_REVERSED": "Отмена восстановления (ст.168 ч.1 п.7)"
+          },
+          "marked": {
+            "take": "Take below zero (as in 1C)",
+            "takeConfirm": "The sale is brought over and the missing units take the stock below zero (a dashboard warning). The next receipt covers it and as many new units are marked sold automatically. Continue?"
           },
           "sync": {
             "take": "Take 1C's",

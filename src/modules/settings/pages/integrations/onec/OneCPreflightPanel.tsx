@@ -49,7 +49,9 @@ const money = (value: number | null | undefined) =>
   value === null || value === undefined ? "" : value.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
 
 /** The ways an issue may be settled, by its kind. */
-const actionsOf = (category: string): OneCPreflightAction[] => {
+const actionsOf = (category: string, subject?: string | null): OneCPreflightAction[] => {
+  // a 1C sale of marked units 1C never took in: as 1C (below zero) or left out
+  if (category === "STOCK_BALANCE" && subject?.endsWith(":MARKED")) return ["TAKE_NEGATIVE", "EXCLUDE"];
   switch (category) {
     case "ANALYTICS":
       return ["MAP_ACCOUNT", "EXCLUDE"];
@@ -68,7 +70,7 @@ const actionsOf = (category: string): OneCPreflightAction[] => {
 
 function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightItem; onDone?: () => void }) {
   const { t } = useTranslation();
-  const actions = actionsOf(item.category);
+  const actions = actionsOf(item.category, item.subject);
   const needsAccount = actions.includes("MAP_ACCOUNT") || actions.includes("PICK_ACCOUNT");
   const ourAccounts = useOneCOurAccounts(needsAccount);
   const branches = useBankBranches(actions.includes("PICK_BANK"));
@@ -99,6 +101,21 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
         <Button loading={resolve.isPending} onClick={() => send("KEEP_OURS")}>
           {t(`${F}.sync.keep`)}
         </Button>
+      </Space>
+    );
+  if (actions.includes("TAKE_NEGATIVE"))
+    return (
+      <Space wrap>
+        <Popconfirm title={t(`${F}.marked.takeConfirm`)} onConfirm={() => send("TAKE_NEGATIVE")}>
+          <Button type="primary" loading={resolve.isPending}>
+            {t(`${F}.marked.take`)}
+          </Button>
+        </Popconfirm>
+        <Popconfirm title={t(`${F}.excludeConfirm`, { count: item.related.length })} onConfirm={() => send("EXCLUDE")}>
+          <Button danger loading={resolve.isPending}>
+            {t(`${F}.exclude`, { count: item.related.length })}
+          </Button>
+        </Popconfirm>
       </Space>
     );
   return (
@@ -210,13 +227,15 @@ function Decision({ runId, item, editable }: { runId: number; item: OneCPrefligh
         return t(`${F}.decision.take1c`);
       case "KEEP_OURS":
         return t(`${F}.decision.keepOurs`);
+      case "TAKE_NEGATIVE":
+        return t(`${F}.decision.takeNegative`);
       default:
         return null;
     }
   })();
 
   // an account or a bank chosen is changed by choosing another; the rest may also be taken back
-  const canUndo = action === "EXCLUDE" || action === "PICK_ACCOUNT" || action === "PICK_GROUND" || action === "TAKE_1C" || action === "KEEP_OURS";
+  const canUndo = action === "EXCLUDE" || action === "PICK_ACCOUNT" || action === "PICK_GROUND" || action === "TAKE_1C" || action === "KEEP_OURS" || action === "TAKE_NEGATIVE";
   return (
     <div className="space-y-2">
       <Alert

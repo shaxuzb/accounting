@@ -311,7 +311,15 @@ export interface OneCPreflight {
   items: OneCPreflightItem[];
 }
 
-export type OneCPreflightAction = "MAP_ACCOUNT" | "EXCLUDE" | "PICK_BANK" | "PICK_ACCOUNT" | "PICK_GROUND" | "TAKE_1C" | "KEEP_OURS";
+export type OneCPreflightAction =
+  | "MAP_ACCOUNT"
+  | "EXCLUDE"
+  | "PICK_BANK"
+  | "PICK_ACCOUNT"
+  | "PICK_GROUND"
+  | "TAKE_1C"
+  | "KEEP_OURS"
+  | "TAKE_NEGATIVE";
 
 export interface BankBranchOption {
   id: number;
