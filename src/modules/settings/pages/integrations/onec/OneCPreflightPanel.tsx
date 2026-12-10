@@ -51,7 +51,9 @@ const money = (value: number | null | undefined) =>
 /** The ways an issue may be settled, by its kind. */
 const actionsOf = (category: string, subject?: string | null): OneCPreflightAction[] => {
   // a 1C sale of marked units 1C never took in: as 1C (below zero) or left out
-  if (category === "STOCK_BALANCE" && subject?.endsWith(":MARKED")) return ["TAKE_NEGATIVE", "EXCLUDE"];
+  // (a transfer of them: as 1C's entries, moving no stock, or left out)
+  if (category === "STOCK_BALANCE" && (subject?.endsWith(":MARKED") || subject?.endsWith(":MARKED_MOVE")))
+    return ["TAKE_NEGATIVE", "EXCLUDE"];
   switch (category) {
     case "ANALYTICS":
       return ["MAP_ACCOUNT", "EXCLUDE"];
@@ -103,12 +105,13 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
         </Button>
       </Space>
     );
+  const move = item.subject?.endsWith(":MARKED_MOVE") ?? false;
   if (actions.includes("TAKE_NEGATIVE"))
     return (
       <Space wrap>
-        <Popconfirm title={t(`${F}.marked.takeConfirm`)} onConfirm={() => send("TAKE_NEGATIVE")}>
+        <Popconfirm title={t(move ? `${F}.marked.takeEntriesConfirm` : `${F}.marked.takeConfirm`)} onConfirm={() => send("TAKE_NEGATIVE")}>
           <Button type="primary" loading={resolve.isPending}>
-            {t(`${F}.marked.take`)}
+            {t(move ? `${F}.marked.takeEntries` : `${F}.marked.take`)}
           </Button>
         </Popconfirm>
         <Popconfirm title={t(`${F}.excludeConfirm`, { count: item.related.length })} onConfirm={() => send("EXCLUDE")}>

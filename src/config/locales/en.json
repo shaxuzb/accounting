@@ -1729,7 +1729,9 @@
           },
           "marked": {
             "take": "Take below zero (as in 1C)",
-            "takeConfirm": "The sale is brought over and the missing units take the stock below zero (a dashboard warning). The next receipt covers it and as many new units are marked sold automatically. Continue?"
+            "takeConfirm": "The sale is brought over and the missing units take the stock below zero (a dashboard warning). The next receipt covers it and as many new units are marked sold automatically. Continue?",
+            "takeEntries": "Take with 1C's entries",
+            "takeEntriesConfirm": "The transfer comes over as a manual entry with 1C's entries: the account balances match 1C, no stock moves (the units are not transferred). Continue?"
           },
           "sync": {
             "take": "Take 1C's",

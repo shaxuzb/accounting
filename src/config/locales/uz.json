@@ -1731,7 +1731,9 @@
           },
           "marked": {
             "take": "Minus bilan olish (1C dagidek)",
-            "takeConfirm": "Sotuv ko'chiriladi, yetishmagan donalar ombor qoldig'ida minus bo'ladi (dashboardda ogohlantirish). Keyingi kirim minusni yopadi va o'sha miqdordagi yangi donalar avtomatik sotilgan deb belgilanadi. Davom etilsinmi?"
+            "takeConfirm": "Sotuv ko'chiriladi, yetishmagan donalar ombor qoldig'ida minus bo'ladi (dashboardda ogohlantirish). Keyingi kirim minusni yopadi va o'sha miqdordagi yangi donalar avtomatik sotilgan deb belgilanadi. Davom etilsinmi?",
+            "takeEntries": "1C provodkalari bilan olish",
+            "takeEntriesConfirm": "Ko'chirish 1C dagi provodkalari bilan qo'lda operatsiya bo'lib keladi: schyot qoldig'i 1C bilan bir xil, ombor harakati bo'lmaydi (donalar ko'chirilmaydi). Davom etilsinmi?"
           },
           "sync": {
             "take": "1C dagini olish",
