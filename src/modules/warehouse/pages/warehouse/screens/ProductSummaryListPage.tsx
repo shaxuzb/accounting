@@ -123,7 +123,10 @@ export default function ProductSummaryListPage() {
       dataIndex: "quantity",
       title: t("purchase.fields.quantity"),
       align: "center",
-      render: (value: number) => numberSpacing(value, undefined, true),
+      // below zero (sold before its receipt): red
+      render: (value: number) => (
+        <span className={value < 0 ? "font-semibold text-danger" : ""}>{numberSpacing(value, undefined, true)}</span>
+      ),
     },
     {
       dataIndex: "costPrice",

@@ -6377,7 +6377,8 @@
     "search": "Наименование или код",
     "empty": "Нет остатков и движений за период",
     "allWarehouses": "Все склады",
-    "allGroups": "Все группы"
+    "allGroups": "Все группы",
+    "onlyNegative": "Только отрицательные остатки ({{count}})"
   },
   "materialsInUse": {
     "titles": {

@@ -160,6 +160,9 @@ export default function WarehouseProductsTable({
               (min {numberSpacing(record.minStock, undefined, true)})
             </span>
           </span>
+        ) : value < 0 ? (
+          // below zero (sold before its receipt, as 1C brought it over): red
+          <span className="font-semibold text-danger">{numberSpacing(value, undefined, true)}</span>
         ) : (
           numberSpacing(value, undefined, true)
         ),

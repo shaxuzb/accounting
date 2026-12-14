@@ -17,6 +17,9 @@ interface Props<T extends object> {
   metrics?: Array<{ label: string; value: ReactNode; tone?: "default" | "success" | "danger" }>;
   pagination?: false | TablePaginationConfig;
   rowKey?: string | ((record: T) => React.Key);
+  /** A row's own attributes (e.g. «data-flash» for a link that points at it). */
+  onRow?: (record: T) => React.HTMLAttributes<HTMLElement>;
+  rowClassName?: (record: T) => string;
 }
 
 const headerToneClass = {
@@ -45,6 +48,8 @@ export default function AccountingReportSectionCard<T extends object>({
   metrics = [],
   pagination = false,
   rowKey,
+  onRow,
+  rowClassName,
 }: Props<T>) {
   const { t } = useTranslation();
   return (
@@ -77,6 +82,8 @@ export default function AccountingReportSectionCard<T extends object>({
         dataSource={generateKeyTable(dataSource)}
         loading={loading}
         rowKey={rowKey}
+        onRow={onRow}
+        rowClassName={rowClassName}
         pagination={false}
         locale={{
           emptyText: <Empty description={emptyText ?? t("app.common.noData")} />,

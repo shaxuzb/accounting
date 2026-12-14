@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { DatePicker, Input, Select, Space, Table, Tag } from "antd";
+import { Checkbox, DatePicker, Input, Select, Space, Table, Tag } from "antd";
 import type { TableColumnsType } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -9,6 +9,7 @@ import Card from "@/components/ui/card/Card";
 import SelectCustom from "@/components/fields/SelectCustom";
 import { getJson } from "@/modules/accountings/services/request";
 import { selectListEndpoints } from "@/shared/constants/selectLists";
+import { useLinkHighlight } from "@/shared/hooks/useLinkHighlight";
 
 interface StockTurnoverRow {
   accountId: number;
@@ -34,6 +35,14 @@ type Line = StockTurnoverRow & { key: string; total?: boolean };
 
 const money = (value: number) => value.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const qty = (value: number) => value.toLocaleString("ru-RU", { maximumFractionDigits: 3 });
+/** A row of goods below zero somewhere: issued beyond what was there (a sale before its receipt). */
+const isNegative = (row: StockTurnoverRow) =>
+  row.openingQuantity < 0 || row.closingQuantity < 0 || row.openingAmount < -0.004 || row.closingAmount < -0.004;
+/** The key a link flashes a row by: «?highlight=p12w3» — product 12 in warehouse 3. */
+const flashKey = (row: Pick<StockTurnoverRow, "productId" | "warehouseId">) => `p${row.productId}w${row.warehouseId}`;
+/** A row's flash keys: its product in its warehouse, and — when below zero — the product alone, which a finding
+ *  about goods short points at (the warehouse short follows 1C's entries, not always the stock batches). */
+const flashKeys = (row: StockTurnoverRow) => (isNegative(row) ? `${flashKey(row)} p${row.productId}` : flashKey(row));
 const sumFields = ["openingQuantity", "openingAmount", "inQuantity", "inAmount", "outQuantity", "outAmount", "closingQuantity", "closingAmount"] as const;
 
 /**
@@ -49,6 +58,7 @@ export default function StockTurnoverPage() {
   const [productGroupId, setProductGroupId] = useState<number | null>(null);
   const [accountId, setAccountId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
+  const [onlyNegative, setOnlyNegative] = useState(false);
 
   const { data = [], isFetching } = useQuery({
     queryKey: ["stock-turnover", range[0].format("YYYY-MM-DD"), range[1].format("YYYY-MM-DD"), warehouseId, productGroupId, accountId, search],
@@ -71,21 +81,33 @@ export default function StockTurnoverPage() {
       for (const field of sumFields) line[field] = rows.reduce((sum, row) => sum + row[field], 0);
       return line;
     };
-    const warehouses = [...new Set(data.map((x) => x.warehouseId))];
+    const shown = onlyNegative ? data.filter(isNegative) : data;
+    const warehouses = [...new Set(shown.map((x) => x.warehouseId))];
     for (const id of warehouses) {
-      const rows = data.filter((x) => x.warehouseId === id);
+      const rows = shown.filter((x) => x.warehouseId === id);
       result.push(total(`w${id}`, rows[0].warehouseName, rows.filter((x) => !x.isOffBalance)));
       result.push(...rows.map((x) => ({ ...x, key: `${x.warehouseId}-${x.productId}-${x.accountId}` })));
     }
-    if (warehouses.length > 1) result.push(total("all", t("stockTurnover.total"), data.filter((x) => !x.isOffBalance)));
+    if (warehouses.length > 1) result.push(total("all", t("stockTurnover.total"), shown.filter((x) => !x.isOffBalance)));
     return result;
-  }, [data, t]);
+  }, [data, onlyNegative, t]);
+  const negativeCount = useMemo(() => data.filter(isNegative).length, [data]);
+
+  // ?highlight=p12w3 (the dashboard «stock below zero» warning): the goods' rows brought into view and flashed
+  const { flashing } = useLinkHighlight(!isFetching && data.length > 0);
 
   const pair = (q: keyof StockTurnoverRow, a: keyof StockTurnoverRow, title: string) => ({
     title,
     children: [
-      { title: t("stockTurnover.quantity"), dataIndex: q, width: 100, align: "right" as const, render: (value: number, row: Line) => (row.total && row.key.startsWith("w") ? "" : qty(value)) },
-      { title: t("stockTurnover.sum"), dataIndex: a, width: 140, align: "right" as const, render: (value: number) => money(value) },
+      {
+        title: t("stockTurnover.quantity"), dataIndex: q, width: 100, align: "right" as const,
+        render: (value: number, row: Line) =>
+          row.total && row.key.startsWith("w") ? "" : <span className={value < 0 ? "font-semibold text-danger" : ""}>{qty(value)}</span>,
+      },
+      {
+        title: t("stockTurnover.sum"), dataIndex: a, width: 140, align: "right" as const,
+        render: (value: number) => <span className={value < -0.004 ? "font-semibold text-danger" : ""}>{money(value)}</span>,
+      },
     ],
   });
 
@@ -130,6 +152,9 @@ export default function StockTurnoverPage() {
           options={[...new Map(data.map((x) => [x.accountId, x.accountNumber])).entries()].map(([value, label]) => ({ value, label }))}
           onChange={(value?: number) => setAccountId(value ?? null)} />
         <Input.Search allowClear className="w-64" placeholder={t("stockTurnover.search")} onSearch={setSearch} />
+        <Checkbox checked={onlyNegative} onChange={(event) => setOnlyNegative(event.target.checked)}>
+          <span className={negativeCount > 0 ? "text-danger" : ""}>{t("stockTurnover.onlyNegative", { count: negativeCount })}</span>
+        </Checkbox>
       </Card>
       <div className="text-sm text-secondary-text">{t("stockTurnover.hint")}</div>
       <Card className="overflow-hidden border border-border">
@@ -142,7 +167,12 @@ export default function StockTurnoverPage() {
           dataSource={lines}
           pagination={false}
           scroll={{ x: 1400 }}
-          rowClassName={(row) => (row.total ? "bg-surface-secondary font-semibold" : "")}
+          onRow={(row) => (row.total ? {} : ({ "data-flash": flashKeys(row) } as React.HTMLAttributes<HTMLElement>))}
+          rowClassName={(row) =>
+            row.total
+              ? "bg-surface-secondary font-semibold"
+              : [isNegative(row) ? "stock-negative" : "", flashing(...flashKeys(row).split(" ")) ? "row-flash" : ""].join(" ")
+          }
           locale={{ emptyText: t("stockTurnover.empty") }}
         />
       </Card>

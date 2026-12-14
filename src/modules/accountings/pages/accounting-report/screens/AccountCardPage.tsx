@@ -12,6 +12,7 @@ import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { documentRoute } from "@/shared/constants/documentRoutes";
+import { useLinkHighlight } from "@/shared/hooks/useLinkHighlight";
 import SelectCustom from "@/components/fields/SelectCustom";
 import {
   chartAccountOptionLabel,
@@ -37,6 +38,9 @@ const initialValues: AccountCardQuery = {
   pageSize: 50,
 };
 const money = (value: number) => numberSpacing(value, undefined, true);
+
+/** Money (50–57) and stock (10, 28, 29) accounts never stand below zero: a minus there is an error. */
+const goesBelowZeroWrongly = (code?: string | null) => Boolean(code && /^(10|28|29|5[0-7])/.test(code));
 
 export default function AccountCardPage() {
   const { t } = useTranslation();
@@ -74,6 +78,7 @@ export default function AccountCardPage() {
     [filters, linkedAccountId, setSearchParams, setSavedFilters],
   );
   const query = useGetAccountCard(filters.accountId ? filters : undefined);
+  const accountCode = query.data?.accountCode;
   const formik = useFormik<AccountCardQuery>({
     initialValues: { ...initialValues, ...filters },
     enableReinitialize: true,
@@ -136,8 +141,11 @@ export default function AccountCardPage() {
         dataIndex: "runningBalance",
         align: "right",
         width: 170,
-        render: (value) => (
-          <span className="font-semibold tabular-nums">{money(value)}</span>
+        // a money or stock account below zero (issued beyond what it had): red; elsewhere a credit balance is normal
+        render: (value: number) => (
+          <span className={`font-semibold tabular-nums ${value < 0 && goesBelowZeroWrongly(accountCode) ? "text-danger" : ""}`}>
+            {money(value)}
+          </span>
         ),
       },
       {
@@ -180,10 +188,11 @@ export default function AccountCardPage() {
           ),
       },
     ],
-    [setFilters, t],
+    [accountCode, setFilters, t],
   );
 
   const data = query.data;
+  const { flashing } = useLinkHighlight(Boolean(data));
 
   /** The whole card, not only the page shown: every entry of the period. */
   const outputTable = async (): Promise<ReportTable | null> => {
@@ -327,6 +336,9 @@ export default function AccountCardPage() {
             emptyText={t("app.reports.card.empty")}
             tone="primary"
             rowKey="id"
+            // ?highlight=d18059 (a dashboard warning: the document that took the account below zero)
+            onRow={(record) => ({ "data-flash": `d${record.documentId}` }) as React.HTMLAttributes<HTMLElement>}
+            rowClassName={(record) => (flashing(`d${record.documentId}`) ? "row-flash" : "")}
             pagination={{
               current: data.page,
               pageSize: data.pageSize,

@@ -6377,7 +6377,8 @@
     "search": "Item name or code",
     "empty": "No balance or movement in the period",
     "allWarehouses": "All warehouses",
-    "allGroups": "All groups"
+    "allGroups": "All groups",
+    "onlyNegative": "Only below zero ({{count}})"
   },
   "materialsInUse": {
     "titles": {

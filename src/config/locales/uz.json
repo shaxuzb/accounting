@@ -6377,7 +6377,8 @@
     "search": "Tovar nomi yoki kodi",
     "empty": "Davrda harakat va qoldiq yo'q",
     "allWarehouses": "Barcha omborlar",
-    "allGroups": "Barcha guruhlar"
+    "allGroups": "Barcha guruhlar",
+    "onlyNegative": "Faqat minus qoldiqlar ({{count}})"
   },
   "materialsInUse": {
     "titles": {

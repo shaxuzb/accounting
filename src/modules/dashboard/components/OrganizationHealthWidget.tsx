@@ -119,7 +119,7 @@ export default function OrganizationHealthWidget() {
   });
 
   const run = useMutation({
-    mutationFn: async () => (await $axiosPrivate.post<HealthResult>("/organization-health/run")).data,
+    mutationFn: async () => (await $axiosPrivate.post<HealthResult>("/organization-health/run", null, { timeout: 0 })).data,
     onSuccess: (result) => {
       queryClient.setQueryData(key, result);
       void queryClient.invalidateQueries({ queryKey: overviewKey });

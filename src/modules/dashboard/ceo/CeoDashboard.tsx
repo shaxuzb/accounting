@@ -165,7 +165,7 @@ export default function CeoDashboard({ filters, overview }: Props) {
     enabled: organizationId > 0,
   });
   const runCheck = useMutation({
-    mutationFn: async () => (await $axiosPrivate.post<HealthResult>("/organization-health/run")).data,
+    mutationFn: async () => (await $axiosPrivate.post<HealthResult>("/organization-health/run", null, { timeout: 0 })).data,
     onSuccess: (result) => {
       queryClient.setQueryData(healthKey, result);
       void queryClient.invalidateQueries({ queryKey: healthOverviewKey });
