@@ -58,7 +58,8 @@ const actionsOf = (category: string, subject?: string | null): OneCPreflightActi
     case "ANALYTICS":
       return ["MAP_ACCOUNT", "EXCLUDE"];
     case "CLASSIFIER":
-      return ["PICK_BANK", "EXCLUDE"];
+      // a bank gone from the register: a branch chosen here, or taken as 1C has it (added closed), or left out
+      return ["PICK_BANK", "TAKE_AS_IS", "EXCLUDE"];
     case "SERVICE_ON_STOCK":
       return ["PICK_ACCOUNT", "EXCLUDE"];
     case "DISMISSAL_GROUND":
@@ -161,6 +162,11 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
           {t(`${F}.apply`)}
         </Button>
       )}
+      {actions.includes("TAKE_AS_IS") && (
+        <Popconfirm title={t(`${F}.bankAsIs.takeConfirm`)} onConfirm={() => send("TAKE_AS_IS")}>
+          <Button loading={resolve.isPending}>{t(`${F}.bankAsIs.take`)}</Button>
+        </Popconfirm>
+      )}
       {actions.includes("EXCLUDE") && (
         <Popconfirm
           title={t(item.category === "BANK_BALANCE" ? `${F}.excludePaymentConfirm` : `${F}.excludeConfirm`, { count: item.related.length })}
@@ -232,13 +238,15 @@ function Decision({ runId, item, editable }: { runId: number; item: OneCPrefligh
         return t(`${F}.decision.keepOurs`);
       case "TAKE_NEGATIVE":
         return t(`${F}.decision.takeNegative`);
+      case "TAKE_AS_IS":
+        return t(`${F}.decision.takeAsIs`);
       default:
         return null;
     }
   })();
 
   // an account or a bank chosen is changed by choosing another; the rest may also be taken back
-  const canUndo = action === "EXCLUDE" || action === "PICK_ACCOUNT" || action === "PICK_GROUND" || action === "TAKE_1C" || action === "KEEP_OURS" || action === "TAKE_NEGATIVE";
+  const canUndo = action === "EXCLUDE" || action === "PICK_ACCOUNT" || action === "PICK_GROUND" || action === "TAKE_1C" || action === "KEEP_OURS" || action === "TAKE_NEGATIVE" || action === "TAKE_AS_IS";
   return (
     <div className="space-y-2">
       <Alert

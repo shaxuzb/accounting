@@ -319,7 +319,8 @@ export type OneCPreflightAction =
   | "PICK_GROUND"
   | "TAKE_1C"
   | "KEEP_OURS"
-  | "TAKE_NEGATIVE";
+  | "TAKE_NEGATIVE"
+  | "TAKE_AS_IS";
 
 export interface BankBranchOption {
   id: number;
