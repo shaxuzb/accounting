@@ -33,6 +33,9 @@ type Choice = { newDebitAccountId?: number | null; newCreditAccountId?: number |
 
 const R = "accountReclass";
 
+/** The field whose account was changed stands out from the ones left as they are. */
+const changedField = "rounded-md ring-2 ring-blue-500";
+
 /**
  * A wrong account on a posted document, put right as 1C's accountant does once the month is closed: a manual
  * operation in an open period moves the amount from the wrong account to the right one (the closed month
@@ -71,7 +74,7 @@ export default function AccountReclassButton({
           docDate: date.format("YYYY-MM-DD"),
           documentLabel,
           comment,
-          lines: Object.entries(choices).map(([entryId, choice]) => ({ entryId: Number(entryId), ...choice })),
+          lines: Object.entries(choices).filter(([, x]) => x.newDebitAccountId || x.newCreditAccountId).map(([entryId, choice]) => ({ entryId: Number(entryId), ...choice })),
         })
       ).data,
   });
@@ -79,8 +82,17 @@ export default function AccountReclassButton({
   const changed = Object.values(choices).some((x) => x.newDebitAccountId || x.newCreditAccountId);
   const anyClosed = (entries.data ?? []).some((x) => x.periodClosed);
 
-  const set = (entryId: number, patch: Choice) =>
-    setChoices((current) => ({ ...current, [entryId]: { ...current[entryId], ...patch } }));
+  const close = () => {
+    setOpen(false);
+    setChoices({});
+    setComment("");
+  };
+
+  // the fields open with the entry's own accounts: only another account is a change, the own one put back is none
+  const set = (entryId: number, side: keyof Choice, value: unknown, own: number | null) => {
+    const accountId = Number(value) > 0 ? Number(value) : null;
+    setChoices((current) => ({ ...current, [entryId]: { ...current[entryId], [side]: accountId === own ? null : accountId } }));
+  };
 
   const account = (number: string | null, name: string | null) => (
     <Tooltip title={name}>
@@ -114,30 +126,36 @@ export default function AccountReclassButton({
         title: t(`${R}.newDebit`),
         width: 220,
         render: (_, row) => (
+          <div className={choices[row.id]?.newDebitAccountId ? changedField : undefined}>
           <SelectCustom
             fieldName={`reclass-debit-${row.id}`}
             path={selectListEndpoints.chartAccountsSelectList}
             displayConfig={chartAccountSelectDisplayConfig}
-            value={choices[row.id]?.newDebitAccountId ?? null}
+            value={choices[row.id]?.newDebitAccountId ?? row.debitAccountId}
             search
-            marginBottom="mb-0"
-            onChange={(value) => set(row.id, { newDebitAccountId: Number(value) > 0 ? Number(value) : null })}
+            height="32px"
+            marginBottom="mb-0!"
+            onChange={(value) => set(row.id, "newDebitAccountId", value, row.debitAccountId)}
           />
+          </div>
         ),
       },
       {
         title: t(`${R}.newCredit`),
         width: 220,
         render: (_, row) => (
+          <div className={choices[row.id]?.newCreditAccountId ? changedField : undefined}>
           <SelectCustom
             fieldName={`reclass-credit-${row.id}`}
             path={selectListEndpoints.chartAccountsSelectList}
             displayConfig={chartAccountSelectDisplayConfig}
-            value={choices[row.id]?.newCreditAccountId ?? null}
+            value={choices[row.id]?.newCreditAccountId ?? row.creditAccountId}
             search
-            marginBottom="mb-0"
-            onChange={(value) => set(row.id, { newCreditAccountId: Number(value) > 0 ? Number(value) : null })}
+            height="32px"
+            marginBottom="mb-0!"
+            onChange={(value) => set(row.id, "newCreditAccountId", value, row.creditAccountId)}
           />
+          </div>
         ),
       },
     ],
@@ -149,8 +167,7 @@ export default function AccountReclassButton({
       const result = await save.mutateAsync();
       toast.success(t(`${R}.done`));
       await queryClient.invalidateQueries({ queryKey: ["accounting"] });
-      setOpen(false);
-      setChoices({});
+      close();
       navigate(`/main/accountings/manual-entries/${result.id}`);
     } catch (error) {
       errorHandlers(error);
@@ -166,13 +183,13 @@ export default function AccountReclassButton({
         open={open}
         width={1000}
         title={t(`${R}.title`)}
-        onCancel={() => setOpen(false)}
+        onCancel={close}
         okText={t(`${R}.submit`)}
         okButtonProps={{ disabled: !changed, loading: save.isPending }}
         onOk={() => void submit()}
         destroyOnHidden
       >
-        <div className="space-y-3">
+        <div className="flex flex-col gap-3">
           <Alert showIcon type="info" message={t(`${R}.hint`)} />
           {!anyClosed && entries.data && entries.data.length > 0 && (
             <Alert showIcon type="warning" message={t(`${R}.openPeriodHint`)} />
