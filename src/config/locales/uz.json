@@ -4063,6 +4063,9 @@
       "count": "{{count}} ta hujjat"
     },
     "accountDrill": {
+      "searchRows": "Ro'yxatdan qidirish",
+      "rowsCount": "Jami {{count}} ta qator",
+      "nothingFound": "Hech narsa topilmadi",
       "title": "Hisob tahlili",
       "dt": "Dt",
       "kt": "Kt",

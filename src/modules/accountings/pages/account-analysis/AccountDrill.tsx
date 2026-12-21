@@ -2,7 +2,7 @@ import { Button, Empty, Input, Pagination, Segmented, Spin, Switch, Table, Tabs,
 import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
 import { ArrowDownLeft, ArrowUpRight, ExternalLink, FileSpreadsheet, Printer, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { documentRoute } from "@/shared/constants/documentRoutes";
@@ -109,6 +109,17 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
     setTab("entries");
   };
 
+  const periodSwitcher = (
+    <Segmented
+      value={byDay ? "day" : "month"}
+      onChange={(value) => setByDay(value === "day")}
+      options={[
+        { value: "month", label: t("app.accountDrill.byMonths") },
+        { value: "day", label: t("app.accountDrill.byDays") },
+      ]}
+    />
+  );
+
   const summary = total && (
     <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
       <SummaryCard title={t("app.analyticReports.opening")} value={sideBalanceText(total.openingDebit - total.openingCredit, ledger.data?.accountTypeId ?? null, t)} />
@@ -142,6 +153,8 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
       )}
       {summary}
       <Tabs
+        // not clipped: a clipping box would hold the tables' sticky titles inside it
+        className="overflow-visible!"
         activeKey={tab}
         onChange={(key) => setTab(key as DrillTab)}
         items={[
@@ -213,15 +226,16 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
             label: t("app.accountDrill.bySubkonto"),
             disabled: !types.isLoading && !types.data?.length,
             children: (
-              <div className="space-y-2">
-                {(types.data?.length ?? 0) > 1 && (
-                  <Segmented
-                    value={activeType ?? undefined}
-                    onChange={(value) => setSubkontoTypeId(Number(value))}
-                    options={(types.data ?? []).map((x) => ({ value: x.id, label: x.name }))}
-                  />
-                )}
                 <BalanceTable<SubkontoBalanceRow>
+                  // another analytics is another list: its search and page start anew
+                  key={activeType ?? 0}
+                  switcher={(types.data?.length ?? 0) > 1 && (
+                    <Segmented
+                      value={activeType ?? undefined}
+                      onChange={(value) => setSubkontoTypeId(Number(value))}
+                      options={(types.data ?? []).map((x) => ({ value: x.id, label: x.name }))}
+                    />
+                  )}
                   rows={balance.data?.rows ?? []}
                   total={balance.data?.total}
                   loading={balance.isFetching}
@@ -237,24 +251,15 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
                     })
                   }
                 />
-              </div>
             ),
           },
           {
             key: "months",
             label: t("app.accountDrill.byPeriods"),
             children: (
-              <div className="space-y-2">
-              <Segmented
-                value={byDay ? "day" : "month"}
-                onChange={(value) => setByDay(value === "day")}
-                options={[
-                  { value: "month", label: t("app.accountDrill.byMonths") },
-                  { value: "day", label: t("app.accountDrill.byDays") },
-                ]}
-              />
-              {byDay ? (
+              byDay ? (
                 <BalanceTable<{ date: string; balance: AnalyticBalance }>
+                  switcher={periodSwitcher}
                   rows={periods.data?.days ?? []}
                   total={periods.data?.total}
                   loading={periods.isFetching}
@@ -269,6 +274,7 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
                 />
               ) : (
               <BalanceTable<{ year: number; month: number; balance: AnalyticBalance }>
+                switcher={periodSwitcher}
                 rows={periods.data?.months ?? []}
                 total={periods.data?.total}
                 loading={periods.isFetching}
@@ -288,8 +294,7 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
                   });
                 }}
               />
-              )}
-              </div>
+              )
             ),
           },
         ]}
@@ -749,7 +754,10 @@ function CorrespondentsTab({
   );
 }
 
+const BALANCE_PAGE_SIZE = 100;
+
 function BalanceTable<T extends object>({
+  switcher,
   rows,
   total,
   loading,
@@ -759,6 +767,8 @@ function BalanceTable<T extends object>({
   get,
   onRow,
 }: {
+  /** What the list is cut by (the analytics, months or days): stands at the left of the search. */
+  switcher?: ReactNode;
   rows: T[];
   total?: AnalyticBalance;
   loading: boolean;
@@ -769,44 +779,84 @@ function BalanceTable<T extends object>({
   onRow: (row: T) => void;
 }) {
   const { t } = useTranslation();
-  const pair = (debit: (b: AnalyticBalance) => number, credit: (b: AnalyticBalance) => number, title: string) => ({
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const needle = search.trim().toLowerCase();
+  const shown = needle ? rows.filter((row) => name(row).toLowerCase().includes(needle)) : rows;
+  const amount = (value: number, tone: string) => <span className={`whitespace-nowrap tabular-nums ${tone}`}>{money(value)}</span>;
+  // the turnover is coloured by its side; the balances stay plain, so the eye finds each group
+  const pair = (debit: (b: AnalyticBalance) => number, credit: (b: AnalyticBalance) => number, title: string, debitTone = "", creditTone = "") => ({
     title,
     children: [
-      { title: t("app.analyticReports.debit"), width: 145, align: "right" as const, render: (_: unknown, row: T) => <span className="whitespace-nowrap tabular-nums text-success">{money(debit(get(row)))}</span> },
-      { title: t("app.analyticReports.credit"), width: 145, align: "right" as const, render: (_: unknown, row: T) => <span className="whitespace-nowrap tabular-nums text-warning">{money(credit(get(row)))}</span> },
+      { title: t("app.analyticReports.debit"), width: 160, align: "right" as const, render: (_: unknown, row: T) => amount(debit(get(row)), debitTone) },
+      { title: t("app.analyticReports.credit"), width: 160, align: "right" as const, render: (_: unknown, row: T) => amount(credit(get(row)), creditTone) },
     ],
   });
   const columns: ColumnsType<T> = [
-    { title: nameTitle, render: (_, row) => name(row) },
+    { title: nameTitle, render: (_, row) => <span className="group-hover/row:text-blue-600">{name(row)}</span> },
     pair((b) => b.openingDebit, (b) => b.openingCredit, t("app.analyticReports.opening")),
-    pair((b) => b.debit, (b) => b.credit, t("app.analyticReports.turnover")),
-    pair((b) => b.closingDebit, (b) => b.closingCredit, t("app.analyticReports.closing")),
+    pair((b) => b.debit, (b) => b.credit, t("app.analyticReports.turnover"), "text-success", "text-warning"),
+    pair((b) => b.closingDebit, (b) => b.closingCredit, t("app.analyticReports.closing"), "font-medium", "font-medium"),
   ];
-  if (loading && !rows.length) return <Spin className="block py-8" />;
   return (
-    <Table<T>
-      size="small"
-      bordered
-      rowKey={rowKey}
-      loading={loading}
-      columns={columns}
-      dataSource={rows}
-      pagination={false}
-      scroll={{ x: 900 }}
-      onRow={(row) => ({ onClick: () => onRow(row), className: "cursor-pointer" })}
-      locale={{ emptyText: <Empty description={t("app.accountDrill.noTurnover")} /> }}
-      summary={() =>
-        total ? (
-          <Table.Summary.Row className="bg-surface-muted font-semibold">
-            <Table.Summary.Cell index={0}>{t("app.analyticReports.total")}</Table.Summary.Cell>
-            {(["openingDebit", "openingCredit", "debit", "credit", "closingDebit", "closingCredit"] as const).map((key, index) => (
-              <Table.Summary.Cell key={key} index={index + 1} align="right">
-                <span className="whitespace-nowrap tabular-nums">{money(total[key])}</span>
-              </Table.Summary.Cell>
-            ))}
-          </Table.Summary.Row>
-        ) : null
-      }
-    />
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        {switcher}
+        {rows.length > 15 && (
+          <Input
+            allowClear
+            className="ml-auto w-64!"
+            prefix={<Search className="size-4 text-secondary-text" />}
+            placeholder={t("app.accountDrill.searchRows")}
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
+          />
+        )}
+      </div>
+      {loading && !rows.length ? (
+        <Spin className="block py-8" />
+      ) : (
+        <Table<T>
+          size="small"
+          bordered
+          rowKey={rowKey}
+          loading={loading}
+          columns={columns}
+          dataSource={shown}
+          pagination={
+            shown.length > BALANCE_PAGE_SIZE && {
+              size: "small",
+              current: page,
+              pageSize: BALANCE_PAGE_SIZE,
+              showSizeChanger: false,
+              onChange: setPage,
+              showTotal: (count) => t("app.accountDrill.rowsCount", { count }),
+            }
+          }
+          sticky={{ offsetHeader: 0 }}
+          scroll={{ x: 1180 }}
+          onRow={(row) => ({ onClick: () => onRow(row), className: "group/row cursor-pointer" })}
+          locale={{ emptyText: <Empty description={t(needle ? "app.accountDrill.nothingFound" : "app.accountDrill.noTurnover")} /> }}
+          // the account's total stays in sight; a search shows part of the rows, so it has no total
+          summary={() =>
+            total && !needle ? (
+              <Table.Summary fixed>
+                <Table.Summary.Row className="bg-surface-muted font-semibold">
+                  <Table.Summary.Cell index={0}>{t("app.analyticReports.total")}</Table.Summary.Cell>
+                  {(["openingDebit", "openingCredit", "debit", "credit", "closingDebit", "closingCredit"] as const).map((key, index) => (
+                    <Table.Summary.Cell key={key} index={index + 1} align="right">
+                      <span className="whitespace-nowrap tabular-nums">{money(total[key])}</span>
+                    </Table.Summary.Cell>
+                  ))}
+                </Table.Summary.Row>
+              </Table.Summary>
+            ) : null
+          }
+        />
+      )}
+    </div>
   );
 }

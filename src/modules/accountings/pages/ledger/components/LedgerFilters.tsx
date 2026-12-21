@@ -40,7 +40,7 @@ export default function LedgerFilters({
           path={selectListEndpoints.chartAccountsSelectList}
           clearable
           search
-          marginBottom="0"
+          marginBottom="mb-0!"
           optionLabel={chartAccountOptionLabel}
           selectedLabel={chartAccountSelectedLabel}
           onChange={(value) =>

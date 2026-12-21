@@ -359,7 +359,8 @@ export default function AnalyticReportsPage() {
         path={selectListEndpoints.chartAccountsSelectList}
         clearable
         search
-        marginBottom="0"
+        marginBottom="mb-0!"
+        height="30px"
         optionLabel={chartAccountOptionLabel}
         selectedLabel={chartAccountSelectedLabel}
         onChange={(value) => set({ accountId: typeof value === "number" ? value : null, ...(state.report === "subkonto-balance" ? { subkontoTypeId: null } : {}) })}
@@ -656,7 +657,8 @@ export default function AnalyticReportsPage() {
                   value={state.subkontoTypeId ?? undefined}
                   path={selectListEndpoints.subkontoTypes}
                   search
-                  marginBottom="0"
+                  marginBottom="mb-0!"
+                  height="30px"
                   onChange={(value) => set({ subkontoTypeId: typeof value === "number" ? value : null, entityId: null })}
                 />
               </div>
@@ -669,7 +671,8 @@ export default function AnalyticReportsPage() {
                     path={`subkonto-values/${state.subkontoTypeId}`}
                     search
                     clearable
-                    marginBottom="0"
+                    marginBottom="mb-0!"
+                    height="30px"
                     onChange={(value) => set({ entityId: typeof value === "number" ? value : null })}
                   />
                 </div>
@@ -687,7 +690,8 @@ export default function AnalyticReportsPage() {
                   displayConfig={counterpartySelectDisplayConfig}
                   search
                   clearable
-                  marginBottom="0"
+                  marginBottom="mb-0!"
+                  height="30px"
                   onChange={(value) => set({ counterpartyId: typeof value === "number" ? value : null, contractId: null })}
                 />
               </div>
@@ -699,7 +703,8 @@ export default function AnalyticReportsPage() {
                   allowCreate={false}
                   value={state.contractId ?? undefined}
                   clearable
-                  marginBottom="0"
+                  marginBottom="mb-0!"
+                  height="30px"
                   onChange={(value) => set({ contractId: typeof value === "number" ? value : null })}
                 />
               </div>

@@ -4063,6 +4063,9 @@
       "count": "{{count}} documents"
     },
     "accountDrill": {
+      "searchRows": "Search the list",
+      "rowsCount": "{{count}} rows",
+      "nothingFound": "Nothing found",
       "title": "Account analysis",
       "dt": "Dr",
       "kt": "Cr",

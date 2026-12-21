@@ -62,7 +62,8 @@ export default function AccountAnalysisPage() {
             value={accountId ?? undefined}
             path={selectListEndpoints.chartAccountsSelectList}
             search
-            marginBottom="0"
+            marginBottom="mb-0!"
+            height="30px"
             optionLabel={chartAccountOptionLabel}
             selectedLabel={chartAccountSelectedLabel}
             onChange={(value) => update({ accountId: typeof value === "number" ? String(value) : null })}

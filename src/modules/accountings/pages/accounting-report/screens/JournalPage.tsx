@@ -145,7 +145,7 @@ export default function JournalPage() {
                 path={selectListEndpoints.chartAccountsSelectList}
                 clearable
                 search
-                marginBottom="0"
+                marginBottom="mb-0!"
                 optionLabel={chartAccountOptionLabel}
                 selectedLabel={chartAccountSelectedLabel}
                 onChange={(value) =>
@@ -161,7 +161,7 @@ export default function JournalPage() {
                 displayConfig={counterpartySelectDisplayConfig}
                 clearable
                 search
-                marginBottom="0"
+                marginBottom="mb-0!"
                 onChange={(value) =>
                   setFilters((current) => ({ ...current, counterpartyId: typeof value === "number" ? value : null, page: 1 }))
                 }

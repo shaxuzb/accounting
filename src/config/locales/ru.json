@@ -4063,6 +4063,9 @@
       "count": "Документов: {{count}}"
     },
     "accountDrill": {
+      "searchRows": "Поиск по списку",
+      "rowsCount": "Всего строк: {{count}}",
+      "nothingFound": "Ничего не найдено",
       "title": "Анализ счета",
       "dt": "Дт",
       "kt": "Кт",
