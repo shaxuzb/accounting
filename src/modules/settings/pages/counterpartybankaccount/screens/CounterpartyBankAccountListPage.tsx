@@ -15,6 +15,7 @@ import { useGetListCounterpartybankaccount } from "../hooks";
 import type { Counterpartybankaccount } from "../types/type";
 import { counterpartybankaccountPermissions } from "../constants/permissions";
 import CounterpartyBankAccountAddEditPage from "./CounterpartyBankAccountAddEditPage";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function CounterpartyBankAccountListPage() {
   const { t } = useTranslation();
@@ -129,9 +130,10 @@ export default function CounterpartyBankAccountListPage() {
             x: "max-content",
             y: "calc(100vh - 350px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
       <CounterpartyBankAccountAddEditPage
         open={isAddOpen}

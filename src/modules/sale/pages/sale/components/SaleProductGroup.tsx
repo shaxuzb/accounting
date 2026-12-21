@@ -12,6 +12,7 @@ import { getLineTotal, getNetPrice } from "../utils/pricing";
 import SaleProductLinesTable from "./SaleProductLinesTable";
 import VatBenefitTag from "./VatBenefitTag";
 import { useTranslation } from "react-i18next";
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
 
 interface Props {
   group: SaleProductGroupData;
@@ -153,7 +154,9 @@ function SaleProductGroup({
               className="truncate text-sm font-semibold text-text"
               title={group.productName}
             >
-              {group.productName}
+              <OpenRecordLink path={selectListEndpoints.productsSelectList} id={Number(group.productId) || null}>
+                {group.productName}
+              </OpenRecordLink>
             </h3>
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-secondary-text">
               {/* <span>Product ID: {group.productId || "-"}</span> */}

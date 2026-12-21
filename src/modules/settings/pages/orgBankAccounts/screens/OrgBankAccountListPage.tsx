@@ -16,6 +16,7 @@ import { useGetListOrgBankAccounts } from "../hooks";
 import { orgBankAccountsPermissions } from "../constants/permissions";
 import OrgBankAccountAddEditPage from "./OrgBankAccountAddEditPage";
 import OrgBankAccountsFromInnModal from "./OrgBankAccountsFromInnModal";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function OrgBankAccountListPage() {
   const { t } = useTranslation();
@@ -139,9 +140,10 @@ export default function OrgBankAccountListPage() {
             x: "max-content",
             y: "calc(100vh - 350px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
       {isFromInnOpen && (
         <OrgBankAccountsFromInnModal

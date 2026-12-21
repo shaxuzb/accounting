@@ -118,7 +118,7 @@ export default function OpeningInventoryListPage() {
       render: (_, record) => (
         <Space size="middle">
           {/* Boshlang'ich qoldiq endi Dt 2910 / Kt 0000 provodkasini beradi. */}
-          <AccountingEntriesButton
+          <AccountingEntriesButton withStructure={false}
             type="text"
             icon={<ScrollText className="size-4 text-emerald-600" />}
             documentTypeId={16}

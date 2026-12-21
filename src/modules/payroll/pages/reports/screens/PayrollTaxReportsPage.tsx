@@ -1,4 +1,5 @@
 import { Button, DatePicker, Empty, Table, Tabs, Tag } from "antd";
+import { payrollTaxTabs, useTabParam } from "@/app/navigation/pageTabs";
 import type { TableColumnsType } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { FileSpreadsheet } from "lucide-react";
@@ -316,16 +317,21 @@ function LaborStatisticsTab() {
 /** The payroll's tax and statistics reports. */
 export default function PayrollTaxReportsPage() {
   const { t } = useTranslation();
+  const [tab, setTab] = useState<string>("tax");
+  useTabParam(payrollTaxTabs.map((x) => x.key), setTab);
+  const pages: Record<(typeof payrollTaxTabs)[number]["key"], React.ReactNode> = {
+    tax: <TaxCalculationTab />,
+    statement: <IncomeStatementTab />,
+    quarterly: <StatisticsFormTab kind="quarterly" />,
+    annual: <StatisticsFormTab kind="annual" />,
+    stats: <LaborStatisticsTab />,
+  };
   return (
     <Card className="border border-border p-4">
       <Tabs
-        items={[
-          { key: "tax", label: t("payroll.taxReports.calculationTitle"), children: <TaxCalculationTab /> },
-          { key: "statement", label: t("payroll.taxReports.statementTitle"), children: <IncomeStatementTab /> },
-          { key: "quarterly", label: t("payroll.stats.quarterlyTitle"), children: <StatisticsFormTab kind="quarterly" /> },
-          { key: "annual", label: t("payroll.stats.annualTitle"), children: <StatisticsFormTab kind="annual" /> },
-          { key: "stats", label: t("payroll.stats.title"), children: <LaborStatisticsTab /> },
-        ]}
+        activeKey={tab}
+        onChange={setTab}
+        items={payrollTaxTabs.map(({ key, labelKey }) => ({ key, label: t(labelKey), children: pages[key] }))}
       />
     </Card>
   );

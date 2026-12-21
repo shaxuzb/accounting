@@ -1,4 +1,5 @@
 import { Button, Space, Table } from "antd";
+import SectionDesktop from "@/components/section-desktop/SectionDesktop";
 import type { TableColumnType, TableColumnsType } from "antd";
 import { Plus, ReceiptText, RefreshCw } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -85,7 +86,7 @@ export default function SaleListPage() {
       align: "center",
       width: 110,
       render: (_, record) => (
-        <AccountingEntriesButton
+        <AccountingEntriesButton withStructure={false}
           documentTypeId={2}
           documentId={record.id}
           statusId={record.statusId}
@@ -118,6 +119,28 @@ export default function SaleListPage() {
       title: t("settings.fields.counterparty"),
       dataIndex: "counterpartyName",
       align: "center",
+    },
+    // 1C's journal shows the contract beside the counterparty
+    {
+      title: t("contract.fields.contractNumber"),
+      dataIndex: "contractNumber",
+      align: "center",
+      render: (value?: string | null) => value || "-",
+    },
+    // 1C's journal shows the document's comment
+    {
+      title: t("purchase.fields.comment"),
+      dataIndex: "comment",
+      width: 220,
+      ellipsis: { showTitle: true },
+      render: (value?: string | null) => value || "",
+    },
+    // 1C «Ответственный»: who 1C names as responsible for the document
+    {
+      title: t("contract.fields.responsiblePerson"),
+      dataIndex: "responsibleName",
+      align: "center",
+      render: (value?: string | null) => value || "",
     },
     {
       title: t("purchase.fields.warehouse"),
@@ -208,6 +231,7 @@ export default function SaleListPage() {
           onChange={handlePaginationChange}
         />
       </Card>
+      <SectionDesktop section="sale" />
     </div>
   );
 }

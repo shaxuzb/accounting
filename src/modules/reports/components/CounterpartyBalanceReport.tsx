@@ -1,218 +1,149 @@
-import { useMemo } from "react";
-import { useSearchParams } from "react-router";
-import { Alert, Button, Empty, Table, Tag } from "antd";
+import { lazy, Suspense, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router";
+import { Alert, Button, Empty, Table } from "antd";
 import type { TableColumnsType } from "antd";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Card from "@/components/ui/card/Card";
 import DateRangeFilter from "@/components/ui/filters/DateRangeFilter";
 import ListToolbar from "@/components/ui/filters/ListToolbar";
 import SelectFilter from "@/components/ui/filters/SelectFilter";
+import { getJson } from "@/modules/accountings/services/request";
+import { documentRoute } from "@/shared/constants/documentRoutes";
 import { formatDate, numberSpacing } from "@/utils/utils";
-import {
-  counterpartyRegisterOperationTypeId,
-  reportManualEndpoints,
-} from "../constants/endpoints";
-import { counterpartyOperationTypeOptions } from "../constants/options";
+import { reportManualEndpoints } from "../constants/endpoints";
 import type { OperationalReportKey } from "../constants/permissions";
-import { useCounterpartyNames, useOperationalReportList } from "../hooks";
-import type {
-  CounterpartyBalanceReportRow,
-  CounterpartyBalanceSummary,
-} from "../types/type";
 import ReportExportButton from "./ReportExportButton";
 import ReportSummaryBar from "./ReportSummaryBar";
 
-/**
- * Registrni kontragent kesimida yig'ish uchun hamma satr kerak, shuning uchun
- * sahifalash o'rniga bitta katta so'rov yuboriladi. Chegaradan oshsa,
- * foydalanuvchiga ogohlantirish chiqadi: jim qirqilgan hisobot noto'g'ri
- * qarorga olib keladi.
- */
-const AGGREGATION_PAGE_SIZE = 2000;
+const CounterpartyCardModal = lazy(
+  () => import("@/modules/settings/pages/counterparty/screens/CounterpartyCardModal"),
+);
+
+interface TurnoverDocument {
+  documentTypeId: number;
+  documentTypeName: string;
+  documentId: number;
+  docNumber: string;
+  docDate: string;
+  increase: number;
+  decrease: number;
+}
+
+interface TurnoverRow {
+  counterpartyId: number;
+  counterpartyName: string;
+  opening: number;
+  increase: number;
+  decrease: number;
+  closing: number;
+  advance: number;
+  lastDate?: string | null;
+  documents: TurnoverDocument[];
+}
+
+interface TurnoverReport {
+  opening: number;
+  increase: number;
+  decrease: number;
+  closing: number;
+  advance: number;
+  debt: number;
+  rows: TurnoverRow[];
+}
 
 interface CounterpartyBalanceReportProps {
   report: Extract<OperationalReportKey, "receivable" | "payable">;
   exportPermission: string;
-  /** CounterpartySettlementKindConst: 1 - debitor, 2 - kreditor. */
-  settlementKindId: number;
-  /** Saldo ustuni sarlavhasi. */
+  /** The closing debt's column title. */
   balanceLabelKey: string;
-  /** Qaysi hujjat turi yig'ilayotgani sahifada ochiq yozilsin. */
+  advanceLabelKey: string;
+  /** Which accounts the figures come from, said on the page. */
   scopeNoteKey: string;
 }
 
+const money = (value: number) => (
+  <span className="whitespace-nowrap tabular-nums">{numberSpacing(value, undefined, true)}</span>
+);
+
+/**
+ * 1C «Задолженность покупателей» / «Задолженность поставщикам»: each counterparty's debt at the
+ * start of the period, what it grew and fell by and the debt at the end, from the ledger — the
+ * same figures as the trial balance and the dashboard. The advances stand in their own column.
+ */
 export default function CounterpartyBalanceReport({
   report,
   exportPermission,
-  settlementKindId,
   balanceLabelKey,
+  advanceLabelKey,
   scopeNoteKey,
 }: CounterpartyBalanceReportProps) {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
-  const counterpartyNames = useCounterpartyNames();
+  const [card, setCard] = useState<number | null>(null);
 
-  const requestParams = useMemo(
-    () => ({
-      ...Object.fromEntries(searchParams),
-      settlementKindId,
-      page: 1,
-      pageSize: AGGREGATION_PAGE_SIZE,
-    }),
-    [searchParams, settlementKindId],
+  const params = useMemo(
+    () =>
+      Object.fromEntries(
+        (["dateFrom", "dateTo", "counterpartyId"] as const)
+          .map((key) => [key, searchParams.get(key)] as const)
+          .filter((entry): entry is readonly ["dateFrom" | "dateTo" | "counterpartyId", string] => Boolean(entry[1])),
+      ),
+    [searchParams],
   );
+  const { data, isError, isFetching, refetch } = useQuery({
+    queryKey: ["reports", "debt-turnover", report, params],
+    queryFn: () => getJson<TurnoverReport>(`/reports/${report}/turnover`, params),
+  });
+  const rows = data?.rows ?? [];
 
-  const { data, isError, isLoading, isFetching, refetch } =
-    useOperationalReportList<CounterpartyBalanceReportRow>(
-      report,
-      requestParams,
-    );
-
-  const rows = useMemo(() => data?.items ?? [], [data]);
-  const totalCount = data?.totalCount ?? 0;
-  const isTruncated = totalCount > rows.length;
-
-  const resolveName = counterpartyNames.resolve;
-
-  const summaries = useMemo<CounterpartyBalanceSummary[]>(() => {
-    const byCounterparty = new Map<number, CounterpartyBalanceSummary>();
-
-    for (const row of rows) {
-      const existing: CounterpartyBalanceSummary = byCounterparty.get(
-        row.counterpartyId,
-      ) ?? {
-        counterpartyId: row.counterpartyId,
-        counterpartyName: resolveName(row.counterpartyId),
-        increase: 0,
-        decrease: 0,
-        balance: 0,
-        movements: 0,
-        lastDocDate: null,
-      };
-
-      if (
-        row.operationTypeId ===
-        counterpartyRegisterOperationTypeId.debtIncrease
-      ) {
-        existing.increase += row.amount;
-      } else {
-        existing.decrease += row.amount;
-      }
-
-      existing.movements += 1;
-      existing.balance = existing.increase - existing.decrease;
-      if (!existing.lastDocDate || row.docDate > existing.lastDocDate) {
-        existing.lastDocDate = row.docDate;
-      }
-
-      byCounterparty.set(row.counterpartyId, existing);
-    }
-
-    return [...byCounterparty.values()].sort((a, b) => b.balance - a.balance);
-  }, [rows, resolveName]);
-
-  const totals = summaries.reduce(
-    (acc, item) => ({
-      increase: acc.increase + item.increase,
-      decrease: acc.decrease + item.decrease,
-      balance: acc.balance + item.balance,
-    }),
-    { increase: 0, decrease: 0, balance: 0 },
-  );
-
-  const columns: TableColumnsType<CounterpartyBalanceSummary> = [
+  const columns: TableColumnsType<TurnoverRow> = [
     {
       dataIndex: "counterpartyName",
       title: t("reports.fields.counterparty"),
+      sorter: (a, b) => a.counterpartyName.localeCompare(b.counterpartyName),
+      render: (name: string, row) =>
+        row.counterpartyId === 0 ? (
+          <span className="text-amber-600 dark:text-amber-400">{name}</span>
+        ) : (
+          <button type="button" className="text-left text-brand hover:underline" onClick={() => setCard(row.counterpartyId)}>
+            {name}
+          </button>
+        ),
     },
+    { dataIndex: "opening", title: t("reports.fields.openingDebt"), align: "right", sorter: (a, b) => a.opening - b.opening, render: money },
+    { dataIndex: "increase", title: t("reports.fields.debtIncrease"), align: "right", sorter: (a, b) => a.increase - b.increase, render: money },
+    { dataIndex: "decrease", title: t("reports.fields.debtDecrease"), align: "right", sorter: (a, b) => a.decrease - b.decrease, render: money },
     {
-      dataIndex: "increase",
-      title: t("reports.fields.debtIncrease"),
-      align: "right",
-      render: (value: number) => (
-        <span className="whitespace-nowrap tabular-nums">
-          {numberSpacing(value, undefined, true)}
-        </span>
-      ),
-    },
-    {
-      dataIndex: "decrease",
-      title: t("reports.fields.debtDecrease"),
-      align: "right",
-      render: (value: number) => (
-        <span className="whitespace-nowrap tabular-nums">
-          {numberSpacing(value, undefined, true)}
-        </span>
-      ),
-    },
-    {
-      dataIndex: "balance",
+      dataIndex: "closing",
       title: t(balanceLabelKey),
       align: "right",
-      sorter: (a, b) => a.balance - b.balance,
+      sorter: (a, b) => a.closing - b.closing,
       render: (value: number) => (
-        <span
-          className={`whitespace-nowrap font-semibold tabular-nums ${
-            value > 0
-              ? "text-red-600 dark:text-red-400"
-              : value < 0
-                ? "text-emerald-600 dark:text-emerald-400"
-                : ""
-          }`}
-        >
-          {numberSpacing(value, undefined, true)}
-        </span>
+        <span className={`font-semibold ${value < 0 ? "text-emerald-600 dark:text-emerald-400" : ""}`}>{money(value)}</span>
       ),
     },
+    { dataIndex: "advance", title: t(advanceLabelKey), align: "right", sorter: (a, b) => a.advance - b.advance, render: money },
     {
-      dataIndex: "movements",
-      title: t("reports.fields.movements"),
-      align: "center",
-      render: (value: number) => <Tag>{value}</Tag>,
-    },
-    {
-      dataIndex: "lastDocDate",
+      dataIndex: "lastDate",
       title: t("reports.fields.lastOperation"),
-      render: (value: string | null) =>
-        value ? formatDate(value, "DD.MM.YYYY") : "-",
+      render: (value?: string | null) => (value ? formatDate(value, "DD.MM.YYYY") : "—"),
     },
   ];
 
-  // Ochilgan jadval ota jadvalning keng ustunlarini meros qilib olmasligi uchun
-  // enlar aniq belgilanadi — aks holda summa o'ng chetga chiqib ketadi.
-  const movementColumns: TableColumnsType<CounterpartyBalanceReportRow> = [
+  const documentColumns: TableColumnsType<TurnoverDocument> = [
+    { dataIndex: "docDate", title: t("reports.fields.docDate"), width: 110, render: (value) => formatDate(value, "DD.MM.YYYY") },
     {
-      dataIndex: "docDate",
-      title: t("reports.fields.docDate"),
-      width: 120,
-      render: (value) => formatDate(value, "DD.MM.YYYY"),
+      key: "document",
+      title: t("reports.aging.document"),
+      render: (_, row) => {
+        const text = row.docNumber ? `${row.documentTypeName} № ${row.docNumber}` : row.documentTypeName;
+        const path = documentRoute(row.documentTypeId, row.documentId);
+        return path ? <Link to={path} className="text-brand hover:underline">{text}</Link> : text;
+      },
     },
-    {
-      dataIndex: "documentId",
-      title: t("reports.fields.documentId"),
-      width: 110,
-      align: "center",
-    },
-    {
-      dataIndex: "operationTypeId",
-      title: t("reports.fields.operationType"),
-      width: 160,
-      render: (value: number) =>
-        value === counterpartyRegisterOperationTypeId.debtIncrease
-          ? t("reports.filters.debtIncrease")
-          : t("reports.filters.debtDecrease"),
-    },
-    {
-      dataIndex: "amount",
-      title: t("reports.fields.amount"),
-      width: 180,
-      align: "right",
-      render: (value: number) => (
-        <span className="whitespace-nowrap tabular-nums">
-          {numberSpacing(value, undefined, true)}
-        </span>
-      ),
-    },
+    { dataIndex: "increase", title: t("reports.fields.debtIncrease"), width: 170, align: "right", render: money },
+    { dataIndex: "decrease", title: t("reports.fields.debtDecrease"), width: 170, align: "right", render: money },
   ];
 
   return (
@@ -227,27 +158,11 @@ export default function CounterpartyBalanceReport({
               search
               width={240}
             />
-            <SelectFilter
-              paramKey="operationTypeId"
-              placeholder="reports.fields.operationType"
-              options={counterpartyOperationTypeOptions}
-              width={190}
-            />
-            <DateRangeFilter
-              placeholderKeys={[
-                "reports.fields.dateFrom",
-                "reports.fields.dateTo",
-              ]}
-            />
+            <DateRangeFilter placeholderKeys={["reports.fields.dateFrom", "reports.fields.dateTo"]} />
           </>
         }
         actions={
-          <ReportExportButton
-            report={report}
-            permission={exportPermission}
-            params={requestParams}
-            disabled={totalCount === 0}
-          />
+          <ReportExportButton report={report} permission={exportPermission} params={params} disabled={rows.length === 0} />
         }
         refreshing={isFetching}
         onRefresh={() => void refetch()}
@@ -255,28 +170,15 @@ export default function CounterpartyBalanceReport({
 
       <ReportSummaryBar
         items={[
-          {
-            labelKey: "reports.summary.counterpartyCount",
-            value: summaries.length,
-          },
-          { labelKey: "reports.fields.debtIncrease", value: totals.increase },
-          { labelKey: "reports.fields.debtDecrease", value: totals.decrease },
-          { labelKey: balanceLabelKey, value: totals.balance },
+          { labelKey: "reports.summary.totalDebt", value: data?.debt ?? 0 },
+          { labelKey: "reports.fields.openingDebt", value: data?.opening ?? 0 },
+          { labelKey: "reports.fields.debtIncrease", value: data?.increase ?? 0 },
+          { labelKey: "reports.fields.debtDecrease", value: data?.decrease ?? 0 },
+          { labelKey: balanceLabelKey, value: data?.closing ?? 0 },
+          { labelKey: advanceLabelKey, value: data?.advance ?? 0 },
         ]}
         scopeNote={t(scopeNoteKey)}
       />
-
-      {isTruncated && (
-        <Alert
-          showIcon
-          type="warning"
-          className="mb-3"
-          message={t("reports.messages.aggregationTruncated", {
-            loaded: rows.length,
-            total: totalCount,
-          })}
-        />
-      )}
 
       <Card className="overflow-hidden border border-border">
         {isError && (
@@ -292,52 +194,39 @@ export default function CounterpartyBalanceReport({
             }
           />
         )}
-        <Table
-          loading={isLoading || isFetching || counterpartyNames.isLoading}
+        <Table<TurnoverRow>
+          size="small"
+          loading={isFetching}
           columns={columns}
-          dataSource={summaries}
+          dataSource={rows}
           rowKey="counterpartyId"
           locale={{
-            emptyText: (
-              <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description={t("reports.messages.empty")}
-              />
-            ),
+            emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("reports.messages.empty")} />,
           }}
           expandable={{
-            expandedRowRender: (record) => (
-              // Ota jadval `max-content` kengligida yoyilgan, ichki jadval esa
-              // uni meros qilib oladi: cheklamasak, summa ham, sahifalagich ham
-              // ekrandan tashqariga chiqib ketadi.
-              <div className="max-w-[640px]">
-                <Table
+            rowExpandable: (row) => row.documents.length > 0,
+            expandedRowRender: (row) => (
+              // the parent table is as wide as its content: the inner one must not stretch with it
+              <div className="max-w-[860px]">
+                <Table<TurnoverDocument>
                   size="small"
-                  columns={movementColumns}
-                  dataSource={rows
-                    .filter(
-                      (row) => row.counterpartyId === record.counterpartyId,
-                    )
-                    .slice()
-                    .sort((a, b) => a.docDate.localeCompare(b.docDate))}
-                  rowKey="id"
-                  // Bitta kontragentda yuzlab harakat bo'lishi mumkin: hammasini
-                  // ochib yuborish qolgan kontragentlarni ekrandan siqib
-                  // chiqaradi.
-                  pagination={{
-                    pageSize: 8,
-                    size: "small",
-                    hideOnSinglePage: true,
-                    showSizeChanger: false,
-                  }}
+                  columns={documentColumns}
+                  dataSource={row.documents}
+                  rowKey={(item) => `${item.documentTypeId}-${item.documentId}`}
+                  pagination={{ pageSize: 10, size: "small", hideOnSinglePage: true, showSizeChanger: false }}
                 />
               </div>
             ),
           }}
-          pagination={false}
-          scroll={{ x: "max-content", y: "calc(100vh - 340px)" }}
+          pagination={{ defaultPageSize: 50, showSizeChanger: true, pageSizeOptions: [20, 50, 100, 500] }}
+          scroll={{ x: "max-content", y: "calc(100vh - 360px)" }}
         />
       </Card>
+      {card !== null && (
+        <Suspense fallback={null}>
+          <CounterpartyCardModal open id={card} onClose={() => setCard(null)} />
+        </Suspense>
+      )}
     </div>
   );
 }

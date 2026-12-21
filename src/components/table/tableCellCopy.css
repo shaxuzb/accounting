@@ -1,0 +1,6 @@
+/* 1C: the current cell of a list */
+.ant-table-tbody > tr > td[data-cell-selected] {
+  outline: 2px solid var(--ant-color-primary, #1677ff);
+  outline-offset: -2px;
+  background-color: color-mix(in srgb, var(--ant-color-primary, #1677ff) 10%, transparent) !important;
+}

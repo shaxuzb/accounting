@@ -14,6 +14,9 @@ const PayrollPaymentDetailPage = lazy(() => import("./pages/payments/screens/Pay
 const PayrollPaymentListPage = lazy(() => import("./pages/payments/screens/PayrollPaymentListPage"));
 const PayrollPeriodListPage = lazy(() => import("./pages/periods/screens/PayrollPeriodListPage"));
 const PayrollPayslipReportPage = lazy(() => import("./pages/reports/screens/PayrollPayslipReportPage"));
+const PayrollDebtReportPage = lazy(() => import("./pages/reports/screens/PayrollDebtReportPage"));
+const PayrollSummaryPage = lazy(() => import("./pages/reports/screens/PayrollSummaryPage"));
+const PayrollDepositBookPage = lazy(() => import("./pages/reports/screens/PayrollDepositBookPage"));
 const PayrollRegisterReportPage = lazy(() => import("./pages/reports/screens/PayrollRegisterReportPage"));
 const PayrollTaxReportsPage = lazy(() => import("./pages/reports/screens/PayrollTaxReportsPage"));
 const PayrollTimesheetDetailPage = lazy(() => import("./pages/timesheets/screens/PayrollTimesheetDetailPage"));
@@ -155,6 +158,23 @@ export const payrollRoutes: RouteObject = {
             <PayrollRegisterReportPage />,
             payrollReportPermissions.view,
           ),
+        },
+        {
+          // 1C «Свод начислений и удержаний», «Отражение зарплаты», «Анализ расходов», «Исполнительные листы»
+          path: "summary",
+          handle: { title: "payroll.summary.title" },
+          element: withPermission(<PayrollSummaryPage />, payrollReportPermissions.view),
+        },
+        {
+          path: "debt",
+          handle: { title: "payroll.debt.title" },
+          element: withPermission(<PayrollDebtReportPage />, payrollReportPermissions.view),
+        },
+        {
+          // 1C «Книга депонентов»
+          path: "deposit-book",
+          handle: { title: "payroll.depositBook.title" },
+          element: withPermission(<PayrollDepositBookPage />, payrollReportPermissions.view),
         },
         {
           path: "tax",

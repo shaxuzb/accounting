@@ -14,6 +14,8 @@ import SaleUnitMarkingCell from "./SaleUnitMarkingCell";
 import VatBenefitTag from "./VatBenefitTag";
 import { useTranslation } from "react-i18next";
 import { useVatPayer } from "@/shared/hooks/useVatPayer";
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 
 interface Props {
   lines: SaleDocTable[];
@@ -141,7 +143,10 @@ export default function SaleConfirmedLinesTable({
       minWidth: 280,
       render: (value, record) => (
         <div className="min-w-0">
-          <LineClampCell text={value} />
+          {/* the product's card opens in place, as from a posted document's line in 1C */}
+          <OpenRecordLink path={selectListEndpoints.productsSelectList} id={record.productId}>
+            <LineClampCell text={value} />
+          </OpenRecordLink>
           {record.productMxik && (
             <div className="mt-1 text-xs text-secondary-text">
               MXIK: {record.productMxik}

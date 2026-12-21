@@ -15,6 +15,7 @@ import { cashCollectionPermissions } from "../constants/permissions";
 import type { CashCollectionDocument } from "../types/type";
 import ActionColumn from "@/components/ui/table/actions/ActionColumns";
 import CashCollectionDetailPage from "./CashCollectionDetailPage";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function CashCollectionListPage() {
   const { t } = useTranslation();
@@ -165,10 +166,11 @@ export default function CashCollectionListPage() {
         <Table<CashCollectionDocument>
           loading={isLoading || isFetching}
           columns={columns}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
-          scroll={{ x: "max-content", y: "calc(100vh - 220px)" }}
+          scroll={{ x: "max-content", y: "calc(100vh - 250px)" }}
         />
+        <UrlPagination data={data} />
       </Card>
       <CashCollectionDetailPage
         open={isFormOpen}

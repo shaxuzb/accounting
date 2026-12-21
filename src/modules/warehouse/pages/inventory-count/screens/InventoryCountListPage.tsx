@@ -13,6 +13,7 @@ import { inventoryCountPermissions } from "../constants/permissions";
 import { useDeleteInventoryCount, useGetInventoryCounts } from "../hooks";
 import type { InventoryCountDocument } from "../types/type";
 import { useTranslation } from "react-i18next";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function InventoryCountListPage() {
   const { t } = useTranslation();
@@ -244,10 +245,11 @@ export default function InventoryCountListPage() {
         <Table<InventoryCountDocument>
           loading={isLoading || isFetching}
           columns={columns}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
-          scroll={{ x: "max-content", y: "calc(100vh - 180px)" }}
+          scroll={{ x: "max-content", y: "calc(100vh - 250px)" }}
         />
+        <UrlPagination data={data} />
       </Card>
     </div>
   );

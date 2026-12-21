@@ -15,6 +15,7 @@ import CashBoxAddEditPage from "./CashBoxAddEditPage";
 import { useGetListCashBox } from "../hooks/useGetListCashBox";
 import type { CashBox } from "../types/type";
 import { cashBoxPermissions } from "../constants/permissions";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 
 export default function CashBoxListPage() {
@@ -122,9 +123,10 @@ export default function CashBoxListPage() {
             x: "max-content",
             y: "calc(100vh - 350px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
        <CashBoxAddEditPage
          open={isAddOpen}

@@ -16,6 +16,7 @@ import { useGetWarehouseTransfers } from "../hooks";
 import type { WarehouseTransferDocument } from "../types/type";
 import { stateStatus } from "@/utils/helpers/statusHelper";
 import AccountingEntriesButton from "@/modules/accounting/components/AccountingEntriesButton";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function WarehouseTransferListPage() {
   const { t } = useTranslation();
@@ -40,7 +41,7 @@ export default function WarehouseTransferListPage() {
       title: t("app.routes.accountingEntries"),
       align: "center",
       render: (_, record) => (
-        <AccountingEntriesButton
+        <AccountingEntriesButton withStructure={false}
           documentTypeId={18}
           documentId={record.id}
           statusId={record.statusId}
@@ -149,10 +150,11 @@ export default function WarehouseTransferListPage() {
         <Table<WarehouseTransferDocument>
           loading={isLoading || isFetching}
           columns={columns}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
-          scroll={{ x: "max-content", y: "calc(100vh - 180px)" }}
+          scroll={{ x: "max-content", y: "calc(100vh - 250px)" }}
         />
+        <UrlPagination data={data} />
       </Card>
     </div>
   );

@@ -1,3 +1,4 @@
+import UrlPagination from "@/components/ui/table/UrlPagination";
 import { Button, Segmented, Space, Table } from "antd";
 import type { TableColumnType, TableColumnsType } from "antd";
 import { Plus, RefreshCw } from "lucide-react";
@@ -178,6 +179,7 @@ export default function ProductListPage() {
           pagination={false}
           scroll={{ x: "max-content", y: "calc(100vh - 280px)" }}
         />
+        <UrlPagination data={data} />
       </Card>
     </div>
   );

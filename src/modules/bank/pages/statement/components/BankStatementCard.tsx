@@ -1,3 +1,4 @@
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
 import { Button, Modal, Select, Table, Tag, Tooltip } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { ChevronDown, ChevronRight, Info, Trash2 } from "lucide-react";
@@ -234,7 +235,14 @@ function BankStatementCard({
       title: columnTitle("statementCounterparty"),
       dataIndex: "counterpartyName",
       width: 200,
-      render: (value) => stringifyValue(value),
+      render: (value, record) =>
+        record.counterpartyId && value ? (
+          <OpenRecordLink path={selectListEndpoints.counterpartiesSelectList} id={record.counterpartyId}>
+            {stringifyValue(value)}
+          </OpenRecordLink>
+        ) : (
+          stringifyValue(value)
+        ),
     },
     {
       title: columnTitle("counterpartyAccount"),

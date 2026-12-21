@@ -140,6 +140,11 @@
   --color-app-bg: var(--theme-bg-page);
 }
 
+/* the rem every Tailwind size counts from; 14px keeps the app compact, as 1C */
+html {
+  font-size: 14px;
+}
+
 html,
 body {
   min-height: 100%;
@@ -355,4 +360,16 @@ body {
 }
 .onec-excluded-row > td:last-child {
   border-right: 2px solid #ff4d4f !important;
+}
+
+/* AI chat: a report still being built */
+.ai-shimmer {
+  background: linear-gradient(90deg, var(--theme-bg-muted) 25%, var(--theme-bg-hover) 50%, var(--theme-bg-muted) 75%);
+  background-size: 200% 100%;
+  animation: ai-shimmer 1.4s linear infinite;
+}
+@keyframes ai-shimmer {
+  to {
+    background-position: -200% 0;
+  }
 }

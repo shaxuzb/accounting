@@ -1,6 +1,8 @@
 export interface CeoFigure {
   current: number;
   previous: number;
+  /** the same period a year ago */
+  yearAgo: number;
 }
 
 export interface CeoProfitAndLoss {
@@ -46,6 +48,10 @@ export interface CeoDashboard {
   expenses: CeoFigure;
   receivables: CeoFigure;
   payables: CeoFigure;
+  /** money + short-term investments + customers' debt + inventories */
+  workingCapital: CeoFigure;
+  /** the money at the end of each of the last seven days */
+  cashDays: Array<{ date: string; balance: number }>;
   profitAndLoss: CeoProfitAndLoss;
   months: CeoMonth[];
   cashFlow: { opening: number; inflow: number; outflow: number; closing: number };
@@ -90,4 +96,45 @@ export interface HealthOverview {
   taxRegimeName: string | null;
   vatPayer: boolean;
   areas: Array<{ code: HealthArea; status: "OK" | HealthSeverity; count: number }>;
+}
+
+/** How the books are kept (GET /dashboard/accounting-work). */
+export interface AccountingWork {
+  enteredThrough: string | null;
+  daysBehind: number | null;
+  drafts: number;
+  oldestDraft: string | null;
+  openMonths: number;
+  firstOpenMonth: string | null;
+  lastClosedMonth: string | null;
+  entered: number;
+  enteredLate: number;
+  averageDelayDays: number | null;
+  lateAfterDays: number;
+  issuesOpen: number;
+  issuesFound: number;
+  issuesResolved: number;
+  oldestIssue: string | null;
+  keptInOneC: boolean;
+  oneCLastReadAt: string | null;
+  oneCDocuments: number;
+}
+
+export interface AccountingWorker {
+  userId: number;
+  name: string;
+  roleName: string | null;
+  lastSeenAt: string | null;
+  workedMinutes: number;
+  entered: number;
+  enteredLate: number;
+  posted: number;
+  edited: number;
+  cancelled: number;
+}
+
+export interface AccountingWorkers {
+  users: AccountingWorker[];
+  /** the period's documents by 1C «Ответственный»; null — 1C names nobody */
+  oneC: Array<{ name: string | null; documents: number; lastDocument: string | null }>;
 }

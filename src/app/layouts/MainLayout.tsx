@@ -10,6 +10,8 @@ import { motion } from "motion/react";
 import { usePageScrollRestore } from "@/components/ui/scroll/usePageScrollRestore";
 import { useAppSelector } from "@/store/hooks";
 import RouteFallback from "@/app/router/RouteFallback";
+import AiChat from "@/components/ai/AiChat";
+import TableCellCopy from "@/components/table/TableCellCopy";
 
 const MainLayout = () => {
   const location = useLocation();
@@ -49,6 +51,10 @@ const MainLayout = () => {
       </div>
       {/* <SettingSystem ref={containerRef} /> */}
       <RecordHistoryDrawer />
+      {/* a click marks a table cell, Ctrl+C copies it (1C) */}
+      <TableCellCopy />
+      {/* the AI assistant, when the platform has a model */}
+      <AiChat />
     </motion.div>
   );
 };

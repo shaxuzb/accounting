@@ -123,3 +123,59 @@ export const bankStatementParserService = {
     return data;
   },
 };
+
+/**
+ * 1C «Создать не найденные»: a counterparty made from the statement gets, like in 1C, its bank account
+ * (the statement's account number and MFO) and a main contract of the payment's kind, so its rows import at once.
+ * Each part is made only when it can be: an MFO not in the bank list leaves the account for the row's «+».
+ */
+export const createStatementCounterpartyDetails = async (input: {
+  counterpartyId: number;
+  accountNumber: string;
+  mfo: string;
+  currencyId: number | null;
+  /** 1 — with a supplier (money paid out), 2 — with a buyer (money received). */
+  contractTypeId: number;
+  contractDate: string;
+  contractNumber: string;
+}): Promise<{ bankAccountId: number | null; contractId: number | null }> => {
+  let bankAccountId: number | null = null;
+  let contractId: number | null = null;
+  const digits = input.accountNumber.replace(/\D/g, "");
+  const mfo = input.mfo.replace(/\D/g, "");
+  if (digits.length === 20 && mfo.length === 5 && input.currencyId) {
+    try {
+      const { data: branch } = await $axiosPrivate.get<{ id?: number; bankId?: number }>("banks/branches", { params: { mfo } });
+      if (branch?.bankId) {
+        const { data } = await $axiosPrivate.post<{ id?: number } | number>("counterparty-bank-accounts", {
+          counterpartyId: input.counterpartyId,
+          bankId: branch.bankId,
+          bankBranchId: branch.id ?? null,
+          accountNumber: digits,
+          currencyId: input.currencyId,
+          isMain: true,
+        });
+        bankAccountId = typeof data === "number" ? data : (data?.id ?? null);
+      }
+    } catch {
+      bankAccountId = null;
+    }
+  }
+  try {
+    const { data } = await $axiosPrivate.post<{ id?: number } | number>("contracts", {
+      counterpartyId: input.counterpartyId,
+      contractTypeId: input.contractTypeId,
+      contractNumber: input.contractNumber,
+      currencyId: input.currencyId,
+      contractDate: input.contractDate,
+      startDate: input.contractDate,
+      isDefault: true,
+      priceIncludesVat: true,
+      isTaxAgentVat: false,
+    });
+    contractId = typeof data === "number" ? data : (data?.id ?? null);
+  } catch {
+    contractId = null;
+  }
+  return { bankAccountId, contractId };
+};

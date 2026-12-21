@@ -98,12 +98,14 @@ export default function SaleServiceLines({ lines, onChange, vatPayer = true, dis
             dataIndex: "vatRateId",
             width: 140,
             render: (value: number | null, line: SaleServiceLine) => {
-              const benefit = line.productId ? vatBenefits?.get(line.productId) : undefined;
+              // named where the line's rate is the benefit's; the rate stays the user's to change (as in 1C)
+              const found = line.productId ? vatBenefits?.get(line.productId) : undefined;
+              const benefit = found && found.vatRateId === value ? found : undefined;
               return (
                 <div className="flex flex-col gap-1">
                   <Select
                     className="w-full"
-                    disabled={disabled || Boolean(benefit)}
+                    disabled={disabled}
                     value={value ?? undefined}
                     options={vatRates.map((rate) => ({ value: rate.id, label: rate.name }))}
                     onChange={(id: number) => update(line.rowKey, { vatRateId: id })}

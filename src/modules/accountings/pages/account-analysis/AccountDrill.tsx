@@ -37,11 +37,15 @@ export interface AccountDrillProps {
   /** The turnover cell opened: its side only. */
   initialSide?: DrillSide | null;
   initialTab?: DrillTab;
+  /** The entries against this account only (a cell of the chess sheet, a row of the account analysis). */
+  initialCorr?: { id: number; number: string } | null;
+  /** The entries of one value of the analytics only (a row of the balance by analytics). */
+  initialSubkonto?: SubkontoFilter | null;
   /** Opens another account's analysis (a correspondent account). */
   onOpenAccount: (accountId: number, label: string) => void;
 }
 
-interface SubkontoFilter {
+export interface SubkontoFilter {
   typeId: number;
   entityId: number | null;
   label: string;
@@ -57,19 +61,20 @@ const money = (value: number | null | undefined) => (value ? numberSpacing(value
  * account (where the debit came from, where the credit went), the balances by analytics and
  * month by month. Every row narrows the entries; a correspondent account opens its own analysis.
  */
-export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide = null, initialTab = "entries", onOpenAccount }: AccountDrillProps) {
+export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide = null, initialTab = "entries", initialCorr = null, initialSubkonto = null, onOpenAccount }: AccountDrillProps) {
   const { t } = useTranslation();
   const from = dateFrom || ALL_TIME_FROM;
   const to = dateTo || ALL_TIME_TO;
   const [tab, setTab] = useState<DrillTab>(initialTab);
   const [side, setSide] = useState<DrillSide | null>(initialSide);
-  const [corr, setCorr] = useState<{ id: number; number: string } | null>(null);
-  const [subkonto, setSubkonto] = useState<SubkontoFilter | null>(null);
+  const [corr, setCorr] = useState<{ id: number; number: string } | null>(initialCorr);
+  const [subkonto, setSubkonto] = useState<SubkontoFilter | null>(initialSubkonto);
   const [month, setMonth] = useState<{ from: string; to: string; label: string } | null>(null);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [subkontoTypeId, setSubkontoTypeId] = useState<number | null>(null);
   const [showReversals, setShowReversals] = useState(false);
+  const [byDay, setByDay] = useState(false);
 
   const period = { dateFrom: month?.from ?? from, dateTo: month?.to ?? to };
   const ledgerParams = {
@@ -90,7 +95,7 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
   const types = useAccountSubkontoTypes(accountId);
   const activeType = subkontoTypeId ?? types.data?.[0]?.id ?? null;
   const balance = useSubkontoBalance({ accountId, subkontoTypeId: activeType, dateFrom: from, dateTo: to }, tab === "subkonto");
-  const periods = useAccountPeriods({ accountId, dateFrom: from, dateTo: to }, tab === "months");
+  const periods = useAccountPeriods({ accountId, dateFrom: from, dateTo: to, byDay: byDay || undefined }, tab === "months");
 
   const total = analysis.data?.total;
   const accountTitle = analysis.data ? `${analysis.data.accountNumber} ${analysis.data.accountName}` : (ledger.data ? `${ledger.data.accountCode} ${ledger.data.accountName}` : "");
@@ -237,8 +242,32 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
           },
           {
             key: "months",
-            label: t("app.accountDrill.byMonths"),
+            label: t("app.accountDrill.byPeriods"),
             children: (
+              <div className="space-y-2">
+              <Segmented
+                value={byDay ? "day" : "month"}
+                onChange={(value) => setByDay(value === "day")}
+                options={[
+                  { value: "month", label: t("app.accountDrill.byMonths") },
+                  { value: "day", label: t("app.accountDrill.byDays") },
+                ]}
+              />
+              {byDay ? (
+                <BalanceTable<{ date: string; balance: AnalyticBalance }>
+                  rows={periods.data?.days ?? []}
+                  total={periods.data?.total}
+                  loading={periods.isFetching}
+                  rowKey={(row) => row.date}
+                  nameTitle={t("app.analyticReports.date")}
+                  name={(row) => dayjs(row.date).format("DD.MM.YYYY")}
+                  get={(row) => row.balance}
+                  onRow={(row) => {
+                    const day = dayjs(row.date);
+                    showEntries({ month: { from: day.format("YYYY-MM-DD"), to: day.format("YYYY-MM-DD"), label: day.format("DD.MM.YYYY") } });
+                  }}
+                />
+              ) : (
               <BalanceTable<{ year: number; month: number; balance: AnalyticBalance }>
                 rows={periods.data?.months ?? []}
                 total={periods.data?.total}
@@ -259,6 +288,8 @@ export default function AccountDrill({ accountId, dateFrom, dateTo, initialSide 
                   });
                 }}
               />
+              )}
+              </div>
             ),
           },
         ]}

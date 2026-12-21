@@ -77,6 +77,9 @@ const toGroupFields = (form: ProductTypeForm) => ({
 // xatosi chiqadi.
 const optionalText = (value?: string | null) => value?.trim() || null;
 
+/** cmn_vat_rate «no_vat» (1C «Без НДС»). */
+export const NO_VAT_RATE_ID = 5;
+
 const toLinePayload = (p: ProductItem, isService: boolean) => ({
   code: optionalText(p.code),
   sku: optionalText(p.sku),
@@ -95,6 +98,8 @@ const toLinePayload = (p: ProductItem, isService: boolean) => ({
   isPurchased: Boolean(p.isPurchased),
   productGroupId: p.productGroupId ?? null,
   defaultVatRateId: p.defaultVatRateId ?? null,
+  // as in 1C, the benefit is for a product sold without VAT
+  vatBenefitCodeId: p.defaultVatRateId === NO_VAT_RATE_ID ? (p.vatBenefitCodeId ?? null) : null,
   minStock: p.minStock ?? null,
 });
 

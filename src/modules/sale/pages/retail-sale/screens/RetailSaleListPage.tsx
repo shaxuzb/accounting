@@ -86,7 +86,7 @@ export default function RetailSaleListPage() {
       align: "center",
       width: 110,
       render: (_, record) => (
-        <AccountingEntriesButton
+        <AccountingEntriesButton withStructure={false}
           documentTypeId={retailSaleAccountingEntriesReportDocumentTypeId}
           documentId={record.id}
           statusId={record.statusId}

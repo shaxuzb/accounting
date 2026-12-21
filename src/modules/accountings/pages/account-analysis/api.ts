@@ -70,6 +70,8 @@ export interface AccountPeriods {
   dateFrom: string;
   dateTo: string;
   months: { year: number; month: number; balance: AnalyticBalance }[];
+  /** The days with a movement, when asked by day. */
+  days?: { date: string; balance: AnalyticBalance }[];
   total: AnalyticBalance;
 }
 
@@ -81,7 +83,7 @@ export const useDrillLedger = (params: DrillLedgerParams, enabled = true) =>
     placeholderData: keepPreviousData,
   });
 
-export const useAccountPeriods = (params: { accountId: number; dateFrom: string; dateTo: string }, enabled = true) =>
+export const useAccountPeriods = (params: { accountId: number; dateFrom: string; dateTo: string; byDay?: boolean }, enabled = true) =>
   useQuery({
     queryKey: ["account-drill", "periods", params],
     queryFn: () => getJson<AccountPeriods>("/reports/analytic/account-periods", params),

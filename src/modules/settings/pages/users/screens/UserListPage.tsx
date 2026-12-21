@@ -21,6 +21,7 @@ import { Plus, RefreshCw } from "lucide-react";
 import PermissionCard from "@/components/ui/card/PermissionCard";
 import type { Users } from "../types/type";
 import { useSearchParams } from "react-router";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 function UserListPage() {
   const { t } = useTranslation();
@@ -117,11 +118,12 @@ function UserListPage() {
           columns={columns}
           scroll={{
             x: "max-content",
-            y: "calc(100vh - 200px)",
+            y: "calc(100vh - 250px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [])}
+          dataSource={generateKeyTable(data?.items ?? [], null, data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
       <UserAddEditPage
         open={isCrudModalOpen}

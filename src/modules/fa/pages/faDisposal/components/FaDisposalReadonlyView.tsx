@@ -23,6 +23,8 @@ import { useAppSelector } from "@/store/hooks";
 import { customDate, numberSpacing } from "@/utils/utils";
 import type { FaDisposalLineItem, FaDisposalResponse } from "../types/type";
 import useFaDisposalLookups from "./useFaDisposalLookups";
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 
 interface DisposalReadonlyRow {
   key: string;
@@ -328,8 +330,17 @@ export default function FaDisposalReadonlyView({
                 {t(isLeaseOut ? "fa.fields.lessee" : "fa.fields.buyer")}
               </div>
               <div className="mt-0.5 text-sm font-semibold text-text">
-                {record.counterpartyName}
-                {record.contractNumber ? ` · ${record.contractNumber}` : ""}
+                <OpenRecordLink path={selectListEndpoints.counterpartiesSelectList} id={record.counterpartyId}>
+                  {record.counterpartyName}
+                </OpenRecordLink>
+                {record.contractNumber && (
+                  <>
+                    {" · "}
+                    <OpenRecordLink path={selectListEndpoints.contractsSelectList} id={record.contractId}>
+                      {record.contractNumber}
+                    </OpenRecordLink>
+                  </>
+                )}
               </div>
             </div>
           )}

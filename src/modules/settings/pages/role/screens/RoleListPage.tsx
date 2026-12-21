@@ -13,6 +13,7 @@ import { stateStatus } from "@/utils/helpers/statusHelper";
 import Card from "@/components/ui/card/Card";
 import PermissionCard from "@/components/ui/card/PermissionCard";
 import SearchFilter from "@/components/ui/filters/SearchFilter";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 
 
@@ -107,9 +108,10 @@ export default function RoleListPage() {
             x: "max-content",
             y: "calc(100vh - 350px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
     </div>
   );

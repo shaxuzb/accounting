@@ -63,6 +63,11 @@ export interface TaskSummary {
     date: ApiDate | null;
     status: string;
     isOverdue: boolean;
+    code: string;
+    periodFrom: ApiDate | null;
+    periodTo: ApiDate | null;
+    article: string;
+    conditional: boolean;
   }>;
 }
 

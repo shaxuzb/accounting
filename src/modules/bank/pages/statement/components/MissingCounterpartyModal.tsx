@@ -248,8 +248,10 @@ export default function MissingCounterpartyModal({
     enableReinitialize: true,
     onSubmit: async (values, helpers) => {
       const rows = Object.values(values.rows);
+      // 1C «Создать не найденные»: the card is made from the statement alone (name, INN, account);
+      // phone and address are filled later, and only a phone that was typed is checked
       const hasInvalidPhone = rows.some(
-        (row) => !hasFormattedPhoneValue.test(row.phoneNumber),
+        (row) => row.phoneNumber.trim() !== "" && !hasFormattedPhoneValue.test(row.phoneNumber),
       );
 
       if (hasInvalidPhone) {
@@ -257,16 +259,7 @@ export default function MissingCounterpartyModal({
         return;
       }
 
-      const hasEmpty = rows.some(
-        (row) =>
-          !row.shortName.trim() ||
-          !row.fullName.trim() ||
-          !row.inn.trim() ||
-          !row.phoneNumber.trim() ||
-          !row.regionId ||
-          !row.districtId ||
-          !row.address.trim(),
-      );
+      const hasEmpty = rows.some((row) => !row.shortName.trim());
 
       if (hasEmpty) {
         toast.error(t("app.missingCounterparty.requiredData"));
@@ -279,13 +272,13 @@ export default function MissingCounterpartyModal({
           counterparties: rows.map((row) => ({
             isVatPayer: row.isVatPayer,
             shortName: row.shortName.trim(),
-            fullName: row.fullName.trim(),
-            inn: row.inn.trim(),
-            phoneNumber: buildApiPhoneValue(row.phoneNumber),
-            email: row.email.trim(),
-            regionId: Number(row.regionId),
-            districtId: Number(row.districtId),
-            address: row.address.trim(),
+            fullName: row.fullName.trim() || row.shortName.trim(),
+            inn: row.inn.trim() || null,
+            phoneNumber: row.phoneNumber.trim() ? buildApiPhoneValue(row.phoneNumber) : null,
+            email: row.email.trim() || null,
+            regionId: row.regionId ? Number(row.regionId) : null,
+            districtId: row.districtId ? Number(row.districtId) : null,
+            address: row.address.trim() || null,
           })),
         };
 

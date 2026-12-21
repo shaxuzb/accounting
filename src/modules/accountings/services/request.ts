@@ -23,3 +23,12 @@ export const postJson = async <T = unknown>(url: string, body?: unknown) => {
   const { data } = await $axiosPrivate.post<T>(url, body);
   return data;
 };
+
+export const putJson = async <T = unknown>(url: string, body?: unknown) => {
+  const { data } = await $axiosPrivate.put<T>(url, body);
+  return data;
+};
+
+export const deleteJson = async (url: string) => {
+  await $axiosPrivate.delete(url);
+};

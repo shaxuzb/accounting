@@ -108,7 +108,7 @@ export default function AccrualListPage() {
         title: t("bank.fields.accountingEntries"),
         align: "center",
         render: (_, record) => (
-          <AccountingEntriesButton
+          <AccountingEntriesButton withStructure={false}
             documentTypeId={26}
             documentId={record.id}
             statusId={record.statusId}

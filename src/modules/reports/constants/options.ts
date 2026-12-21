@@ -20,9 +20,3 @@ export const cashOperationTypeOptions: readonly SelectFilterOption[] = [
   { value: 2, label: "reports.filters.directionOut" },
   { value: 3, label: "reports.filters.transfer" },
 ];
-
-/** Kontragent registridagi harakat turlari. */
-export const counterpartyOperationTypeOptions: readonly SelectFilterOption[] = [
-  { value: 4, label: "reports.filters.debtIncrease" },
-  { value: 5, label: "reports.filters.debtDecrease" },
-];

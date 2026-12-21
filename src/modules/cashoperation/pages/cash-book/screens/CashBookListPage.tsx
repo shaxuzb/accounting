@@ -8,6 +8,7 @@ import SearchFilter from "@/components/ui/filters/SearchFilter";
 import { customDate, generateKeyTable } from "@/utils/utils";
 import { useGetCashBookCashBoxes } from "../hooks";
 import type { CashBookCashBox } from "../types/type";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function CashBookListPage() {
   const { t } = useTranslation();
@@ -63,10 +64,11 @@ export default function CashBookListPage() {
         <Table<CashBookCashBox>
           loading={isLoading || isFetching}
           columns={columns}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
-          scroll={{ x: "max-content", y: "calc(100vh - 220px)" }}
+          scroll={{ x: "max-content", y: "calc(100vh - 250px)" }}
         />
+        <UrlPagination data={data} />
       </Card>
     </div>
   );

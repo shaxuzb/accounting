@@ -1,3 +1,5 @@
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 import { useTranslation } from "react-i18next";
 import CashReadonlyLayout from "./CashReadonlyLayout";
 import type { PaymentAcceptancePointOperation } from "../pages/payment-acceptance-point-operation/types/type";
@@ -39,11 +41,19 @@ export default function PaymentAcceptancePointOperationReadonlyDetailsCard({
         },
         {
           label: t("bank.fields.counterparty"),
-          value: record.counterpartyName,
+          value: record.counterpartyName ? (
+            <OpenRecordLink path={selectListEndpoints.counterpartiesSelectList} id={record.counterpartyId}>
+              {record.counterpartyName}
+            </OpenRecordLink>
+          ) : null,
         },
         {
           label: t("bank.fields.contract"),
-          value: record.contractNumber,
+          value: record.contractNumber ? (
+            <OpenRecordLink path={selectListEndpoints.contractsSelectList} id={record.contractId}>
+              {record.contractNumber}
+            </OpenRecordLink>
+          ) : null,
         },
         {
           label: t("cash.paymentAcceptancePointOperation.commission"),

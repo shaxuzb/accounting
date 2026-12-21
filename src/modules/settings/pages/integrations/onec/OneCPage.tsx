@@ -368,7 +368,7 @@ function ConnectionRuns({ connection }: { connection: OneCConnection }) {
             </Button>
           )}
           {["QUEUED", "EXTRACTING", "RECEIVED", "ANALYZING", "PREVIEW", "IMPORT_QUEUED"].includes(run.status) && (
-            <Popconfirm title={t(`${T}.runs.cancelConfirm`)} onConfirm={() => cancelRun.mutate(run.id)}>
+            <Popconfirm title={t(`${T}.runs.cancelConfirm`)} okText={t("app.common.yes")} cancelText={t("app.common.no")} onConfirm={() => cancelRun.mutate(run.id)}>
               <Button size="small" danger>
                 {t(`${T}.runs.cancel`)}
               </Button>
@@ -607,7 +607,8 @@ export default function OneCPage() {
       </div>
 
       <div className="flex items-center gap-2">
-        {!live && (
+        {/* only once the list is known to have none: a failed load is not «no connection» */}
+        {connections.data && !live && (
           <Button type="primary" icon={<Plus className="size-4" />} loading={createConnection.isPending} onClick={create}>
             {t(`${T}.connection.create`)}
           </Button>
@@ -622,7 +623,11 @@ export default function OneCPage() {
         columns={columns}
         dataSource={connections.data ?? []}
         pagination={false}
-        locale={{ emptyText: t(`${T}.connection.empty`) }}
+        locale={{
+          emptyText: connections.isError
+            ? errorText(connections.error, t(`${T}.error`))
+            : t(`${T}.connection.empty`),
+        }}
         expandable={{
           expandedRowKeys: expanded,
           onExpandedRowsChange: (keys) => setExpanded(keys as number[]),

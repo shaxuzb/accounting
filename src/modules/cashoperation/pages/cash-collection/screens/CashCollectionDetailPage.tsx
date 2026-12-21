@@ -1,3 +1,5 @@
+import { ReceiptText } from "lucide-react";
+import AccountingEntriesButton from "@/modules/accounting/components/AccountingEntriesButton";
 import { useState } from "react";
 import { Button, Col, Form, Modal, Row, Spin } from "antd";
 import { Calendar, CheckCircle2, CircleX, Save } from "lucide-react";
@@ -253,6 +255,9 @@ export default function CashCollectionDetailPage({
         </Col>
       </Row>
       {withActions && <div className="flex justify-end gap-2">
+        {!isCreate && record && <AccountingEntriesButton documentTypeId={24} documentId={record.id} statusId={record.statusId} icon={<ReceiptText className="size-4" />}>
+              {t("documentContext.entries")}
+            </AccountingEntriesButton>}
         <Button onClick={close}>{t("common.cancel")}</Button>
         {isDraft && (
           <Button

@@ -209,6 +209,11 @@ export const menuPermissions: MainMenu = {
           linkData: { path: "customs-declarations", title: "customs.title" },
         },
         {
+          // 1C keeps «Акт сверки» in both «Покупка» and «Продажа»; it reads the ledger, as the analytic reports do
+          code: accountingReportPermissions.accountTurnover,
+          linkData: { path: "reconciliation-act", title: "app.menu.reconciliationAct" },
+        },
+        {
           code: "POWER_OF_ATTORNEY_VIEW",
           linkData: { path: "powers-of-attorney", title: "powerOfAttorney.title" },
         },
@@ -536,6 +541,10 @@ export const menuPermissions: MainMenu = {
       },
       items: [
         {
+          code: accountingReportPermissions.accountTurnover,
+          linkData: { path: "manager", title: "reports.pages.manager" },
+        },
+        {
           code: operationalReportPermissions.sales.view,
           linkData: { path: "sales", title: "reports.pages.sales" },
         },
@@ -663,6 +672,13 @@ export const menuPermissions: MainMenu = {
             title: "fa.entities.depreciation",
           },
         },
+        {
+          code: faAssetPermissions.view,
+          linkData: {
+            path: "reports",
+            title: "faReports.title",
+          },
+        },
       ],
     },
 
@@ -693,6 +709,11 @@ export const menuPermissions: MainMenu = {
             path: "retail-sale",
             title: "app.menu.retailSales",
           },
+        },
+        {
+          // 1C keeps «Акт сверки» in both «Покупка» and «Продажа»; it reads the ledger, as the analytic reports do
+          code: accountingReportPermissions.accountTurnover,
+          linkData: { path: "reconciliation-act", title: "app.menu.reconciliationAct" },
         },
         {
           code: "RETURN_DOC_VIEW",
@@ -770,6 +791,22 @@ export const menuPermissions: MainMenu = {
             title: "hr.staff.title",
           },
         },
+        {
+          code: hrEmployeePermissions.view,
+          iconName: <ReceiptText className="size-4" />,
+          linkData: {
+            path: "roster",
+            title: "hr.roster.title",
+          },
+        },
+        {
+          code: hrEmployeePermissions.view,
+          iconName: <ReceiptText className="size-4" />,
+          linkData: {
+            path: "changes",
+            title: "hr.changes.title",
+          },
+        },
       ],
     },
     {
@@ -815,6 +852,27 @@ export const menuPermissions: MainMenu = {
           linkData: {
             path: "reports/register",
             title: "payroll.reports.registerTitle",
+          },
+        },
+        {
+          code: payrollReportPermissions.view,
+          linkData: {
+            path: "reports/summary",
+            title: "payroll.summary.title",
+          },
+        },
+        {
+          code: payrollReportPermissions.view,
+          linkData: {
+            path: "reports/debt",
+            title: "payroll.debt.title",
+          },
+        },
+        {
+          code: payrollReportPermissions.view,
+          linkData: {
+            path: "reports/deposit-book",
+            title: "payroll.depositBook.title",
           },
         },
         {
@@ -963,6 +1021,15 @@ export const menuPermissions: MainMenu = {
         title: "settings.entities.chartAccounts",
         // img: role,
         description: "settings.descriptions.chartAccounts",
+      },
+    },
+    {
+      code: "CHART_ACCOUNT_VIEW",
+      iconName: <ListTree className="size-5" />,
+      linkData: {
+        path: "analytic-items",
+        title: "analyticItems.title",
+        description: "analyticItems.description",
       },
     },
     {

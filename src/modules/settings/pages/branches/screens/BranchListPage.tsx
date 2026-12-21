@@ -15,6 +15,7 @@ import BranchAddEditPage from "./BranchAddEditPage";
 import type { Branches } from "../types/type";
 import { useGetListBranches } from "../hooks";
 import { branchesPermissions } from "../constants/permissions";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function BranchListPage() {
   const { t } = useTranslation();
@@ -121,9 +122,10 @@ export default function BranchListPage() {
             x: "max-content",
             y: "calc(100vh - 350px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
        <BranchAddEditPage
          open={isAddOpen}

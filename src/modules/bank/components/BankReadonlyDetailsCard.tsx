@@ -12,8 +12,11 @@ import {
   DocumentSummary,
   DocumentSummaryItem,
 } from "@/components/ui/card/DocumentSummary";
-import { customDate, numberSpacing } from "@/utils/utils";
+import { contractLabel, customDate, numberSpacing } from "@/utils/utils";
+import { useMoneyOperationKinds } from "@/shared/moneyOperationKinds";
 import type { BankOperationData } from "../pages/statement/types/type";
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 
 interface BankReadonlyDetailsCardProps {
   record: BankOperationData;
@@ -78,6 +81,12 @@ export default function BankReadonlyDetailsCard({
     t("bank.operation.income"),
     t("bank.operation.expense"),
   );
+  const lang = useAppSelector((state) => state.lang.lang);
+  // 1C «Вид операции»: «Chiqim · Yetkazib beruvchiga to'lov», not only in or out
+  const { data: kinds } = useMoneyOperationKinds("bank", record.directionId === 1 ? 1 : record.directionId === -1 ? 2 : null);
+  const kindName = kinds?.find((kind) => kind.id === record.operationKindId)?.name;
+  const operationTitle = kindName ? `${operationType} · ${kindName}` : operationType;
+  const contractText = contractLabel(record.contractNumber, record.contractDate, lang) ?? record.contractName;
   const amount =
     `${numberSpacing(record.amount)} ${record.currencyName ?? ""}`.trim();
 
@@ -116,7 +125,7 @@ export default function BankReadonlyDetailsCard({
         title={t("bank.readonlySections.general")}
         columns="md:grid-cols-2 xl:grid-cols-5"
         items={[
-          { label: t("bank.fields.operationType"), value: operationType },
+          { label: t("bank.fields.operationType"), value: operationTitle },
           {
             label: t("bank.fields.bankDocumentNumber"),
             value: record.bankDocumentNumber,
@@ -128,7 +137,11 @@ export default function BankReadonlyDetailsCard({
           },
           {
             label: t("bank.fields.bankAccount"),
-            value: record.bankAccountName,
+            value: record.bankAccountName && (
+              <OpenRecordLink path={selectListEndpoints.orgBankAccountsSelectList} id={record.bankAccountId}>
+                {record.bankAccountName}
+              </OpenRecordLink>
+            ),
           },
           {
             label: t("bank.fields.bankChartAccount"),
@@ -140,17 +153,29 @@ export default function BankReadonlyDetailsCard({
           },
           {
             label: t("bank.fields.counterparty"),
-            value: record.counterpartyName,
+            value: record.counterpartyName ? (
+              <OpenRecordLink path={selectListEndpoints.counterpartiesSelectList} id={record.counterpartyId}>
+                {record.counterpartyName}
+              </OpenRecordLink>
+            ) : (
+              record.payeeName
+            ),
           },
           {
             label: t("bank.fields.counterpartyBankAccount"),
-            value:
-              record.counterpartyBankAccountName ??
-              record.counterpartyBankAccountNumber,
+            value: (record.counterpartyBankAccountName ?? record.counterpartyBankAccountNumber) && (
+              <OpenRecordLink path={selectListEndpoints.counterPartyBankAccounts} id={record.counterpartyBankAccountId}>
+                {record.counterpartyBankAccountName ?? record.counterpartyBankAccountNumber}
+              </OpenRecordLink>
+            ),
           },
           {
             label: t("bank.fields.contract"),
-            value: record.contractName ?? record.contractNumber,
+            value: contractText && (
+              <OpenRecordLink path={selectListEndpoints.contractsSelectList} id={record.contractId}>
+                {contractText}
+              </OpenRecordLink>
+            ),
           },
         ]}
       />
@@ -190,7 +215,7 @@ export default function BankReadonlyDetailsCard({
           },
           {
             label: t("bank.fields.contract"),
-            value: record.contractName ?? record.contractNumber,
+            value: contractText,
           },
         ]}
       /> */}

@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useFormik } from "formik";
+import { useSearchParams } from "react-router";
 import { BookOpenText, Repeat2, Scale } from "lucide-react";
 import {
   usePersistedState,
@@ -25,6 +27,13 @@ export default function TrialBalancePage() {
     { includeZeroBalance: false },
     { debounceMs: 0 },
   );
+  // ?dateFrom=2025-12-01&dateTo=2025-12-31 (a dashboard finding): the period it speaks of
+  const [searchParams] = useSearchParams();
+  const linkFrom = searchParams.get("dateFrom");
+  const linkTo = searchParams.get("dateTo");
+  useEffect(() => {
+    if (linkFrom && linkTo) setFilters((current) => ({ ...current, dateFrom: linkFrom, dateTo: linkTo }));
+  }, [linkFrom, linkTo, setFilters]);
   const query = useGetTrialBalance(filters);
   const formik = useFormik<TrialBalanceQuery>({
     initialValues: { ...initialValues, ...filters },

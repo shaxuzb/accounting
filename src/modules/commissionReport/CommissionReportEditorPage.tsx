@@ -1,3 +1,5 @@
+import { ReceiptText } from "lucide-react";
+import AccountingEntriesButton from "@/modules/accounting/components/AccountingEntriesButton";
 import { useMemo, useState } from "react";
 import { Alert, Button, DatePicker, Descriptions, Form, Input, InputNumber, Popconfirm, Radio, Select, Space, Table } from "antd";
 import type { TableColumnsType } from "antd";
@@ -137,6 +139,9 @@ function CommissionReportEditor({ kind, id, data }: { kind: CommissionReportKind
           {doc && <CommissionReportStatusTag statusId={doc.statusId} />}
         </Space>
         <Space wrap>
+          {doc && <AccountingEntriesButton documentTypeId={47} documentId={doc.id} statusId={doc.statusId} icon={<ReceiptText className="size-4" />}>
+              {t("documentContext.entries")}
+            </AccountingEntriesButton>}
           {canEdit && (
             <>
               <Button icon={<Save className="size-4" />} loading={save.isPending} onClick={() => void onSave(false)}>

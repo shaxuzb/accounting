@@ -1,4 +1,5 @@
 import { Button, Space, Table } from "antd";
+import SectionDesktop from "@/components/section-desktop/SectionDesktop";
 import type { TableColumnType, TableColumnsType } from "antd";
 import { Plus, ReceiptText, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -15,6 +16,7 @@ import { useGetCashDocuments } from "../hooks";
 import type { CashDocument } from "../types/type";
 import { getCashDocumentLabels, resolveCashDocumentKind } from "../utils/kind";
 import AccountingEntriesButton from "@/modules/accounting/components/AccountingEntriesButton";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function CashDocumentListPage() {
   const { t } = useTranslation();
@@ -52,7 +54,7 @@ export default function CashDocumentListPage() {
       title: t("app.routes.accountingEntries"),
       align: "center",
       render: (_, record) => (
-        <AccountingEntriesButton
+        <AccountingEntriesButton withStructure={false}
           documentTypeId={4}
           documentId={record.id}
           statusId={record.statusId}
@@ -149,11 +151,13 @@ export default function CashDocumentListPage() {
         <Table<CashDocument>
           loading={isLoading || isFetching}
           columns={tableColumns}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
-          scroll={{ x: "max-content", y: "calc(100vh - 220px)" }}
+          scroll={{ x: "max-content", y: "calc(100vh - 250px)" }}
         />
+        <UrlPagination data={data} />
       </Card>
+      <SectionDesktop section="cash" />
     </div>
   );
 }

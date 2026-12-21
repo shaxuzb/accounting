@@ -53,7 +53,8 @@ export default function AccountingReportSectionCard<T extends object>({
 }: Props<T>) {
   const { t } = useTranslation();
   return (
-    <Card className="overflow-hidden border border-border shadow-sm">
+    // clip, not hidden: a hidden box would keep the sticky titles from staying in view
+    <Card className="overflow-clip border border-border shadow-sm">
       <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-l-4 border-border px-4 py-3 ${headerToneClass[tone]}`}>
         <div>
           <div className="text-base font-semibold text-text">{title}</div>
@@ -89,6 +90,8 @@ export default function AccountingReportSectionCard<T extends object>({
           emptyText: <Empty description={emptyText ?? t("app.common.noData")} />,
         }}
         scroll={{ x: "max-content" }}
+        // the column titles stay at the top while the rows scroll under them
+        sticky={{ offsetHeader: 0 }}
       />
       {pagination && <ListPagination {...pagination} />}
     </Card>

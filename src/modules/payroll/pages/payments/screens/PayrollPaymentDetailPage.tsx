@@ -1,3 +1,5 @@
+import { ReceiptText } from "lucide-react";
+import AccountingEntriesButton from "@/modules/accounting/components/AccountingEntriesButton";
 import InputTextArea from "@/components/fields/InputTextArea";
 import DocumentAccountSelect from "@/components/fields/DocumentAccountSelect";
 import SelectCustom from "@/components/fields/SelectCustom";
@@ -510,6 +512,9 @@ export default function PayrollPaymentDetailPage() {
             )}
 
             <div className="flex flex-wrap justify-end gap-3">
+              {!isCreate && record && <AccountingEntriesButton documentTypeId={21} documentId={record.id} statusId={record.statusId} icon={<ReceiptText className="size-4" />}>
+              {t("documentContext.entries")}
+            </AccountingEntriesButton>}
               {!isCreate && record?.sourceType === "BANK" && (record.lines?.length ?? 0) > 0 && (
                 <Button
                   onClick={() => {

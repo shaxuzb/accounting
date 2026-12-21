@@ -11,10 +11,13 @@ import { stateStatus } from "@/utils/helpers/statusHelper";
 import Card from "@/components/ui/card/Card";
 import PermissionCard from "@/components/ui/card/PermissionCard";
 import SearchFilter from "@/components/ui/filters/SearchFilter";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import CounterpartyAddEditPage from "./CounterpartyAddEditPage";
 import { useGetListCounterparty } from "../hooks";
 import { counterpartyPermissions } from "../constants/permissions";
+import UrlPagination from "@/components/ui/table/UrlPagination";
+
+const CounterpartyCardModal = lazy(() => import("./CounterpartyCardModal"));
 
 export default function CounterpartyListPage() {
   const { t } = useTranslation();
@@ -41,6 +44,12 @@ export default function CounterpartyListPage() {
       title: t("settings.fields.shortName"),
       dataIndex: "shortName",
       minWidth: 160,
+    },
+    {
+      title: t("settings.fields.inn"),
+      dataIndex: "inn",
+      width: 140,
+      render: (_, record) => record.inn || record.pinfl || "—",
     },
     {
       title: t("settings.fields.status"),
@@ -113,20 +122,29 @@ export default function CounterpartyListPage() {
           columns={columns}
           scroll={{
             x: "max-content",
-            y: "calc(100vh - 200px)",
+            y: "calc(100vh - 270px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
-      <CounterpartyAddEditPage
-        open={isAddOpen}
-        onClose={() => {
-          setIsAddOpen(false);
-          setEditId(null);
-        }}
-        id={editId}
-      />
+      {/* a kept counterparty opens as its whole card (addresses, contracts, accounts, settlements), as in 1C */}
+      {editId ? (
+        <Suspense fallback={null}>
+          <CounterpartyCardModal
+            open={isAddOpen}
+            id={editId}
+            onClose={() => {
+              setIsAddOpen(false);
+              setEditId(null);
+              void refetch();
+            }}
+          />
+        </Suspense>
+      ) : (
+        <CounterpartyAddEditPage open={isAddOpen} onClose={() => setIsAddOpen(false)} id={null} />
+      )}
     </div>
   );
 }

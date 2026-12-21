@@ -1,4 +1,4 @@
-import { Alert, Button, Checkbox, Drawer, Empty, Input, Modal, Popconfirm, Select, Space, Switch, Table, Tabs, Tag, Tooltip } from "antd";
+import { Alert, Button, Checkbox, Drawer, Empty, Input, Modal, Popconfirm, Select, Space, Spin, Switch, Table, Tabs, Tag, Tooltip } from "antd";
 import type { TableColumnsType } from "antd";
 import { ArrowLeft, FolderPlus, Pencil, RotateCcw, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -700,7 +700,23 @@ export default function OneCPreviewPage() {
       : []),
   ];
 
-  if (!run.data) return <Card className="p-4">…</Card>;
+  if (!run.data)
+    return (
+      <Card className="p-4">
+        {run.isError ? (
+          <Alert
+            type="error"
+            showIcon
+            message={errorText(run.error, t(`${T}.error`))}
+            action={<Button size="small" onClick={() => void run.refetch()}>{t("common.refresh")}</Button>}
+          />
+        ) : (
+          <div className="flex justify-center p-8">
+            <Spin />
+          </div>
+        )}
+      </Card>
+    );
 
   return (
     <Card className="space-y-4 p-4">

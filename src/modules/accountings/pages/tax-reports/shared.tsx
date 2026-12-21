@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
 import * as XLSX from "xlsx";
 import { numberSpacing } from "@/utils/utils";
+import { taxReportTabs as tabs } from "@/app/navigation/pageTabs";
 import type { TaxForm, TaxFormHeader, TaxFormLine, TaxFormSheet } from "./api";
 
 export const taxAmount = (value: number | null | undefined) => {
@@ -14,15 +15,6 @@ export const taxAmount = (value: number | null | undefined) => {
   if (value === 0) return "—";
   return numberSpacing(value, undefined, true);
 };
-
-const tabs = [
-  { key: "vat-return", labelKey: "app.taxReports.vatReturn" },
-  { key: "vat-register", labelKey: "app.taxReports.vatRegister" },
-  { key: "turnover-tax", labelKey: "app.taxReports.turnoverTax" },
-  { key: "profit-tax", labelKey: "app.taxReports.profitTax" },
-  { key: "payroll-tax", labelKey: "app.taxReports.payrollTax" },
-  { key: "property-tax", labelKey: "app.taxReports.propertyTax" },
-];
 
 /** The tax reports section with its tabs. */
 export function TaxReportShell({ children }: { children: ReactNode }) {

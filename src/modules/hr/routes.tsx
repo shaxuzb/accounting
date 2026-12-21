@@ -11,6 +11,10 @@ import {
 } from "./constants/permissions";
 const HrAbsenceListPage = lazy(() => import("./pages/absences/screens/HrAbsenceListPage"));
 const HrVacationListPage = lazy(() => import("./pages/vacations/HrVacationListPage"));
+const HrEmployeeRosterPage = lazy(() => import("./pages/employees/HrEmployeeRosterPage"));
+const HrStaffChangesPage = lazy(() => import("./pages/employees/HrStaffChangesPage"));
+const EmployeeReferencePrintPage = lazy(() => import("./pages/employees/EmployeeReferencePrintPage"));
+const EmployeeCardPrintPage = lazy(() => import("./pages/employees/EmployeeCardPrintPage"));
 const HrStaffSchedulePage = lazy(() => import("./pages/staffSchedule/HrStaffSchedulePage"));
 import { payrollDocumentPermissions } from "@/modules/payroll/constants/permissions";
 const HrOrderDetailPage = lazy(() => import("./pages/orders").then((m) => ({ default: m.HrOrderDetailPage })));
@@ -53,6 +57,18 @@ export const hrRoutes: RouteObject = {
           ),
         },
         {
+          // 1C «Личная карточка» (T-2)
+          path: ":id/print",
+          handle: { title: "hr.card.title", showBack: true, backTo: ".." },
+          element: withPermission(<EmployeeCardPrintPage />, hrEmployeePermissions.view),
+        },
+        {
+          // 1C «Справка-объективка»
+          path: ":id/reference",
+          handle: { title: "hr.reference.print", showBack: true, backTo: ".." },
+          element: withPermission(<EmployeeReferencePrintPage />, hrEmployeePermissions.view),
+        },
+        {
           path: ":id",
           handle: {
             title: "hr.employees.detailTitle",
@@ -79,6 +95,18 @@ export const hrRoutes: RouteObject = {
       path: "vacations",
       handle: { title: "payroll.leave.vacations" },
       element: withPermission(<HrVacationListPage />, payrollDocumentPermissions.view),
+    },
+    {
+      // 1C «Списки работников»
+      path: "roster",
+      handle: { title: "hr.roster.title" },
+      element: withPermission(<HrEmployeeRosterPage />, hrEmployeePermissions.view),
+    },
+    {
+      // 1C «Свод по кадровым изменениям»
+      path: "changes",
+      handle: { title: "hr.changes.title" },
+      element: withPermission(<HrStaffChangesPage />, hrEmployeePermissions.view),
     },
     {
       // 1C «Штатное расписание»

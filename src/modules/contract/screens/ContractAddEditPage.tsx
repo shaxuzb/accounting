@@ -23,7 +23,8 @@ import { contractEndpoints } from "../constants/endpoints";
 import { contractPermissions } from "../constants/permissions";
 import ContractResponsiblePersonAddEditModal from "./ContractResponsiblePersonAddEditModal";
 import { usePriceTypes } from "@/modules/priceType/api";
-import { commissionTwinContractType } from "@/shared/constants/contractSelect";
+import { commissionTwinContractType, contractTypeIds } from "@/shared/constants/contractSelect";
+import TaxBenefitCodeSelect from "@/shared/taxBenefits/TaxBenefitCodeSelect";
 
 const createDefaultValues = (): ContractForm => ({
   organizationId: null,
@@ -41,6 +42,7 @@ const createDefaultValues = (): ContractForm => ({
   paymentTermDays: null,
   priceTypeId: null,
   isTaxAgentVat: false,
+  zeroVatBenefitCodeId: null,
   stateId: null,
 });
 
@@ -119,6 +121,7 @@ export default function ContractAddEditPage({
         priceTypeId: values.contractTypeId === 2 ? (values.priceTypeId ?? null) : null,
         // Tax Code 255: only what we buy from a foreign supplier
         isTaxAgentVat: values.contractTypeId === supplierContractTypeId && values.isTaxAgentVat,
+        zeroVatBenefitCodeId: values.zeroVatBenefitCodeId ?? null,
       };
       try {
         if (isEdit && editId) {
@@ -160,6 +163,7 @@ export default function ContractAddEditPage({
         paymentTermDays: Contract.paymentTermDays ?? null,
         priceTypeId: Contract.priceTypeId ?? null,
         isTaxAgentVat: Boolean(Contract.isTaxAgentVat),
+        zeroVatBenefitCodeId: Contract.zeroVatBenefitCodeId ?? null,
         stateId: Contract.stateId ?? null,
       });
     }
@@ -209,9 +213,14 @@ export default function ContractAddEditPage({
                 path={selectListEndpoints.contractTypeSelectList}
                 allowedIds={
                   contractTypeId
-                    ? [contractTypeId, commissionTwinContractType(contractTypeId)].filter(
-                        (value): value is number => Boolean(value),
-                      )
+                    ? [
+                        contractTypeId,
+                        commissionTwinContractType(contractTypeId),
+                        // 1C «Прочее» is kept in the suppliers' list; not offered from a document
+                        contractTypeId === contractTypeIds.supplier && !initialCounterpartyId
+                          ? contractTypeIds.other
+                          : undefined,
+                      ].filter((value): value is number => Boolean(value))
                     : undefined
                 }
                 getFirst
@@ -359,6 +368,14 @@ export default function ContractAddEditPage({
                 />
               </Col>
             )}
+            <Col span={24}>
+              <Form.Item label={t("taxBenefitCodes.contractField")} tooltip={t("taxBenefitCodes.contractHint")}>
+                <TaxBenefitCodeSelect
+                  value={formik.values.zeroVatBenefitCodeId ?? null}
+                  onChange={(id) => formik.setFieldValue("zeroVatBenefitCodeId", id)}
+                />
+              </Form.Item>
+            </Col>
             {formik.values.contractTypeId === supplierContractTypeId && (
               <Col span={24}>
                 <SwitchField

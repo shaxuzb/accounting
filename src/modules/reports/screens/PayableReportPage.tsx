@@ -1,18 +1,14 @@
 import { CounterpartyBalanceReport } from "../components";
-import { counterpartySettlementKind } from "../constants/endpoints";
 import { operationalReportPermissions } from "../constants/permissions";
 
-/**
- * Kreditor qarz: xarid hujjatlari bizning yetkazib beruvchiga qarzimizni
- * oshiradi (PurchaseCounterpartyRegisterService), to'lov kamaytiradi.
- */
+/** Kreditor qarz: 6000/6100 hisoblari, berilgan avanslar (4300) alohida. */
 export default function PayableReportPage() {
   return (
     <CounterpartyBalanceReport
       report="payable"
       exportPermission={operationalReportPermissions.payable.export}
-      settlementKindId={counterpartySettlementKind.supplier}
       balanceLabelKey="reports.fields.payableBalance"
+      advanceLabelKey="reports.fields.advancePaid"
       scopeNoteKey="reports.messages.payableScope"
     />
   );

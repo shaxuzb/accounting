@@ -21,7 +21,9 @@ export const errorHandlers = (err: unknown): void => {
     toast.error(
       details.length > 0
         ? details.slice(0, 5).join(" · ")
-        : err.response?.data?.detail || err.response?.data?.message || err.message,
+        : !err.response
+          ? i18n.t("error.noAnswer")
+          : err.response.data?.detail || err.response.data?.message || err.message,
       // a refusal is read, not glanced at: it stays longer than the default 4 s
       { duration: 8000 }
     );

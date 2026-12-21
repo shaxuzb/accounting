@@ -1,9 +1,10 @@
-import { Alert, Button, DatePicker, Empty, Segmented, Select, Spin, Switch, Table } from "antd";
+import { useEffect, useState } from "react";
+import { Alert, Button, DatePicker, Empty, Segmented, Select, Spin, Switch, Table, Tabs } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import dayjs, { type Dayjs } from "dayjs";
 import { FileSpreadsheet, Printer, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { documentRoute } from "@/shared/constants/documentRoutes";
 import ContractSelect from "@/components/fields/ContractSelect";
 import SelectCustom from "@/components/fields/SelectCustom";
@@ -23,18 +24,25 @@ import {
   useChessSheet,
   useGeneralLedger,
   useReconciliationAct,
+  useSubkontoAnalysis,
   useSubkontoBalance,
   useSubkontoCard,
+  useSubkontoKinds,
+  useSubkontoTurnovers,
   type AccountAnalysisRow,
   type AnalyticBalance,
+  type ChessSheet,
   type GeneralLedgerAccount,
-  type ReconciliationAct,
-  type ReconciliationActRow,
   type SubkontoBalanceRow,
   type SubkontoCardRow,
 } from "./api";
+import ReconciliationActSheet, { exportActSheet, printActSheet, type ActLanguage } from "./ReconciliationActSheet";
+import { REPORT_KINDS } from "@/app/navigation/pageTabs";
+import { useAccountPeriods } from "../account-analysis/api";
+import AccountDrillPanel, { type DrillTarget } from "../account-analysis/AccountDrillPanel";
+import { AccountDiagram, diagramPoints, DrillAmount, SubkontoAnalysisTable, SubkontoTurnoversTable, SummaryEntriesTable, type DiagramMetric } from "./MoreReports";
 
-type ReportKind = "subkonto-balance" | "account-analysis" | "subkonto-card" | "general-ledger" | "chess-sheet" | "reconciliation-act";
+type ReportKind = (typeof REPORT_KINDS)[number];
 
 interface State {
   report: ReportKind;
@@ -46,11 +54,21 @@ interface State {
   detailed: boolean;
   counterpartyId?: number | null;
   contractId?: number | null;
+  correspondentTypeId?: number | null;
+  byDay?: boolean;
+  metric?: DiagramMetric;
+  /** The language the reconciliation act is written in; the page's own when not chosen. */
+  actLanguage?: ActLanguage;
+  /** Whether the counterparty's side repeats the documents (1C fills it so), else it is left for it to write. */
+  actFill?: boolean;
 }
 
 const money = (value: number | null | undefined) => (value ? numberSpacing(value, undefined, true) : "");
 const num = (value: number | null | undefined) => <span className="tabular-nums">{money(value)}</span>;
 const bold = (value: number | null | undefined) => <span className="font-semibold tabular-nums">{money(value)}</span>;
+/** An amount that opens the entries behind it; plain when there is nothing to open. */
+const drillNum = (value: number | null | undefined, open?: () => void) =>
+  value && open ? <DrillAmount onClick={open}>{num(value)}</DrillAmount> : num(value);
 /** A running balance on the side it stands, as 1C shows «Сальдо»: the amount and Dt or Kt. */
 const sided = (value: number | null | undefined, debitLabel: string, creditLabel: string) =>
   value ? (
@@ -62,7 +80,12 @@ const sided = (value: number | null | undefined, debitLabel: string, creditLabel
   );
 
 /** The six columns of a balance: opening, turnovers and closing, each on the debit and the credit. */
-const balanceColumns = <T,>(t: (key: string) => string, get: (row: T) => AnalyticBalance): ColumnsType<T> => [
+const balanceColumns = <T,>(
+  t: (key: string) => string,
+  get: (row: T) => AnalyticBalance,
+  /** Opens the entries behind a turnover, when the row has any to open. */
+  open?: (row: T, side: "debit" | "credit") => (() => void) | undefined,
+): ColumnsType<T> => [
   {
     title: t("app.analyticReports.opening"),
     children: [
@@ -73,8 +96,8 @@ const balanceColumns = <T,>(t: (key: string) => string, get: (row: T) => Analyti
   {
     title: t("app.analyticReports.turnover"),
     children: [
-      { title: t("app.analyticReports.debit"), width: 140, align: "right", render: (_, row) => num(get(row).debit) },
-      { title: t("app.analyticReports.credit"), width: 140, align: "right", render: (_, row) => num(get(row).credit) },
+      { title: t("app.analyticReports.debit"), width: 140, align: "right", render: (_, row) => drillNum(get(row).debit, open?.(row, "debit")) },
+      { title: t("app.analyticReports.credit"), width: 140, align: "right", render: (_, row) => drillNum(get(row).credit, open?.(row, "credit")) },
     ],
   },
   {
@@ -86,52 +109,12 @@ const balanceColumns = <T,>(t: (key: string) => string, get: (row: T) => Analyti
   },
 ];
 
-const escapeHtml = (value: string | null | undefined) =>
-  (value ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
-
-/**
- * The act as 1C prints «Акт сверки взаиморасчетов»: the organization's data on the left, the
- * counterparty's columns left empty for it to fill, the balance in favour of whom, the signatures.
- */
-const printReconciliation = (d: ReconciliationAct, t: (key: string, options?: Record<string, unknown>) => string) => {
-  const f = (v: number) => (v ? numberSpacing(v, undefined, true) : "");
-  const period = `${dayjs(d.dateFrom).format("DD.MM.YYYY")} — ${dayjs(d.dateTo).format("DD.MM.YYYY")}`;
-  const side = (v: number) => (v > 0 ? [f(v), ""] : [" ", f(-v)]);
-  const [od, oc] = side(d.openingBalance);
-  const [cd, cc] = side(d.closingBalance);
-  const conclusion =
-    d.closingBalance === 0
-      ? t("app.analyticReports.reconciliation.noDebt", { date: dayjs(d.dateTo).format("DD.MM.YYYY") })
-      : t("app.analyticReports.reconciliation.debtInFavour", {
-          date: dayjs(d.dateTo).format("DD.MM.YYYY"),
-          name: d.closingBalance > 0 ? d.organizationName : d.counterpartyName,
-          amount: f(Math.abs(d.closingBalance)),
-        });
-  const rows = d.rows
-    .map(
-      (r) =>
-        `<tr><td>${dayjs(r.date).format("DD.MM.YYYY")}</td><td>${escapeHtml(r.documentType)} №${escapeHtml(r.number ?? String(r.documentId))}</td><td class="n">${f(r.debit)}</td><td class="n">${f(r.credit)}</td><td></td><td></td><td></td><td></td></tr>`,
-    )
-    .join("");
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(t("app.analyticReports.kinds.reconciliation-act"))}</title>
-<style>body{font-family:Arial,sans-serif;font-size:12px;margin:24px}h2{text-align:center;margin:0 0 4px}p{margin:4px 0}table{border-collapse:collapse;width:100%;margin-top:10px}td,th{border:1px solid #000;padding:3px 5px}th{background:#eee}.n{text-align:right;white-space:nowrap}.b{font-weight:bold}.sig{display:flex;justify-content:space-between;margin-top:28px}.sig div{width:45%}</style></head><body>
-<h2>${escapeHtml(t("app.analyticReports.kinds.reconciliation-act"))}</h2>
-<p style="text-align:center">${escapeHtml(t("app.analyticReports.reconciliation.between", { org: d.organizationName, cp: d.counterpartyName }))}</p>
-<p style="text-align:center">${escapeHtml(period)}${d.contractName ? ` · ${escapeHtml(t("app.analyticReports.reconciliation.contract"))}: ${escapeHtml(d.contractName)}` : ""}</p>
-<table><thead><tr><th colspan="4">${escapeHtml(t("app.analyticReports.reconciliation.ourData", { name: d.organizationName }))}</th><th colspan="4">${escapeHtml(t("app.analyticReports.reconciliation.theirData", { name: d.counterpartyName }))}</th></tr>
-<tr><th>${t("app.analyticReports.date")}</th><th>${t("app.analyticReports.document")}</th><th>${t("app.analyticReports.debit")}</th><th>${t("app.analyticReports.credit")}</th><th>${t("app.analyticReports.date")}</th><th>${t("app.analyticReports.document")}</th><th>${t("app.analyticReports.debit")}</th><th>${t("app.analyticReports.credit")}</th></tr></thead>
-<tbody><tr class="b"><td colspan="2">${t("app.analyticReports.opening")}</td><td class="n">${od}</td><td class="n">${oc}</td><td colspan="2"></td><td></td><td></td></tr>
-${rows}
-<tr class="b"><td colspan="2">${t("app.analyticReports.turnover")}</td><td class="n">${f(d.totalDebit)}</td><td class="n">${f(d.totalCredit)}</td><td colspan="2"></td><td></td><td></td></tr>
-<tr class="b"><td colspan="2">${t("app.analyticReports.closing")}</td><td class="n">${cd}</td><td class="n">${cc}</td><td colspan="2"></td><td></td><td></td></tr></tbody></table>
-<p class="b" style="margin-top:12px">${escapeHtml(conclusion)}</p>
-<div class="sig"><div><p class="b">${escapeHtml(d.organizationName)}</p><p>${escapeHtml(t("app.analyticReports.reconciliation.director"))}: ____________ ${escapeHtml(d.director)}</p><p>${escapeHtml(t("app.analyticReports.reconciliation.chiefAccountant"))}: ____________ ${escapeHtml(d.chiefAccountant)}</p><p>${escapeHtml(t("app.analyticReports.reconciliation.stamp"))}</p></div>
-<div><p class="b">${escapeHtml(d.counterpartyName)}</p><p>${escapeHtml(t("app.analyticReports.reconciliation.director"))}: ____________</p><p>${escapeHtml(t("app.analyticReports.reconciliation.chiefAccountant"))}: ____________</p><p>${escapeHtml(t("app.analyticReports.reconciliation.stamp"))}</p></div></div>
-<script>window.onload=()=>window.print()</script></body></html>`;
-  const win = window.open("", "_blank");
-  if (!win) return;
-  win.document.write(html);
-  win.document.close();
+/** A month of the report, cut to its period: the first and the last month may be partial. */
+const monthWithin = (year: number, month: number, from: string, to: string) => {
+  const start = dayjs(new Date(year, month - 1, 1));
+  const first = start.format("YYYY-MM-DD");
+  const last = start.endOf("month").format("YYYY-MM-DD");
+  return { dateFrom: first < from ? from : first, dateTo: last > to ? to : last };
 };
 
 const balanceCells = (b: AnalyticBalance) => [b.openingDebit, b.openingCredit, b.debit, b.credit, b.closingDebit, b.closingCredit];
@@ -153,7 +136,7 @@ function TotalRow({ label, values, offset = 1 }: { label: string; values: (numbe
 
 /** 1C's analytic reports: by analytics, account analysis, analytics card, general ledger and chess sheet. */
 export default function AnalyticReportsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const key = useScopedStorageKey("report-state", "analytic-reports");
   const [state, setState] = usePersistedState<State>(
     key,
@@ -169,7 +152,50 @@ export default function AnalyticReportsPage() {
     { debounceMs: 0 },
   );
   const set = (patch: Partial<State>) => setState({ ...state, ...patch });
+  // opened from a counterparty's card: its reconciliation act over the whole history to today
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const counterpartyId = Number(searchParams.get("counterpartyId"));
+    const asked = REPORT_KINDS.find((kind) => kind === searchParams.get("report"));
+    if (!asked) return;
+    // a link to one of the reports: opened with what was chosen in it last
+    if (asked !== "reconciliation-act") {
+      setState({ ...state, report: asked });
+      setSearchParams({}, { replace: true });
+      return;
+    }
+    // from the menu: the act looked at last, or a new one from the start of the year
+    if (!(counterpartyId > 0)) {
+      setState({
+        ...state,
+        report: "reconciliation-act",
+        ...(state.counterpartyId ? {} : { dateFrom: dayjs().startOf("year").format("YYYY-MM-DD"), dateTo: dayjs().format("YYYY-MM-DD") }),
+      });
+      setSearchParams({}, { replace: true });
+      return;
+    }
+    setState({
+      ...state,
+      report: "reconciliation-act",
+      counterpartyId,
+      contractId: null,
+      dateFrom: dayjs().startOf("year").format("YYYY-MM-DD"),
+      dateTo: dayjs().format("YYYY-MM-DD"),
+    });
+    setSearchParams({}, { replace: true });
+    // only the link that opened the page
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
   const period = { dateFrom: state.dateFrom, dateTo: state.dateTo };
+  const actLanguage: ActLanguage = state.actLanguage ?? (["ru", "en"].includes(i18n.language) ? (i18n.language as ActLanguage) : "uz");
+  // the entries behind an amount of the report, on a panel beside it (1C «расшифровка»)
+  const [drill, setDrill] = useState<DrillTarget | null>(null);
+  /** The entries of a pair of accounts of the chess sheet. */
+  const openPair = (sheet: ChessSheet | undefined, debit: string, credit: string) => {
+    const from = sheet?.debitAccounts.find((x) => x.number === debit);
+    const to = sheet?.creditAccounts.find((x) => x.number === credit);
+    if (from && to) setDrill({ accountId: from.accountId, label: `${from.number} ${from.name}`, side: "debit", corr: { id: to.accountId, number: to.number } });
+  };
   const types = useAccountSubkontoTypes(state.report === "subkonto-balance" ? state.accountId : null);
 
   const balance = useSubkontoBalance({ ...period, accountId: state.accountId, subkontoTypeId: state.subkontoTypeId }, state.report === "subkonto-balance");
@@ -180,6 +206,19 @@ export default function AnalyticReportsPage() {
   );
   const ledger = useGeneralLedger({ ...period, detailed: state.detailed }, state.report === "general-ledger");
   const chess = useChessSheet({ ...period, detailed: state.detailed }, state.report === "chess-sheet");
+  const kinds = useSubkontoKinds(state.report === "subkonto-analysis" || state.report === "subkonto-turnovers");
+  const subkontoAnalysis = useSubkontoAnalysis(
+    { ...period, subkontoTypeId: state.subkontoTypeId, detailed: state.detailed },
+    state.report === "subkonto-analysis",
+  );
+  const subkontoTurnovers = useSubkontoTurnovers(
+    { ...period, subkontoTypeId: state.subkontoTypeId, correspondentSubkontoTypeId: state.correspondentTypeId ?? null },
+    state.report === "subkonto-turnovers",
+  );
+  // the pairs are always of the accounts as kept, as 1C lists them
+  const summaryEntries = useChessSheet({ ...period, detailed: true }, state.report === "summary-entries");
+  const byDay = state.byDay ?? false;
+  const diagram = useAccountPeriods({ ...period, accountId: state.accountId ?? 0, byDay }, state.report === "diagram");
   const reconciliation = useReconciliationAct(
     { ...period, counterpartyId: state.counterpartyId ?? null, contractId: state.contractId ?? null },
     state.report === "reconciliation-act",
@@ -191,6 +230,10 @@ export default function AnalyticReportsPage() {
     "general-ledger": ledger,
     "chess-sheet": chess,
     "reconciliation-act": reconciliation,
+    "subkonto-analysis": subkontoAnalysis,
+    "subkonto-turnovers": subkontoTurnovers,
+    "summary-entries": summaryEntries,
+    diagram,
   }[state.report];
   const periodText = `${dayjs(state.dateFrom).format("DD.MM.YYYY")} — ${dayjs(state.dateTo).format("DD.MM.YYYY")}`;
 
@@ -251,18 +294,49 @@ export default function AnalyticReportsPage() {
         [t("app.analyticReports.total"), "", ...balanceCells(d.total)],
       ]);
     } else if (state.report === "reconciliation-act" && reconciliation.data) {
-      const d = reconciliation.data;
+      exportActSheet(reconciliation.data, actLanguage, state.actFill ?? true, i18n.getFixedT(actLanguage) as never, file);
+    } else if (state.report === "subkonto-analysis" && subkontoAnalysis.data) {
+      const d = subkontoAnalysis.data;
+      exportForm(file, [title, d.subkontoTypeName, periodText], [d.subkontoTypeName, t("app.analyticReports.account"), ...balanceHeaders], [
+        ...d.rows.flatMap((x) => [
+          [x.name, "", ...balanceCells(x.balance)],
+          ...x.accounts.map((a) => ["", `${a.accountNumber} ${a.accountName}`, ...balanceCells(a.balance)]),
+        ]),
+        [t("app.analyticReports.total"), "", ...balanceCells(d.total)],
+      ]);
+    } else if (state.report === "subkonto-turnovers" && subkontoTurnovers.data) {
+      const d = subkontoTurnovers.data;
       exportForm(
         file,
-        [title, `${d.organizationName} — ${d.counterpartyName}`, periodText, d.contractName ?? ""],
-        [t("app.analyticReports.date"), t("app.analyticReports.document"), t("app.analyticReports.debit"), t("app.analyticReports.credit")],
+        [title, `${d.subkontoTypeName} / ${d.correspondentSubkontoTypeName}`, periodText],
+        [d.subkontoTypeName, d.correspondentSubkontoTypeName, t("app.analyticReports.account"), t("app.analyticReports.correspondent"), t("app.analyticReports.debit"), t("app.analyticReports.credit")],
         [
-          [t("app.analyticReports.opening"), "", d.openingBalance > 0 ? d.openingBalance : null, d.openingBalance < 0 ? -d.openingBalance : null],
-          ...d.rows.map((x) => [dayjs(x.date).format("DD.MM.YYYY"), `${x.documentType ?? ""} №${x.number ?? x.documentId}`, x.debit || null, x.credit || null]),
-          [t("app.analyticReports.turnover"), "", d.totalDebit, d.totalCredit],
-          [t("app.analyticReports.closing"), "", d.closingBalance > 0 ? d.closingBalance : null, d.closingBalance < 0 ? -d.closingBalance : null],
+          ...d.rows.flatMap((x) => [
+            [x.name, "", "", "", x.debit || null, x.credit || null],
+            ...x.correspondents.flatMap((c) => c.accounts.map((a) => ["", c.name, a.accountNumber, a.correspondentNumber, a.debit || null, a.credit || null])),
+          ]),
+          [t("app.analyticReports.total"), "", "", "", d.debit, d.credit],
         ],
       );
+    } else if (state.report === "summary-entries" && summaryEntries.data) {
+      const d = summaryEntries.data;
+      const debitNames = new Map(d.debitAccounts.map((x) => [x.number, x.name]));
+      const creditNames = new Map(d.creditAccounts.map((x) => [x.number, x.name]));
+      exportForm(
+        file,
+        [title, periodText],
+        [t("app.analyticReports.debitAccount"), t("app.analyticReports.accountName"), t("app.analyticReports.creditAccount"), t("app.analyticReports.accountName"), t("app.analyticReports.amount")],
+        [
+          ...d.cells.map((x) => [x.debit, debitNames.get(x.debit) ?? "", x.credit, creditNames.get(x.credit) ?? "", x.amount]),
+          [t("app.analyticReports.total"), "", "", "", d.total],
+        ],
+      );
+    } else if (state.report === "diagram" && diagram.data) {
+      const d = diagram.data;
+      exportForm(file, [title, `${d.accountNumber} ${d.accountName}`, periodText], [t("app.analyticReports.period"), ...balanceHeaders], [
+        ...diagramPoints(d, byDay).map((x) => [x.label, ...balanceCells(x.balance)]),
+        [t("app.analyticReports.total"), ...balanceCells(d.total)],
+      ]);
     } else if (state.report === "chess-sheet" && chess.data) {
       const d = chess.data;
       const cell = new Map(d.cells.map((c) => [`${c.debit}|${c.credit}`, c.amount]));
@@ -293,70 +367,60 @@ export default function AnalyticReportsPage() {
     </div>
   );
 
+  const kindSelect = (value: number | null | undefined, placeholder: string, onChange: (id: number) => void) => (
+    <Select<number>
+      className="w-64"
+      showSearch
+      optionFilterProp="label"
+      placeholder={t(placeholder)}
+      value={value ?? undefined}
+      loading={kinds.isFetching}
+      options={(kinds.data ?? []).map((x) => ({ value: x.id, label: x.name }))}
+      onChange={onChange}
+    />
+  );
+
   const renderReport = () => {
-    if (state.report === "reconciliation-act") {
-      const d = reconciliation.data;
-      if (!state.counterpartyId) return <Empty description={t("app.analyticReports.reconciliation.pickCounterparty")} />;
-      const sideValues = (v: number) => [v > 0 ? v : null, v < 0 ? -v : null];
-      const columns: ColumnsType<ReconciliationActRow> = [
-        { title: t("app.analyticReports.date"), width: 110, render: (_, row) => dayjs(row.date).format("DD.MM.YYYY") },
-        { title: t("app.analyticReports.document"), render: (_, row) => `${row.documentType ?? ""} №${row.number ?? row.documentId}` },
-        { title: t("app.analyticReports.debit"), width: 160, align: "right", render: (_, row) => num(row.debit) },
-        { title: t("app.analyticReports.credit"), width: 160, align: "right", render: (_, row) => num(row.credit) },
-      ];
+    if (state.report === "subkonto-analysis") {
+      if (!state.subkontoTypeId) return <Empty description={t("app.analyticReports.pickKind")} />;
       return (
-        <div className="space-y-3">
-          {d && (
-            <div className="text-center text-sm">
-              <div>{t("app.analyticReports.reconciliation.between", { org: d.organizationName, cp: d.counterpartyName })}</div>
-              {d.contractName && (
-                <div className="text-secondary-text">
-                  {t("app.analyticReports.reconciliation.contract")}: {d.contractName}
-                </div>
-              )}
-            </div>
-          )}
-          <Table<ReconciliationActRow>
-            size="small"
-            bordered
-            pagination={false}
-            rowKey={(row) => `${row.documentTypeId}-${row.documentId}`}
-            columns={columns}
-            dataSource={d?.rows ?? []}
-            summary={() =>
-              d && (
-                <>
-                  <TotalRow label={t("app.analyticReports.opening")} values={sideValues(d.openingBalance)} offset={2} />
-                  <TotalRow label={t("app.analyticReports.turnover")} values={[d.totalDebit, d.totalCredit]} offset={2} />
-                  <TotalRow label={t("app.analyticReports.closing")} values={sideValues(d.closingBalance)} offset={2} />
-                </>
-              )
-            }
-          />
-          {d && (
-            <Alert
-              type={d.closingBalance === 0 ? "success" : "info"}
-              showIcon
-              message={
-                d.closingBalance === 0
-                  ? t("app.analyticReports.reconciliation.noDebt", { date: dayjs(d.dateTo).format("DD.MM.YYYY") })
-                  : t("app.analyticReports.reconciliation.debtInFavour", {
-                      date: dayjs(d.dateTo).format("DD.MM.YYYY"),
-                      name: d.closingBalance > 0 ? d.organizationName : d.counterpartyName,
-                      amount: money(Math.abs(d.closingBalance)),
-                    })
-              }
-            />
-          )}
-        </div>
+        <SubkontoAnalysisTable
+          data={subkontoAnalysis.data}
+          balanceColumns={(get) => balanceColumns(t, get)}
+          onOpenCard={(entityId, accountId) => set({ report: "subkonto-card", entityId, accountId })}
+        />
       );
+    }
+    if (state.report === "subkonto-turnovers") {
+      if (!state.subkontoTypeId || !state.correspondentTypeId) return <Empty description={t("app.analyticReports.pickTwoKinds")} />;
+      return <SubkontoTurnoversTable data={subkontoTurnovers.data} />;
+    }
+    if (state.report === "summary-entries") return <SummaryEntriesTable data={summaryEntries.data} onOpen={(debit, credit) => openPair(summaryEntries.data, debit, credit)} />;
+    if (state.report === "diagram") {
+      if (!state.accountId) return <Empty description={t("app.analyticReports.pickAccount")} />;
+      return <AccountDiagram data={diagram.data} byDay={byDay} metric={state.metric ?? "turnover"} onMetric={(metric) => set({ metric })} />;
+    }
+    if (state.report === "reconciliation-act") {
+      if (!state.counterpartyId) return <Empty description={t("app.analyticReports.reconciliation.pickCounterparty")} />;
+      if (!reconciliation.data) return null;
+      return <ReconciliationActSheet act={reconciliation.data} language={actLanguage} fillCounterparty={state.actFill ?? true} />;
     }
     if (state.report === "subkonto-balance") {
       const d = balance.data;
       if (!state.accountId || !state.subkontoTypeId) return <Empty description={t("app.analyticReports.pickAccountAndKind")} />;
       const columns: ColumnsType<SubkontoBalanceRow> = [
         { title: d?.subkontoTypeName ?? "", dataIndex: "name", fixed: "left", width: 280 },
-        ...balanceColumns<SubkontoBalanceRow>(t, (x) => x.balance),
+        ...balanceColumns<SubkontoBalanceRow>(t, (x) => x.balance, (x, side) =>
+          x.entityId && state.accountId && state.subkontoTypeId
+            ? () =>
+                setDrill({
+                  accountId: state.accountId!,
+                  label: `${d?.accountNumber} ${d?.accountName}`,
+                  side,
+                  subkonto: { typeId: state.subkontoTypeId!, entityId: x.entityId, label: x.name },
+                })
+            : undefined,
+        ),
       ];
       return (
         <Table<SubkontoBalanceRow>
@@ -374,11 +438,15 @@ export default function AnalyticReportsPage() {
     if (state.report === "account-analysis") {
       const d = analysis.data;
       if (!state.accountId) return <Empty description={t("app.analyticReports.pickAccount")} />;
+      const openCorr = (row: AccountAnalysisRow, side: "debit" | "credit") =>
+        row.accountId && d
+          ? () => setDrill({ accountId: state.accountId!, label: `${d.accountNumber} ${d.accountName}`, side, corr: { id: row.accountId!, number: row.accountNumber } })
+          : undefined;
       const columns: ColumnsType<AccountAnalysisRow> = [
         { title: t("app.analyticReports.correspondent"), dataIndex: "accountNumber", width: 110 },
         { title: t("app.analyticReports.accountName"), dataIndex: "accountName" },
-        { title: t("app.analyticReports.debit"), width: 160, align: "right", render: (_, row) => num(row.debit) },
-        { title: t("app.analyticReports.credit"), width: 160, align: "right", render: (_, row) => num(row.credit) },
+        { title: t("app.analyticReports.debit"), width: 160, align: "right", render: (_, row) => drillNum(row.debit, openCorr(row, "debit")) },
+        { title: t("app.analyticReports.credit"), width: 160, align: "right", render: (_, row) => drillNum(row.credit, openCorr(row, "credit")) },
       ];
       return (
         <Table<AccountAnalysisRow>
@@ -462,16 +530,18 @@ export default function AnalyticReportsPage() {
     }
     if (state.report === "general-ledger") {
       const d = ledger.data;
-      type Row = { key: string; label: string; balance: AnalyticBalance; muted?: boolean; children?: Row[] };
+      type Row = { key: string; label: string; balance: AnalyticBalance; muted?: boolean; target: DrillTarget; children?: Row[] };
       const rows: Row[] = (d?.accounts ?? []).map((a: GeneralLedgerAccount) => ({
         key: a.accountNumber,
         label: `${a.accountNumber} ${a.accountName}${a.isOffBalance ? ` (${t("app.analyticReports.offBalance")})` : ""}`,
         balance: a.total,
         muted: a.isOffBalance,
+        target: { accountId: a.accountId, label: `${a.accountNumber} ${a.accountName}` },
         children: a.months.map((m) => ({
           key: `${a.accountNumber}-${m.year}-${m.month}`,
           label: dayjs(new Date(m.year, m.month - 1, 1)).format("MMMM YYYY"),
           balance: m.balance,
+          target: { accountId: a.accountId, label: `${a.accountNumber} ${a.accountName}`, ...monthWithin(m.year, m.month, state.dateFrom, state.dateTo) },
         })),
       }));
       return (
@@ -481,7 +551,7 @@ export default function AnalyticReportsPage() {
           pagination={false}
           columns={[
             { title: t("app.analyticReports.account"), dataIndex: "label", fixed: "left", width: 320, render: (v: string, row) => <span className={row.muted ? "text-secondary-text" : ""}>{v}</span> },
-            ...balanceColumns<Row>(t, (x) => x.balance),
+            ...balanceColumns<Row>(t, (x) => x.balance, (x, side) => () => setDrill({ ...x.target, side })),
           ]}
           dataSource={rows}
           scroll={{ x: "max-content" }}
@@ -500,7 +570,7 @@ export default function AnalyticReportsPage() {
         key: c.number,
         width: 130,
         align: "right" as const,
-        render: (_: unknown, row: ChessRow) => num(cell.get(`${row.number}|${c.number}`)),
+        render: (_: unknown, row: ChessRow) => drillNum(cell.get(`${row.number}|${c.number}`), () => openPair(d, row.number, c.number)),
       })),
       {
         title: t("app.analyticReports.total"),
@@ -533,15 +603,13 @@ export default function AnalyticReportsPage() {
   return (
     <AccountingReportPageShell>
       <div className="space-y-3 rounded-xl border border-border bg-card p-3">
-        <Segmented<ReportKind>
-          value={state.report}
-          onChange={(report) => set({ report })}
-          options={(["subkonto-balance", "account-analysis", "subkonto-card", "general-ledger", "chess-sheet", "reconciliation-act"] as ReportKind[]).map((value) => ({
-            value,
-            label: t(`app.analyticReports.kinds.${value}`),
-          }))}
+        <Tabs
+          size="small"
+          activeKey={state.report}
+          onChange={(report) => set({ report: report as ReportKind })}
+          items={REPORT_KINDS.map((value) => ({ key: value, label: t(`app.analyticReports.kinds.${value}`) }))}
         />
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-start gap-3">
           <DatePicker.RangePicker
             allowClear={false}
             format="DD.MM.YYYY"
@@ -565,7 +633,21 @@ export default function AnalyticReportsPage() {
               />
             </>
           )}
-          {state.report === "account-analysis" && accountSelect(false)}
+          {(state.report === "account-analysis" || state.report === "diagram") && accountSelect(false)}
+          {state.report === "diagram" && (
+            <Segmented
+              value={byDay ? "day" : "month"}
+              onChange={(value) => set({ byDay: value === "day" })}
+              options={[
+                { value: "month", label: t("app.accountDrill.byMonths") },
+                { value: "day", label: t("app.accountDrill.byDays") },
+              ]}
+            />
+          )}
+          {(state.report === "subkonto-analysis" || state.report === "subkonto-turnovers") &&
+            kindSelect(state.subkontoTypeId, "app.analyticReports.subkontoKind", (subkontoTypeId) => set({ subkontoTypeId, entityId: null }))}
+          {state.report === "subkonto-turnovers" &&
+            kindSelect(state.correspondentTypeId, "app.analyticReports.correspondentKind", (correspondentTypeId) => set({ correspondentTypeId }))}
           {state.report === "subkonto-card" && (
             <>
               <div className="w-60">
@@ -621,9 +703,21 @@ export default function AnalyticReportsPage() {
                   onChange={(value) => set({ contractId: typeof value === "number" ? value : null })}
                 />
               </div>
+              <Segmented
+                value={actLanguage}
+                onChange={(value) => set({ actLanguage: value as ActLanguage })}
+                options={[
+                  { value: "uz", label: "O'zbekcha" },
+                  { value: "ru", label: "Русский" },
+                ]}
+              />
+              <label className="flex items-center gap-2 py-1 text-sm">
+                <Switch size="small" checked={state.actFill ?? true} onChange={(actFill) => set({ actFill })} />
+                {t("app.analyticReports.reconciliation.fillCounterparty")}
+              </label>
             </>
           )}
-          {(state.report === "general-ledger" || state.report === "chess-sheet") && (
+          {(state.report === "general-ledger" || state.report === "chess-sheet" || state.report === "subkonto-analysis") && (
             <label className="flex items-center gap-2 text-sm">
               <Switch size="small" checked={state.detailed} onChange={(detailed) => set({ detailed })} />
               {t("app.analyticReports.detailed")}
@@ -632,7 +726,7 @@ export default function AnalyticReportsPage() {
           <div className="ml-auto flex gap-2">
             <Button icon={<RefreshCw className="size-4" />} onClick={() => void active.refetch()} loading={active.isFetching} />
             {state.report === "reconciliation-act" && (
-              <Button icon={<Printer className="size-4" />} disabled={!reconciliation.data} onClick={() => reconciliation.data && printReconciliation(reconciliation.data, t)}>
+              <Button icon={<Printer className="size-4" />} disabled={!reconciliation.data} onClick={() => printActSheet(t("app.analyticReports.kinds.reconciliation-act"))}>
                 {t("app.analyticReports.print")}
               </Button>
             )}
@@ -644,13 +738,17 @@ export default function AnalyticReportsPage() {
       </div>
       <Spin spinning={active.isFetching}>
         <div className="rounded-xl border border-border bg-card p-3">
-          <div className="mb-2 text-center">
-            <div className="text-base font-semibold">{t(`app.analyticReports.kinds.${state.report}`)}</div>
-            <div className="text-sm text-secondary-text">{periodText}</div>
-          </div>
+          {/* the act carries its own heading */}
+          {!(state.report === "reconciliation-act" && reconciliation.data) && (
+            <div className="mb-2 text-center">
+              <div className="text-base font-semibold">{t(`app.analyticReports.kinds.${state.report}`)}</div>
+              <div className="text-sm text-secondary-text">{periodText}</div>
+            </div>
+          )}
           {renderReport()}
         </div>
       </Spin>
+      <AccountDrillPanel target={drill} dateFrom={state.dateFrom} dateTo={state.dateTo} onClose={() => setDrill(null)} />
     </AccountingReportPageShell>
   );
 }

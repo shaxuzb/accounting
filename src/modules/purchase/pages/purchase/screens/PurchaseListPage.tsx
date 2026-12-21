@@ -1,4 +1,5 @@
 import { Link, useNavigate, useSearchParams } from "react-router";
+import SectionDesktop from "@/components/section-desktop/SectionDesktop";
 import { Alert, Button, Empty, Table } from "antd";
 import type { TableColumnType, TableColumnsType } from "antd";
 import { FileUp, ReceiptText } from "lucide-react";
@@ -124,7 +125,7 @@ export default function PurchaseListPage() {
       title: t("common.accountingEntries"),
       align: "center",
       render: (_, record) => (
-        <AccountingEntriesButton
+        <AccountingEntriesButton withStructure={false}
           documentTypeId={purchaseAccountingEntriesReportDocumentTypeId}
           documentId={record.id}
           statusId={record.statusId}
@@ -156,6 +157,28 @@ export default function PurchaseListPage() {
       dataIndex: "counterpartyName",
       title: t("purchase.fields.supplier"),
       align: "center",
+    },
+    // 1C's journal shows the contract beside the counterparty
+    {
+      dataIndex: "contractNumber",
+      title: t("contract.fields.contractNumber"),
+      align: "center",
+      render: (value?: string | null) => value || "-",
+    },
+    // 1C's journal shows the document's comment
+    {
+      title: t("purchase.fields.comment"),
+      dataIndex: "comment",
+      width: 220,
+      ellipsis: { showTitle: true },
+      render: (value?: string | null) => value || "",
+    },
+    // 1C «Ответственный»: who 1C names as responsible for the document
+    {
+      title: t("contract.fields.responsiblePerson"),
+      dataIndex: "responsibleName",
+      align: "center",
+      render: (value?: string | null) => value || "",
     },
     {
       dataIndex: "warehouseName",
@@ -313,6 +336,7 @@ export default function PurchaseListPage() {
           />
         </>
       </Card>
+      <SectionDesktop section="purchase" />
     </div>
   );
 }

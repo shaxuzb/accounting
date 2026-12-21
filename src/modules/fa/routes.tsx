@@ -22,6 +22,7 @@ const FaRevaluationFormPage = lazy(() => import("./pages/faRevaluation/screens/F
 const FaDisposalListPage = lazy(() => import("./pages/faDisposal/screens/FaDisposalListPage"));
 const FaDisposalFormPage = lazy(() => import("./pages/faDisposal/screens/FaDisposalFormPage"));
 const FaDepreciationListPage = lazy(() => import("./pages/faDepreciation/screens/FaDepreciationListPage"));
+const FaReportsPage = lazy(() => import("./pages/faReports/FaReportsPage"));
 const FaDepreciationFormPage = lazy(() => import("./pages/faDepreciation/screens/FaDepreciationFormPage"));
 const FaCommissioningListPage = lazy(() => import("./pages/faCommissioning/screens/FaCommissioningListPage"));
 const FaCommissioningFormPage = lazy(() => import("./pages/faCommissioning/screens/FaCommissioningFormPage"));
@@ -47,6 +48,12 @@ export const faRoutes: RouteObject = {
   element: <Outlet />,
   handle: { title: "fa.title" },
   children: [
+    {
+      // 1C «Ведомость амортизации ОС» and «Инвентарная книга ОС»
+      path: "reports",
+      handle: { title: "faReports.title" },
+      element: withPermission(<FaReportsPage />, faAssetPermissions.view),
+    },
     {
       // 1C «Нематериальные активы»: the asset registry with the intangible ones
       path: "intangibles",

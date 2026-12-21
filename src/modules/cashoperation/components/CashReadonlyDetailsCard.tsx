@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import CashReadonlyLayout from "./CashReadonlyLayout";
 import useCashChartAccountLabel from "./useCashChartAccountLabel";
 import type { CashOperation } from "../pages/cashoperation/types/type";
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 
 interface CashReadonlyDetailsCardProps {
   record: CashOperation;
@@ -25,7 +27,11 @@ export default function CashReadonlyDetailsCard({
         { label: t("cash.fields.operationType"), value: operationType },
         {
           label: t("cash.fields.cashBox"),
-          value: record.cashBoxName ?? record.cashBoxId,
+          value: (
+            <OpenRecordLink path={selectListEndpoints.cashBoxesSelectList} id={record.cashBoxId}>
+              {record.cashBoxName ?? record.cashBoxId}
+            </OpenRecordLink>
+          ),
         },
         {
           label: t("cash.fields.paymentType"),
@@ -45,11 +51,21 @@ export default function CashReadonlyDetailsCard({
         },
         {
           label: t("cash.fields.counterparty"),
-          value: record.counterpartyName ?? record.counterpartyId,
+          value: (
+            <OpenRecordLink path={selectListEndpoints.counterpartiesSelectList} id={record.counterpartyId}>
+              {record.counterpartyName ?? record.counterpartyId}
+            </OpenRecordLink>
+          ),
         },
         {
           label: t("bank.fields.contract"),
-          value: record.contractNumber ?? "-",
+          value: record.contractNumber ? (
+            <OpenRecordLink path={selectListEndpoints.contractsSelectList} id={record.contractId}>
+              {record.contractNumber}
+            </OpenRecordLink>
+          ) : (
+            "-"
+          ),
         },
       ]}
     />

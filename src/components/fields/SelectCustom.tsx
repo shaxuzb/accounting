@@ -5,9 +5,9 @@ import { normalizeDocumentAccountOptions } from "@/shared/documentAccounts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Form, type FormProps, Select, Tooltip } from "antd";
 import { type FormikProps, getIn } from "formik";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import React, { Suspense, useEffect, useState } from "react";
-import { inlineCreateForms, type InlineCreateKind } from "./inlineCreate";
+import { inlineCreateForms, openFormsByPath, type InlineCreateKind } from "./inlineCreate";
 import { useTranslation } from "react-i18next";
 
 type FormValues = object;
@@ -74,6 +74,16 @@ interface SelectCustomProps {
   };
   /** Makes the record on the spot in its own modal form and picks it (see inlineCreate). */
   createWith?: InlineCreateKind;
+  /**
+   * Opens the chosen record's card in place, over the document (1C: «Открыть» — the magnifier
+   * beside the field, or a double-click on it): view it, change it, close and carry on.
+   */
+  openOption?: {
+    permissionCode: string;
+    onOpen: (id: number) => void;
+  };
+  /** The catalog whose card opens, when the list is read from elsewhere (a document's own account list). */
+  openWithPath?: string;
   getFieldNames?: string[] | null;
   getCustomValue?: number | string;
   isOrganizationId?: boolean;
@@ -165,6 +175,10 @@ const SelectCustom: React.FC<SelectCustomProps> = (props) => {
   } = props;
 
   const [createOpen, setCreateOpen] = useState(false);
+  // the chosen record opened in its card (1C «Открыть»); null — the card is shut
+  const [openedId, setOpenedId] = useState<number | null>(null);
+  // the list's own open state, so a double-click that opens the card shuts it
+  const [listOpen, setListOpen] = useState(false);
   const queryClient = useQueryClient();
   const optionLabel = legacyOptionLabel ?? displayConfig?.optionLabel;
   const selectedLabel = legacySelectedLabel ?? displayConfig?.selectedLabel;
@@ -355,6 +369,22 @@ const SelectCustom: React.FC<SelectCustomProps> = (props) => {
     !readOnly &&
     Boolean(user?.user?.permissions?.includes(addAction.permissionCode));
   const InlineForm = inlineForm?.Form;
+  // the chosen record's card in place: the field's own (see inlineCreate) or the caller's
+  const openKind = createWith ? inlineCreateForms[createWith] : openFormsByPath[props.openWithPath ?? path];
+  const openAction = props.openOption ?? (openKind
+    ? { permissionCode: openKind.openPermission, onOpen: (id: number) => setOpenedId(id) }
+    : undefined);
+  const chosenId =
+    mode === "multiple" || mode === "tags" || currentValue === null || currentValue === undefined || currentValue === ""
+      ? null
+      : Number(currentValue);
+  const canOpen =
+    Boolean(openAction) &&
+    chosenId !== null &&
+    Number.isFinite(chosenId) &&
+    chosenId > 0 &&
+    Boolean(user?.user?.permissions?.includes(openAction!.permissionCode));
+  const OpenForm = openKind?.Form;
 
   return (
     <Form.Item<FormProps>
@@ -378,11 +408,26 @@ const SelectCustom: React.FC<SelectCustomProps> = (props) => {
       rules={[{ required, message: t("validation.required", { field: t(label) }) }]}
     >
       <div className="flex w-full items-stretch gap-1">
-      <div className="min-w-0 flex-1">
+      {/* a disabled input swallows mouse events: let them through so a read-only document's
+          field still opens its card on a double click, as in 1C */}
+      <div
+        className="min-w-0 flex-1 [&_.ant-select-disabled_input]:pointer-events-none"
+        onDoubleClick={
+          canOpen
+            ? () => {
+                // the first click opened the list: the card opens instead
+                setListOpen(false);
+                (document.activeElement as HTMLElement | null)?.blur();
+                openAction!.onOpen(chosenId!);
+              }
+            : undefined
+        }
+      >
       <Select
         value={currentValue as SelectValue}
         mode={mode}
-        open={readOnly ? false : undefined}
+        open={readOnly ? false : listOpen}
+        onOpenChange={setListOpen}
         loading={isFetching || isLoading}
         showSearch={searchConfig}
         popupMatchSelectWidth={props.popupWidth ?? true}
@@ -475,6 +520,16 @@ const SelectCustom: React.FC<SelectCustomProps> = (props) => {
         }
       />
       </div>
+      {canOpen && (
+        <Tooltip title={t("common.openCard")}>
+          <Button
+            icon={<Search className="size-4" />}
+            onClick={() => openAction!.onOpen(chosenId!)}
+            aria-label={t("common.openCard")}
+            style={{ height: mode === "multiple" ? undefined : height, width: height }}
+          />
+        </Tooltip>
+      )}
       {canAdd && (
         <Tooltip title={t("common.add")}>
           <Button
@@ -495,6 +550,22 @@ const SelectCustom: React.FC<SelectCustomProps> = (props) => {
             onCreated={(id) => {
               formik?.setFieldValue(fieldName, id, true);
               onChange?.(id);
+              void queryClient.invalidateQueries({
+                predicate: (query) =>
+                  query.queryKey[0] === "selectlist" && query.queryKey.includes(path),
+              });
+            }}
+          />
+        </Suspense>
+      )}
+      {OpenForm && !props.openOption && openedId !== null && (
+        <Suspense fallback={null}>
+          <OpenForm
+            open
+            id={openedId}
+            onClose={() => {
+              setOpenedId(null);
+              // the card may have renamed the record: the field shows it anew
               void queryClient.invalidateQueries({
                 predicate: (query) =>
                   query.queryKey[0] === "selectlist" && query.queryKey.includes(path),

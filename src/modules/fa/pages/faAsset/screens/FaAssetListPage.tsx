@@ -1,3 +1,4 @@
+import SectionDesktop from "@/components/section-desktop/SectionDesktop";
 import { Table, Tag } from "antd";
 import type { TableColumnsType, TableColumnType } from "antd";
 import { Link, useSearchParams } from "react-router";
@@ -145,6 +146,7 @@ export default function FaAssetListPage() {
           pageSize={data?.pageSize}
         />
       </Card>
+      <SectionDesktop section={searchParams.get("assetKindId") === "2" ? "intangible" : "fa"} />
     </div>
   );
 }

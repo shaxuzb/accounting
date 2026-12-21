@@ -14,6 +14,10 @@ import SelectCustom from "./SelectCustom";
 const CounterpartyAddEditPage = lazy(
   () => import("@/modules/settings/pages/counterparty/screens/CounterpartyAddEditPage"),
 );
+// the chosen counterparty's whole card (1C «Открыть»): its tabs, accounts, contracts and debt
+const CounterpartyCardModal = lazy(
+  () => import("@/modules/settings/pages/counterparty/screens/CounterpartyCardModal"),
+);
 
 type SelectCustomProps = ComponentProps<typeof SelectCustom>;
 type CounterpartyKind = "supplier" | "client";
@@ -45,6 +49,8 @@ export default function CounterpartySelect({
   ...props
 }: CounterpartySelectProps) {
   const [createOpen, setCreateOpen] = useState(false);
+  // the chosen counterparty's card, opened over the document (1C «Открыть»)
+  const [openedId, setOpenedId] = useState<number | null>(null);
   const queryClient = useQueryClient();
   const { formik, fieldName, onChange } = props;
   const ownCreate = allowCreate && !props.addOption && Boolean((formik && fieldName) || onChange);
@@ -56,6 +62,12 @@ export default function CounterpartySelect({
         path={endpointByKind[kind]}
         search
         displayConfig={counterpartySelectDisplayConfig}
+        openOption={
+          props.openOption ?? {
+            permissionCode: counterpartyPermissions.detail,
+            onOpen: (id) => setOpenedId(id),
+          }
+        }
         addOption={
           props.addOption ??
           (ownCreate
@@ -77,6 +89,19 @@ export default function CounterpartySelect({
               invalidateSelectListQuery(queryClient, fieldName as string, endpointByKind[kind]);
             }}
             onClose={() => setCreateOpen(false)}
+          />
+        </Suspense>
+      )}
+      {openedId !== null && (
+        <Suspense fallback={null}>
+          <CounterpartyCardModal
+            open
+            id={openedId}
+            onClose={() => {
+              setOpenedId(null);
+              // a renamed counterparty shows anew in the field
+              invalidateSelectListQuery(queryClient, fieldName as string, endpointByKind[kind]);
+            }}
           />
         </Suspense>
       )}

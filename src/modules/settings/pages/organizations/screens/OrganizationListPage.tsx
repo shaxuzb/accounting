@@ -16,6 +16,7 @@ import { useGetListOrganizations } from "../hooks";
 import OrganizationAddEditPage from "./OrganizationAddEditPage";
 import { useState } from "react";
 import { useLinkHighlight } from "@/shared/hooks/useLinkHighlight";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 
 
@@ -120,9 +121,10 @@ export default function OrganizationListPage() {
             x: "max-content",
             y: "calc(100vh - 350px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
       <OrganizationAddEditPage open={isAddOpen} onClose={() => setIsAddOpen(false)} />
       <OrganizationAddEditPage open={isEditOpen} onClose={() => { setIsEditOpen(false); setEditId(null); }} id={editId} flash={flashKeys} />

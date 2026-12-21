@@ -31,6 +31,10 @@ export interface MonthCloseCheck {
   previousPeriodsOpen: boolean;
   /** January: the previous year's result not yet reformed to 8710. */
   priorYearResultLeft?: number;
+  /** January: the 9xxx accounts that still carry a balance (they may cancel out in the sum). */
+  priorYearAccountsLeft?: string[];
+  /** The month is before the accounting start: only the opening 9xxx balances are closed. */
+  isOpeningMonth?: boolean;
   draftDocumentCount: number;
   /** Assets in use not yet depreciated for the month: the month closes only after the run. */
   assetsAwaitingDepreciation?: number;
@@ -84,6 +88,8 @@ export interface MonthCloseCheck {
   leaseLines?: MonthCloseLeaseLine[];
   /** 20/23/25/26 balances carried to 9130 (amount: debit balance). */
   costLines: MonthCloseLine[];
+  /** Taxes paid in advance set against the taxes due (account: the advance, target: the debt). */
+  taxAdvanceLines?: MonthCloseLine[];
   lines: MonthCloseLine[];
   result: number;
   yearResult?: number | null;

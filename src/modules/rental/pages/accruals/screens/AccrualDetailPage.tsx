@@ -1,3 +1,5 @@
+import { ReceiptText } from "lucide-react";
+import AccountingEntriesButton from "@/modules/accounting/components/AccountingEntriesButton";
 import { Result, Spin } from "antd";
 import { useFormik } from "formik";
 import { useMemo } from "react";
@@ -140,6 +142,11 @@ export default function AccrualDetailPage() {
 
   return (
     <div className="w-full min-w-0 space-y-3 px-2 pb-4 sm:px-3">
+      <div className="flex justify-end gap-2">
+        <AccountingEntriesButton documentTypeId={26} documentId={data.id} statusId={data.statusId} icon={<ReceiptText className="size-4" />}>
+          {t("documentContext.entries")}
+        </AccountingEntriesButton>
+      </div>
       <AccrualDetailContent
         data={data}
         formik={isDraft ? formik : undefined}

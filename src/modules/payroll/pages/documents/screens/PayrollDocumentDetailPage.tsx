@@ -1,3 +1,4 @@
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
 import { payrollPeriodText } from "../../../utils/format";
 import LeaveDocumentInfo from "@/modules/payroll/leave/LeaveDocumentInfo";
 import AccountingEntriesButton from "@/modules/accounting/components/AccountingEntriesButton";
@@ -157,7 +158,9 @@ export default function PayrollDocumentDetailPage() {
       render: (value: string | null, employee) => (
         <div className="flex flex-col">
           <span className="font-medium">
-            {value ?? employee.employeeId}
+            <OpenRecordLink path="hr/employees" id={employee.employeeId}>
+              {value ?? employee.employeeId}
+            </OpenRecordLink>
             {employee.employmentType && employee.employmentType !== "PRIMARY" && (
               <Tag className="m-0! ml-1!" color="orange">{t(`payroll.fields.jobShort.${employee.employmentType}`)}</Tag>
             )}

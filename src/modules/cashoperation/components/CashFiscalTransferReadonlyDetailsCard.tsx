@@ -1,3 +1,5 @@
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 import { useTranslation } from "react-i18next";
 import CashReadonlyLayout from "./CashReadonlyLayout";
 import useCashChartAccountLabel from "./useCashChartAccountLabel";
@@ -25,7 +27,11 @@ export default function CashFiscalTransferReadonlyDetailsCard({
         { label: t("cash.fields.operationType"), value: direction },
         {
           label: t("cash.fields.cashBox"),
-          value: record.cashBoxName ?? record.cashBoxId,
+          value: (
+            <OpenRecordLink path={selectListEndpoints.cashBoxesSelectList} id={record.cashBoxId}>
+              {record.cashBoxName ?? record.cashBoxId}
+            </OpenRecordLink>
+          ),
         },
         {
           label: t("cash.fiscalTransfer.fiscalCashAccount"),
@@ -40,7 +46,7 @@ export default function CashFiscalTransferReadonlyDetailsCard({
           value: record.exchangeRate,
         },
         {
-          label: t("cash.fields.exchangeRate"),
+          label: t("settings.entities.fiscalCashRegisters"),
           value: record.fiscalCashRegisterName,
         },
       ]}

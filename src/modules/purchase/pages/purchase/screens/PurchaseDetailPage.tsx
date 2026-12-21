@@ -1,11 +1,15 @@
+import { ReceiptText } from "lucide-react";
+import AccountingEntriesButton from "@/modules/accounting/components/AccountingEntriesButton";
 import PurchaseEsfButton from "../components/PurchaseEsfButton";
 import { useVatPayer } from "@/shared/hooks/useVatPayer";
 import CreateReturnButton from "@/modules/returns/CreateReturnButton";
 import CreateCorrectionButton from "@/modules/corrections/CreateCorrectionButton";
+import CreatePaymentButton from "@/components/documents/CreatePaymentButton";
 import CreateExtraCostButton from "@/modules/extraCosts/CreateExtraCostButton";
 import CreateCustomsButton from "@/modules/customs/CreateCustomsButton";
 import { returnKind } from "@/modules/returns/constants";
 import { useParams } from "react-router";
+import DocumentContextPanel from "@/modules/accounting/components/DocumentContextPanel";
 import Card from "@/components/ui/card/Card";
 import {
   Building2,
@@ -32,7 +36,7 @@ import type {
 import { ProductStockSerialModal } from "@/modules/warehouse/pages/warehouse/components";
 import type { ProductStockSerial } from "@/modules/warehouse/pages/warehouse/types/type";
 import { errorHandlers } from "@/utils/helpers/errorHandlers";
-import { customDate, generateKeyTable, numberSpacing } from "@/utils/utils";
+import { customDate, generateKeyTable, numberSpacing, contractLabel } from "@/utils/utils";
 import { purchasePermissions } from "../constants/permissions";
 import { useCancelPurchase } from "../hooks/useCancelPurchase";
 import { useConfirmPurchase } from "../hooks/useConfirmPurchase";
@@ -40,6 +44,8 @@ import { usePurchaseMarkingGate } from "../hooks/usePurchaseMarkingGate";
 import { checkPurchaseMarkings } from "../markingCheck";
 import { useGetDetailPurchase } from "../hooks/useGetDetailPurchase";
 import LineClampCell from "@/components/widget/text/LineClampCell";
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 import PurchaseEditor from "./PurchaseEditorPage";
 import { useAppSelector } from "@/store/hooks";
 import DocumentContractButton from "@/modules/settings/pages/contractTemplates/components/DocumentContractButton";
@@ -71,6 +77,7 @@ const getLineMarkingCount = (line?: PurchaseDetailLine | null) => {
 const PurchaseDetailPage = () => {
   const params = useParams();
   const { t } = useTranslation();
+  const lang = useAppSelector((state) => state.lang.lang);
   const canUpdate = useAppSelector((state) =>
     (state.auth.user?.user.permissions ?? []).includes(
       purchasePermissions.update,
@@ -173,6 +180,11 @@ const PurchaseDetailPage = () => {
     {
       dataIndex: "productName",
       title: t("purchase.fields.product"),
+      render: (value, record) => (
+        <OpenRecordLink path={selectListEndpoints.productsSelectList} id={record.productId}>
+          {value}
+        </OpenRecordLink>
+      ),
     },
     // {
     //   dataIndex: "markingNumber",
@@ -295,9 +307,29 @@ const PurchaseDetailPage = () => {
               <div className="text-xs text-secondary-text">
                 {t("products.fields.supplier")}</div>
               <div className="truncate text-sm font-semibold text-text">
-                {data?.counterpartyName || "-"}
+                <OpenRecordLink path={selectListEndpoints.counterpartiesSelectList} id={data?.counterpartyId}>
+                  {data?.counterpartyName || "-"}
+                </OpenRecordLink>
               </div>
             </div>
+            <div className="min-w-0">
+              <div className="text-xs text-secondary-text">{t("purchase.fields.warehouse")}</div>
+              <div className="truncate text-sm font-semibold text-text">
+                <OpenRecordLink path={selectListEndpoints.warehousesSelectList} id={data?.warehouseId}>
+                  {data?.warehouseName || "-"}
+                </OpenRecordLink>
+              </div>
+            </div>
+            {data?.contractNumber && (
+              <div className="min-w-0">
+                <div className="text-xs text-secondary-text">{t("bank.fields.contract")}</div>
+                <div className="truncate text-sm font-semibold text-text">
+                  <OpenRecordLink path={selectListEndpoints.contractsSelectList} id={data.contractId}>
+                    {contractLabel(data.contractNumber, data.contractDate, lang)}
+                  </OpenRecordLink>
+                </div>
+              </div>
+            )}
             <div className="min-w-0 flex-1">
               <div className="text-xs text-secondary-text">{t("settings.fields.description")}</div>
               <div className="truncate text-sm text-text">
@@ -309,6 +341,9 @@ const PurchaseDetailPage = () => {
               statusName={data?.statusName}
             />
             <div className="ml-auto flex items-center gap-2">
+              {data && <AccountingEntriesButton documentTypeId={1} documentId={data.id} statusId={data.statusId} icon={<ReceiptText className="size-4" />}>
+              {t("documentContext.entries")}
+            </AccountingEntriesButton>}
               {data && <PurchaseEsfButton purchaseId={data.id} />}
               {data && <TradePrintButton source="purchase" documentId={Number(data.id)} />}
               {data && (
@@ -364,6 +399,18 @@ const PurchaseDetailPage = () => {
               )}
               {isPosted && data && canUpdate && (
                 <Button onClick={() => setEditingPosted(true)}>{t("common.editPosted")}</Button>
+              )}
+              {isPosted && data && (
+                <CreatePaymentButton
+                  directionId={-1}
+                  registryTypeId={1}
+                  docNumbers={[data.docNumber, data.externalDocNumber]}
+                  docDate={data.docDate}
+                  counterpartyId={data.counterpartyId}
+                  contractId={data.contractId}
+                  currencyId={data.currencyId}
+                  total={Number(data.finalAmount || data.totalAmount) || 0}
+                />
               )}
               {isPosted && data && (
                 <CreateReturnButton kind={returnKind.toSupplier} baseId={Number(data.id)} />
@@ -612,6 +659,8 @@ const PurchaseDetailPage = () => {
           </Card>
         )}
       </div>
+      {/* 1C «По договору … долг»: what the document settled and the counterparty's debt before and after */}
+      {data && isPosted && <DocumentContextPanel documentTypeId={1} documentId={data.id} />}
       <ProductStockSerialModal
         open={Boolean(selectedLine)}
         title={selectedLine?.productName || t("app.fields.marking")}

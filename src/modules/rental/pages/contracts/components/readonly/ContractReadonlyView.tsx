@@ -48,7 +48,7 @@ export default function ContractReadonlyView({
         <DocumentSummaryItem
           icon={<CalendarDays size={24} strokeWidth={1.8} />}
           label={t("rental.fields.contractDate")}
-          value={formatDate(data.contractDate)}
+          value={formatDate(data.contractDate, "DD.MM.YYYY")}
         />
         <DocumentSummaryItem
           icon={<CircleDollarSign size={24} strokeWidth={1.8} />}
@@ -88,15 +88,15 @@ export default function ContractReadonlyView({
             },
             {
               label: t("rental.fields.contractDate"),
-              value: formatDate(data.contractDate),
+              value: formatDate(data.contractDate, "DD.MM.YYYY"),
             },
             {
               label: t("rental.fields.startDate"),
-              value: formatDate(data.startDate),
+              value: formatDate(data.startDate, "DD.MM.YYYY"),
             },
             {
               label: t("rental.fields.endDate"),
-              value: formatDate(data.endDate ?? undefined),
+              value: formatDate(data.endDate ?? undefined, "DD.MM.YYYY"),
             },
             {
               label: t("rental.fields.confirmationDate"),
@@ -182,7 +182,7 @@ export default function ContractReadonlyView({
             {
               title: t("rental.fields.dates"),
               render: (_: unknown, record) =>
-                `${formatDate(record.startDate)} — ${formatDate(record.endDate ?? undefined)}`,
+                `${formatDate(record.startDate, "DD.MM.YYYY")} — ${formatDate(record.endDate ?? undefined, "DD.MM.YYYY")}`,
             },
             {
               title: t("rental.fields.period"),

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Alert, Button, Segmented, Skeleton } from "antd";
+import { CalendarDays } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import DashboardHeader from "../../../components/DashboardHeader";
 import CashSummaryWidget from "../../../components/CashSummaryWidget";
@@ -10,7 +11,8 @@ import TaxSummaryWidget from "../../../components/TaxSummaryWidget";
 import TaxBenefitsWidget from "../../../components/TaxBenefitsWidget";
 import OrganizationHealthWidget from "../../../components/OrganizationHealthWidget";
 import AslBelgiWidget from "../../../components/AslBelgiWidget";
-import UnavailableWidget from "../../../components/UnavailableWidget";
+import DashboardSection from "../../../components/DashboardSection";
+import TaskCalendarList from "../../../components/TaskCalendarList";
 import LowStockAlert from "../../../components/LowStockAlert";
 import CeoDashboard from "../../../ceo/CeoDashboard";
 import { useDashboard } from "../../../hooks/useDashboard";
@@ -118,11 +120,13 @@ export default function DashboardPage() {
                 summary={data.electronicDocuments}
                 relationships={data.relationships}
               />
-              <UnavailableWidget
+              <DashboardSection
                 title={t("dashboard.tasks.title")}
                 description={t("dashboard.tasks.description")}
-                status={data.tasks.sourceStatus}
-              />
+                icon={<CalendarDays className="size-5" />}
+              >
+                <TaskCalendarList summary={data.tasks} />
+              </DashboardSection>
             </div>
           ) : null}
         </>

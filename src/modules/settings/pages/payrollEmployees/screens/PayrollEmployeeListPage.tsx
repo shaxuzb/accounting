@@ -1,3 +1,4 @@
+import SectionDesktop from "@/components/section-desktop/SectionDesktop";
 import Card from "@/components/ui/card/Card";
 import PermissionCard from "@/components/ui/card/PermissionCard";
 import ListToolbar from "@/components/ui/filters/ListToolbar";
@@ -220,6 +221,7 @@ export default function PayrollEmployeeListPage() {
         <ListPagination {...paginationProps(data?.total ?? data?.totalCount)} />
       </Card>
 
+      <SectionDesktop section="hr" />
       <PayrollEmployeeAddEditPage
         open={isFormOpen}
         id={editId}

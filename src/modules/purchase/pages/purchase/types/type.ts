@@ -72,6 +72,10 @@ export interface PurchaseLineData {
 export interface PurchaseData {
   counterpartyId: number;
   counterpartyName: string;
+  contractId?: number | null;
+  contractNumber?: string | null;
+  comment?: string | null;
+  responsibleName?: string | null;
   createdDate: string;
   currencyId: number;
   currencyCode?: string | null;
@@ -231,6 +235,9 @@ export interface PurchaseDetailData extends PurchaseData {
   externalId?: string | null;
   priceIncludesVat?: boolean;
   exchangeRate?: number;
+  contractId?: number | null;
+  contractNumber?: string | null;
+  contractDate?: string | null;
 }
 
 export interface PurchaseForm {

@@ -15,6 +15,7 @@ import { inventoryAdjustmentPermissions } from "../constants/permissions";
 import { useGetInventoryAdjustments, useGetInventoryAdjustmentTypes } from "../hooks";
 import { isIncreaseAdjustment } from "../utils/inventoryAdjustment";
 import type { InventoryAdjustmentDocument } from "../types/type";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function InventoryAdjustmentListPage() {
   const { t } = useTranslation();
@@ -125,10 +126,11 @@ export default function InventoryAdjustmentListPage() {
         <Table<InventoryAdjustmentDocument>
           loading={isLoading || isFetching}
           columns={columns}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
-          scroll={{ x: "max-content", y: "calc(100vh - 180px)" }}
+          scroll={{ x: "max-content", y: "calc(100vh - 250px)" }}
         />
+        <UrlPagination data={data} />
       </Card>
     </div>
   );

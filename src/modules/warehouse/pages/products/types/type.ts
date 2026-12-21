@@ -24,6 +24,9 @@ export interface ProductItem {
   isPurchased?: boolean;
   productGroupId?: number | null;
   defaultVatRateId?: number | null;
+  /** 1C «Льгота по НДС»: the soliq.uz classifier's VAT exemption of a «no VAT» product. */
+  vatBenefitCodeId?: number | null;
+  vatBenefitCodeName?: string | null;
   minStock?: number | null;
   // not in swagger group-item DTO, but kept for UI state
   stateId?: number | null;

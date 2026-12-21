@@ -1,3 +1,4 @@
+import SectionDesktop from "@/components/section-desktop/SectionDesktop";
 import { Button, Table, Tag } from "antd";
 import type { TableColumnsType } from "antd";
 import { Plus } from "lucide-react";
@@ -103,6 +104,7 @@ export default function ProductionDocListPage({ kind }: { kind: ProductionDocKin
           })}
         />
       </Card>
+      <SectionDesktop section="production" />
     </div>
   );
 }

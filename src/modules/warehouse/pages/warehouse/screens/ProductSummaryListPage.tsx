@@ -1,4 +1,6 @@
+import UrlPagination from "@/components/ui/table/UrlPagination";
 import { Button, DatePicker, Select, Space, Switch, Table, Tooltip } from "antd";
+import SectionDesktop from "@/components/section-desktop/SectionDesktop";
 import dayjs from "dayjs";
 import type { TableColumnsType } from "antd";
 import { RefreshCw } from "lucide-react";
@@ -211,7 +213,7 @@ export default function ProductSummaryListPage() {
         <Table<ProductStockGroup>
           loading={isLoading || isFetching}
           columns={columns}
-          dataSource={generateKeyTable(items, "id")}
+          dataSource={generateKeyTable(items, "id", data)}
           rowKey="id"
           expandable={{
             expandedRowKeys: expandedKeys,
@@ -229,8 +231,10 @@ export default function ProductSummaryListPage() {
           pagination={false}
           scroll={{ x: "max-content", y: "calc(100vh - 260px)" }}
         />
+        <UrlPagination data={data} />
       </Card>
       )}
+      <SectionDesktop section="warehouse" />
     </div>
   );
 }

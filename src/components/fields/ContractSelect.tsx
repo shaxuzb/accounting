@@ -37,6 +37,8 @@ export default function ContractSelect({
   ...props
 }: ContractSelectProps) {
   const [createOpen, setCreateOpen] = useState(false);
+  // the chosen contract opened in place (1C «Открыть»: the magnifier or a double-click)
+  const [openedId, setOpenedId] = useState<number | null>(null);
   const queryClient = useQueryClient();
   const { formik, fieldName, onChange } = props;
   const hasCounterparty = Boolean(counterpartyId);
@@ -63,7 +65,21 @@ export default function ContractSelect({
               }
             : undefined
         }
+        openOption={{ permissionCode: contractPermissions.detail, onOpen: setOpenedId }}
       />
+      {openedId !== null && (
+        <Suspense fallback={null}>
+          <ContractAddEditPage
+            open
+            id={openedId}
+            contractTypeId={contractTypeId}
+            onClose={() => {
+              setOpenedId(null);
+              invalidateSelectListQuery(queryClient, fieldName as string, selectListEndpoints.contractsSelectList);
+            }}
+          />
+        </Suspense>
+      )}
       {ownCreate && createOpen && (
         <Suspense fallback={null}>
           <ContractAddEditPage

@@ -18,6 +18,7 @@ import PricingConditionAddEditPage from "./PricingConditionAddEditPage";
 import { useGetListPricingCondition } from "../hooks/useGetListPricingCondition";
 import { pricingConditionPermissions } from "../constants/permissions";
 import type { PricingCondition } from "../types/type";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function PricingConditionListPage() {
   const { t } = useTranslation();
@@ -143,9 +144,10 @@ export default function PricingConditionListPage() {
           loading={isLoading || isFetching}
           columns={columns}
           scroll={{ x: "max-content", y: "calc(100vh - 350px)" }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
 
       <PricingConditionAddEditPage

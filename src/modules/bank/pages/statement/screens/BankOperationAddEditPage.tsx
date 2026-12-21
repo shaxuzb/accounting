@@ -200,6 +200,10 @@ export default function BankOperationAddEditPage() {
     () => Boolean((location.state as { editPosted?: boolean } | null)?.editPosted),
   );
   const isEditingPosted = editingPosted && record?.statusId === POSTED_STATUS_ID;
+  // a new payment made from a sale or a purchase (1C «Ввести на основании»)
+  const prefill = isCreate
+    ? (location.state as { prefill?: Partial<BankOperationForm> } | null)?.prefill
+    : undefined;
   const isDraft = isCreate || record?.statusId === 1 || isEditingPosted;
   const previousCounterpartyId = useRef<number | null>(null);
   const [counterpartyCreateOpen, setCounterpartyCreateOpen] = useState(false);
@@ -246,7 +250,10 @@ export default function BankOperationAddEditPage() {
       cashFlowItemId: (record as { cashFlowItemId?: number | null } | undefined)?.cashFlowItemId ?? null,
       budgetPaymentKindId: (record as { budgetPaymentKindId?: number | null } | undefined)?.budgetPaymentKindId ?? null,
       incomeExpenseItemId: (record as { incomeExpenseItemId?: number | null } | undefined)?.incomeExpenseItemId ?? null,
+      ...(prefill ?? {}),
     }),
+    // the prefill is read once, when the new operation opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [record],
   );
 

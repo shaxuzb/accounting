@@ -80,15 +80,20 @@ function SaleInvoiceEditor({ id, data }: { id: number | null; data?: SaleInvoice
   });
   const rateOf = (vatRateId?: number | null) =>
     vatPayer.isVatPayer ? percentOf(vatRates.find((rate) => rate.id === vatRateId)?.name) : 0;
-  // the organization's VAT benefits (accounting policy): their lines take the benefit's rate, locked (as on the sale)
+  // the organization's VAT benefits (accounting policy): a line with no rate yet takes the benefit's; the rate
+  // stays the user's to change, and the benefit is named where the rates agree (as on the sale, as in 1C)
   const vatBenefits = useVatBenefitLines(
     docDate.format("YYYY-MM-DD"),
     counterpartyId,
     lines.map((line) => Number(line.productId) || 0),
     vatPayer.isVatPayer,
   );
-  const benefitOf = (line: SaleInvoiceLine) => (line.productId ? vatBenefits.get(Number(line.productId)) : undefined);
-  const lineRate = (line: SaleInvoiceLine) => benefitOf(line)?.vatRateId ?? line.vatRateId ?? null;
+  const foundBenefit = (line: SaleInvoiceLine) => (line.productId ? vatBenefits.get(Number(line.productId)) : undefined);
+  const lineRate = (line: SaleInvoiceLine) => line.vatRateId ?? foundBenefit(line)?.vatRateId ?? null;
+  const benefitOf = (line: SaleInvoiceLine) => {
+    const benefit = foundBenefit(line);
+    return benefit && benefit.vatRateId === lineRate(line) ? benefit : undefined;
+  };
 
   const computed = useMemo(
     () =>
@@ -185,7 +190,7 @@ function SaleInvoiceEditor({ id, data }: { id: number | null; data?: SaleInvoice
                   showSearch
                   optionFilterProp="label"
                   className="w-full"
-                  disabled={!canEdit || Boolean(benefitOf(line))}
+                  disabled={!canEdit}
                   value={lineRate(line) ?? undefined}
                   options={vatRates.map((rate) => ({ value: rate.id, label: rate.name }))}
                   onChange={(value?: number) => patchLine(index, { vatRateId: value ?? null })}

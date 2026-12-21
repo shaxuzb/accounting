@@ -1,12 +1,17 @@
-import { Button, Segmented, Table, Tag, Tooltip } from "antd";
+import { Button, Popconfirm, Segmented, Table, Tag, Tooltip } from "antd";
 import type { TableColumnsType } from "antd";
 import { BadgeCheck, RefreshCw } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { formatDate } from "@/utils/utils";
 import { errorText, useCheckOneCNames, useDecideOneCNames, useOneCNameCheck, useOneCNames, type OneCNameSuggestion } from "./api";
+
+const CounterpartyCardModal = lazy(
+  () => import("@/modules/settings/pages/counterparty/screens/CounterpartyCardModal"),
+);
 
 const N = "settings.integrations.onec.names";
 
@@ -21,6 +26,9 @@ export function OneCNamesCard() {
   const ref = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState<"PENDING" | "ALL">("PENDING");
   const [selected, setSelected] = useState<number[]>([]);
+  const queryClient = useQueryClient();
+  // the wrong-STIR row being settled in the counterparty's card
+  const [card, setCard] = useState<OneCNameSuggestion | null>(null);
   const names = useOneCNames();
   const check = useCheckOneCNames();
   const decide = useDecideOneCNames();
@@ -89,6 +97,9 @@ export function OneCNamesCard() {
         onSuccess: (count) => {
           toast.success(t(apply ? `${N}.applied` : `${N}.dismissed`, { count }));
           setSelected([]);
+          setCard(null);
+          // the name is shown in many places: each takes the new one
+          if (apply) void queryClient.invalidateQueries();
         },
         onError: (error) => toast.error(errorText(error, t(`${N}.decideFailed`))),
       },
@@ -106,7 +117,10 @@ export function OneCNamesCard() {
       width: 300,
       render: (_, row) => (
         <div className="min-w-0">
-          <div className="break-words text-secondary-text line-through decoration-danger/60">{row.currentName ?? "—"}</div>
+          {/* struck out only where the official name would take its place: a wrong STIR changes no name */}
+          <div
+            className={`break-words ${row.status === "MISMATCH" ? "font-medium text-heading" : "text-secondary-text line-through decoration-danger/60"}`}
+          >{row.currentName ?? "—"}</div>
           {row.currentFullName && row.currentFullName !== row.currentName && (
             <div className="text-xs text-muted">{row.currentFullName}</div>
           )}
@@ -146,12 +160,31 @@ export function OneCNamesCard() {
     },
     {
       title: t(`${N}.status`),
-      width: 190,
+      width: 290,
       render: (_, row) =>
         row.status === "MISMATCH" ? (
-          <Button size="small" loading={decide.isPending} onClick={() => onDecide(false, [row.id])}>
-            {t(`${N}.understood`)}
-          </Button>
+          <div className="flex flex-wrap gap-1">
+            {row.entityType === "counterparty" && (
+              <Button size="small" type="primary" onClick={() => setCard(row)}>
+                {t(`${N}.openCard`)}
+              </Button>
+            )}
+            <Popconfirm
+              title={t(`${N}.applyMismatch`, { from: row.currentName, to: row.suggestedName })}
+              description={t(`${N}.applyMismatchHint`)}
+              overlayStyle={{ maxWidth: 420 }}
+              onConfirm={() => onDecide(true, [row.id])}
+            >
+              <Button size="small" disabled={!row.suggestedName} loading={decide.isPending}>
+                {t(`${N}.apply`)}
+              </Button>
+            </Popconfirm>
+            <Tooltip title={t(`${N}.keepHint`)}>
+              <Button size="small" loading={decide.isPending} onClick={() => onDecide(false, [row.id])}>
+                {t(`${N}.keep`)}
+              </Button>
+            </Tooltip>
+          </div>
         ) : row.status === "PENDING" ? (
           <div className="flex gap-1">
             <Button size="small" type="primary" loading={decide.isPending} onClick={() => onDecide(true, [row.id])}>
@@ -211,7 +244,7 @@ export function OneCNamesCard() {
         pagination={rows.length > 20 ? { pageSize: 20, showSizeChanger: false } : false}
         // fixed widths: inside the connection's expanded row a free table grows with the longest name
         tableLayout="fixed"
-        scroll={{ x: 1250 }}
+        scroll={{ x: 1350 }}
         locale={{ emptyText: show === "PENDING" ? t(`${N}.emptyPending`) : t(`${N}.empty`) }}
         rowSelection={{
           selectedRowKeys: chosen,
@@ -219,6 +252,41 @@ export function OneCNamesCard() {
           getCheckboxProps: (row) => ({ disabled: row.status !== "PENDING" }),
         }}
       />
+      {card !== null && (
+        <Suspense fallback={null}>
+          <CounterpartyCardModal
+            open
+            id={card.entityId}
+            onClose={() => setCard(null)}
+            notice={
+              <div className="mb-2 space-y-2 rounded-lg border border-warning/40 bg-warning-soft px-4 py-3 text-sm">
+                <div>{t(`${N}.cardNotice`, { code: card.code })}</div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="flex flex-col justify-between gap-2 rounded border border-border bg-surface p-2">
+                    <div>
+                      <div className="text-xs text-secondary-text">{t(`${N}.inCard`)}</div>
+                      <div className="font-medium">{card.currentName ?? "—"}</div>
+                    </div>
+                    <Button size="small" loading={decide.isPending} onClick={() => onDecide(false, [card.id])}>
+                      {t(`${N}.keepCard`)}
+                    </Button>
+                  </div>
+                  <div className="flex flex-col justify-between gap-2 rounded border border-border bg-surface p-2">
+                    <div>
+                      <div className="text-xs text-secondary-text">{t(`${N}.inRegister`)}</div>
+                      <div className="font-medium">{card.suggestedName ?? "—"}</div>
+                    </div>
+                    <Button size="small" type="primary" disabled={!card.suggestedName} loading={decide.isPending} onClick={() => onDecide(true, [card.id])}>
+                      {t(`${N}.applyRegister`)}
+                    </Button>
+                  </div>
+                </div>
+                <div className="text-xs text-secondary-text">{t(`${N}.fixCodeHint`)}</div>
+              </div>
+            }
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import SectionDesktop from "@/components/section-desktop/SectionDesktop";
 import { payrollPeriodText } from "../../../utils/format";
 import AccountingEntriesButton from "@/modules/accounting/components/AccountingEntriesButton";
 import Card from "@/components/ui/card/Card";
@@ -136,7 +137,7 @@ export default function PayrollDocumentListPage() {
       align: "center",
       width: 120,
       render: (_, record) => (
-        <AccountingEntriesButton
+        <AccountingEntriesButton withStructure={false}
           documentTypeId={payrollAccountingEntriesReportDocumentTypeId}
           documentId={record.id}
           statusId={record.statusId}
@@ -207,12 +208,13 @@ export default function PayrollDocumentListPage() {
           pagination={false}
           size="middle"
           onRow={(record) => ({
-            onDoubleClick: () => navigate(`${LIST_PATH}/${record.id}`),
+            onDoubleClick: (event) => { event.preventDefault(); navigate(`${LIST_PATH}/${record.id}`); },
           })}
         />
         <ListPagination {...paginationProps(data?.total ?? data?.totalCount)} />
       </Card>
 
+      <SectionDesktop section="payroll" />
       <PayrollCalculateModal
         open={isCalculateOpen}
         onClose={() => setIsCalculateOpen(false)}

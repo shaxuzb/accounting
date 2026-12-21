@@ -15,6 +15,7 @@ import { useGetListPositions } from "../hooks";
 import type { Positions } from "../types/type";
 import { positionsPermissions } from "../constants/permissions";
 import PositionAddEditPage from "./PositionAddEditPage";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function PositionListPage() {
   const { t } = useTranslation();
@@ -121,9 +122,10 @@ export default function PositionListPage() {
             x: "max-content",
             y: "calc(100vh - 350px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
       <PositionAddEditPage
         open={isAddOpen}

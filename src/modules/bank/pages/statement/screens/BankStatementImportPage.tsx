@@ -35,6 +35,7 @@ import MissingBankAccountModal, {
   type BankInfoAssignment,
 } from "../components/MissingBankAccountModal";
 import MissingCounterpartyModal from "../components/MissingCounterpartyModal";
+import { createStatementCounterpartyDetails } from "../services/bankStatementParserService";
 import {
   useCreateBankOperations,
   useGetBankOperationCategories,
@@ -412,6 +413,8 @@ export default function BankStatementImportPage() {
         counterpartyId,
         counterpartyBankAccountId,
         bankDocumentNumber: transaction.bankDocumentNumber ?? null,
+        // a row whose kind keeps no counterparty (a bank fee) still shows the statement's payer / payee, as in 1C
+        payeeName: canMapCounterparty ? null : transaction.counterpartyName?.trim() || null,
         classificationCategoryId: transaction.classificationCategoryId ?? null,
         classificationRuleId: transaction.classificationRuleId ?? null,
         docDate,
@@ -912,9 +915,40 @@ export default function BankStatementImportPage() {
     setBankAssignOpen(false);
   };
 
-  const applyCounterpartyAssignments = (
+  const applyCounterpartyAssignments = async (
     assignments: Record<string, number>,
   ) => {
+    setCounterpartyCreateOpen(false);
+    // 1C «Создать не найденные»: each new counterparty also gets its bank account and main contract
+    const details = new Map<number, { bankAccountId: number | null; contractId: number | null; account: string }>();
+    for (const card of cards) {
+      for (const [index, transaction] of card.transactions.entries()) {
+        if (transaction.counterpartyId || !canMapBankCounterparty(transaction.classificationCode)) continue;
+        const id = assignments[getMissingCounterpartyKey({ cardId: card.id, transactionIndex: index, transaction })];
+        if (!id || details.has(Number(id))) continue;
+        const operationTypeId = getTransactionOperationTypeId(card, transaction);
+        const date =
+          transaction.date && dayjs(transaction.date).isValid()
+            ? dayjs(transaction.date).format("YYYY-MM-DD")
+            : dayjs().format("YYYY-MM-DD");
+        const made = await createStatementCounterpartyDetails({
+          counterpartyId: Number(id),
+          accountNumber: transaction.counterpartyAccount ?? "",
+          mfo: transaction.mfoCounterparty ?? "",
+          currencyId: toValidNumber(transaction.currencyId) ?? toValidNumber(card.currencyId),
+          contractTypeId: operationTypeId === 2 ? 1 : 2,
+          contractDate: date,
+          contractNumber: t("bank.messages.mainContract"),
+        });
+        details.set(Number(id), { ...made, account: normalizeAccountNumber(transaction.counterpartyAccount) });
+      }
+    }
+    const madeAccounts = [...details.values()].filter((x) => x.bankAccountId).length;
+    const madeContracts = [...details.values()].filter((x) => x.contractId).length;
+    if (details.size > 0)
+      toast.success(t("bank.messages.counterpartyDetailsCreated", { accounts: madeAccounts, contracts: madeContracts }));
+    invalidateSelectListQuery(queryClient, "counterpartyBankAccountId", selectListEndpoints.counterPartyBankAccounts);
+    invalidateSelectListQuery(queryClient, "contractId", selectListEndpoints.contractsSelectList);
     setCards((prev) =>
       prev.map((card) => ({
         ...card,
@@ -933,17 +967,21 @@ export default function BankStatementImportPage() {
                 transaction,
               })
             ];
+          const made = nextId ? details.get(Number(nextId)) : undefined;
           return nextId
             ? {
                 ...transaction,
                 counterpartyId: Number(nextId),
-                contractId: null,
+                contractId: made?.contractId ?? null,
+                counterpartyBankAccountId:
+                  made?.bankAccountId && made.account === normalizeAccountNumber(transaction.counterpartyAccount)
+                    ? made.bankAccountId
+                    : transaction.counterpartyBankAccountId,
               }
             : transaction;
         }),
       })),
     );
-    setCounterpartyCreateOpen(false);
   };
 
   const handleSave = async () => {

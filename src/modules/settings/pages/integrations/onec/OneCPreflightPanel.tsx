@@ -12,6 +12,7 @@ import {
   useOneCPreflight,
   useReopenOneCPreflight,
   useResolveOneCPreflight,
+  useTakeAllMarked,
   type OneCPreflightAction,
   type OneCPreflightItem,
 } from "./api";
@@ -57,9 +58,15 @@ const actionsOf = (category: string, subject?: string | null): OneCPreflightActi
   switch (category) {
     case "ANALYTICS":
       return ["MAP_ACCOUNT", "EXCLUDE"];
+    case "MAPPING":
+      // an opening balance on a 1C account with none here: the balances are one document, so only matched
+      return subject?.startsWith("ACCOUNT:") ? ["MAP_ACCOUNT"] : ["EXCLUDE"];
     case "CLASSIFIER":
       // a bank gone from the register: a branch chosen here, or taken as 1C has it (added closed), or left out
       return ["PICK_BANK", "TAKE_AS_IS", "EXCLUDE"];
+    case "ORGANIZATION":
+      // the base has no organization of our STIR: confirmed to be ours, or the STIR put right
+      return subject?.startsWith("ORG:") ? ["TAKE_AS_IS"] : [];
     case "SERVICE_ON_STOCK":
       return ["PICK_ACCOUNT", "EXCLUDE"];
     case "DISMISSAL_GROUND":
@@ -71,6 +78,58 @@ const actionsOf = (category: string, subject?: string | null): OneCPreflightActi
   }
 };
 
+/**
+ * Our account nearest to a 1C one by its number: its only subaccount here (1C 0820 — our 0820.2), or the
+ * account itself where 1C has a subaccount (4520.1 — 4520). Offered in the picker, applied by the person.
+ */
+const nearestAccount = (subject: string | null, ours: { id: number; number: string }[]) => {
+  const code = subject?.startsWith("ACCOUNT:") ? subject.split(":")[1] : undefined;
+  if (!code) return undefined;
+  const below = ours.filter((account) => account.number.startsWith(`${code}.`));
+  const match =
+    ours.find((account) => account.number === code) ??
+    (below.length === 1 ? below[0] : undefined) ??
+    (code.includes(".") ? ours.find((account) => account.number === code.slice(0, code.lastIndexOf("."))) : undefined);
+  return match ? String(match.id) : undefined;
+};
+
+/** The marked goods 1C never took in, settled the same way one by one: the kinds a whole list is taken at once by. */
+const bulkKinds = [
+  { suffix: ":MARKED_MOVE", take: "marked.takeEntries", confirm: "marked.takeEntriesConfirm" },
+  { suffix: ":MARKED", take: "marked.take", confirm: "marked.takeConfirm" },
+] as const;
+
+function SettleAll({ runId, items }: { runId: number; items: OneCPreflightItem[] }) {
+  const { t } = useTranslation();
+  const takeAll = useTakeAllMarked();
+
+  const groups = bulkKinds
+    .map((kind) => ({ ...kind, list: items.filter((item) => item.subject?.endsWith(kind.suffix)) }))
+    .filter((group) => group.list.length > 1);
+  if (groups.length === 0) return null;
+  return (
+    <Space wrap>
+      {groups.map((group) => (
+        <Popconfirm
+          key={group.suffix}
+          title={<div className="max-w-96">{t(`${F}.${group.confirm}`)}</div>}
+          onConfirm={() =>
+            takeAll.mutate(
+              { runId, moves: group.suffix === ":MARKED_MOVE" },
+              {
+                onSuccess: () => toast.success(t(`${F}.settled`)),
+                onError: (error) => toast.error(errorText(error, t(`${T}.error`))),
+              },
+            )
+          }
+        >
+          <Button loading={takeAll.isPending}>{t(`${F}.takeAll`, { what: t(`${F}.${group.take}`), count: group.list.length })}</Button>
+        </Popconfirm>
+      ))}
+    </Space>
+  );
+}
+
 function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightItem; onDone?: () => void }) {
   const { t } = useTranslation();
   const actions = actionsOf(item.category, item.subject);
@@ -78,7 +137,8 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
   const ourAccounts = useOneCOurAccounts(needsAccount);
   const branches = useBankBranches(actions.includes("PICK_BANK"));
   const resolve = useResolveOneCPreflight();
-  const [value, setValue] = useState<string | undefined>();
+  const [chosenValue, setValue] = useState<string | undefined>();
+  const value = chosenValue ?? (actions.includes("MAP_ACCOUNT") ? nearestAccount(item.subject, ourAccounts.data ?? []) : undefined);
 
   const send = (action: OneCPreflightAction, chosen?: string) =>
     resolve.mutate(
@@ -92,7 +152,9 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
       },
     );
 
-  const picker = actions.find((action) => action !== "EXCLUDE");
+  const picker = actions.find((action) => action !== "EXCLUDE" && action !== "TAKE_AS_IS");
+  // what «as it is» takes: the base as this organization's, or a bank under its 1C name
+  const asIs = item.category === "ORGANIZATION" ? "orgAsIs" : "bankAsIs";
   if (actions.includes("TAKE_1C"))
     return (
       <Space wrap>
@@ -133,7 +195,10 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
           value={value}
           onChange={setValue}
           optionFilterProp="label"
-          options={(ourAccounts.data ?? []).map((account) => ({ value: String(account.id), label: `${account.number} ${account.name}` }))}
+          options={(ourAccounts.data ?? [])
+            // a service never goes on a stock account: the import would refuse it
+            .filter((account) => item.category !== "SERVICE_ON_STOCK" || !/^(10|28|29)/.test(account.number))
+            .map((account) => ({ value: String(account.id), label: `${account.number} ${account.name}` }))}
         />
       ) : picker === "PICK_BANK" ? (
         <Select
@@ -163,8 +228,8 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
         </Button>
       )}
       {actions.includes("TAKE_AS_IS") && (
-        <Popconfirm title={t(`${F}.bankAsIs.takeConfirm`)} onConfirm={() => send("TAKE_AS_IS")}>
-          <Button loading={resolve.isPending}>{t(`${F}.bankAsIs.take`)}</Button>
+        <Popconfirm title={t(`${F}.${asIs}.takeConfirm`)} onConfirm={() => send("TAKE_AS_IS")}>
+          <Button loading={resolve.isPending}>{t(`${F}.${asIs}.take`)}</Button>
         </Popconfirm>
       )}
       {actions.includes("EXCLUDE") && (
@@ -239,7 +304,7 @@ function Decision({ runId, item, editable }: { runId: number; item: OneCPrefligh
       case "TAKE_NEGATIVE":
         return t(`${F}.decision.takeNegative`);
       case "TAKE_AS_IS":
-        return t(`${F}.decision.takeAsIs`);
+        return t(`${F}.decision.${item.category === "ORGANIZATION" ? "takeOrganization" : "takeAsIs"}`);
       default:
         return null;
     }
@@ -294,7 +359,10 @@ export function PreflightTab({ runId, version, editable, onOpen }: { runId: numb
   const notes = items.filter((item) => !item.resolvedAt && !item.blocking);
   const settled = items.filter((item) => item.resolvedAt);
 
-  const card = (item: OneCPreflightItem) => ({
+  const card = (item: OneCPreflightItem) => {
+    // the document's own row among the proof (the rows before it are what led to it)
+    const own = item.evidence.find((row) => row.objectId !== null && row.objectId === item.objectId);
+    return {
     key: String(item.id),
     label: (
       <div className="flex flex-wrap items-center gap-2">
@@ -305,6 +373,13 @@ export function PreflightTab({ runId, version, editable, onOpen }: { runId: numb
         )}
         <Tag>{t(`${C}.categories.${item.category}`)}</Tag>
         <span className={item.resolvedAt ? "text-secondary-text line-through" : "font-medium"}>{item.title}</span>
+        {/* a list of one and the same title: which document each is about */}
+        {bulkKinds.some((kind) => item.subject?.endsWith(kind.suffix)) && own?.document ? (
+          <span className="text-secondary-text">
+            {own.document}
+            {own.item ? ` — ${own.item}` : ""}
+          </span>
+        ) : null}
         {item.amount ? <span className="text-secondary-text">{money(item.amount)}</span> : null}
       </div>
     ),
@@ -319,7 +394,8 @@ export function PreflightTab({ runId, version, editable, onOpen }: { runId: numb
         <EvidenceTable rows={item.evidence} onOpen={onOpen} excluded={item.related} />
       </div>
     ),
-  });
+  };
+  };
 
   return (
     <div className="space-y-4">
@@ -344,6 +420,7 @@ export function PreflightTab({ runId, version, editable, onOpen }: { runId: numb
         <Empty description={t(`${F}.empty`)} />
       ) : (
         <>
+          {editable && <SettleAll runId={runId} items={open} />}
           {open.length > 0 && <Collapse items={open.map(card)} />}
           {notes.length > 0 && (
             <div className="space-y-2">

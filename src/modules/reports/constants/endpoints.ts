@@ -30,12 +30,12 @@ export const operationalReportEndpoints = {
     export: "/reports/cash/operations/export",
   },
   receivable: {
-    list: "/reports/receivable/balances",
-    export: "/reports/receivable/balances/export",
+    list: "/reports/receivable/turnover",
+    export: "/reports/receivable/turnover/export",
   },
   payable: {
-    list: "/reports/payable/balances",
-    export: "/reports/payable/balances/export",
+    list: "/reports/payable/turnover",
+    export: "/reports/payable/turnover/export",
   },
 } as const;
 
@@ -45,25 +45,4 @@ export const reportManualEndpoints = {
   warehouses: "/manuals/warehouses",
   cashBoxes: "/manuals/cash-boxes",
   orgBankAccounts: "/manuals/org-bank-accounts",
-} as const;
-
-/**
- * Debitor va kreditor bitta registrda yotadi, farqi esa satrdagi
- * `settlementKindId` da (CounterpartySettlementKindConst).
- *
- * Hujjat turiga qarab ajratib bo'lmaydi: sotuv va xarid hujjatlarini ajratsa
- * ham, ularni yopadigan bank/kassa to'lovi o'z hujjat turini olib yuradi va
- * ikkala tomonga ham tegmaydi.
- */
-export const counterpartySettlementKind = {
-  /** Bizga qarzdor — debitor. */
-  customer: 1,
-  /** Biz qarzdormiz — kreditor. */
-  supplier: 2,
-} as const;
-
-/** OperationTypeIdConst: qarz ortishi / qarz kamayishi. */
-export const counterpartyRegisterOperationTypeId = {
-  debtIncrease: 4,
-  debtDecrease: 5,
 } as const;

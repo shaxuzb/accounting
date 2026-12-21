@@ -15,6 +15,7 @@ import CounterpartyContactAddEditPage from "./CounterpartyContactAddEditPage";
 import { useGetListCounterpartycontact } from "../hooks/useGetListCounterpartycontact";
 import { counterpartyContactPermissions } from "../constants/permissions";
 import type { CounterpartyContact } from "../types/type";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 
 
@@ -123,9 +124,10 @@ export default function CounterpartyContactListPage() {
             x: "max-content",
             y: "calc(100vh - 350px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
        <CounterpartyContactAddEditPage
          open={isAddOpen}

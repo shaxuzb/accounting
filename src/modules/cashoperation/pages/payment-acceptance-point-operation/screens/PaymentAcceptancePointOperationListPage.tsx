@@ -14,6 +14,7 @@ import { customDate, generateKeyTable, numberSpacing } from "@/utils/utils";
 import ActionColumn from "@/components/ui/table/actions/ActionColumns";
 import { useAppSelector } from "@/store/hooks";
 import { directionLabelKey } from "@/components/fields/directionOptions";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function PaymentAcceptancePointOperationListPage() {
   const { t } = useTranslation();
@@ -133,10 +134,11 @@ export default function PaymentAcceptancePointOperationListPage() {
         <Table<PaymentAcceptancePointOperation>
           loading={isLoading || isFetching}
           columns={columns}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
-          scroll={{ x: "max-content", y: "calc(100vh - 220px)" }}
+          scroll={{ x: "max-content", y: "calc(100vh - 250px)" }}
         />
+        <UrlPagination data={data} />
       </Card>
     </div>
   );

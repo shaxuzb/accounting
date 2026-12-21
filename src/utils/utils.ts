@@ -18,13 +18,14 @@ export function numberSpacing(
       : "";
 }
 
-export function customDate(date: string | undefined) {
+// an empty date shows «-»: dayjs(null) prints «Invalid Date» and dayjs(undefined) today's date
+export function customDate(date: string | null | undefined) {
   const format = "DD.MM.YYYY HH:mm";
-  return dayjs(date).format(format);
+  return date ? dayjs(date).format(format) : "-";
 }
-export function customDate2(date: string | undefined) {
+export function customDate2(date: string | null | undefined) {
   const format = "DD.MM.YYYY";
-  return dayjs(date).format(format);
+  return date ? dayjs(date).format(format) : "-";
 }
 
 export function numberSpacingWithCurrency(
@@ -62,11 +63,14 @@ export const hexToRgb = (hex: string) => {
 export const generateKeyTable = <T extends object>(
   data?: T[],
   key?: string | null,
+  /** The page the rows are of: the numbers go on from the pages before it. */
+  page?: { page?: number; pageSize?: number } | null,
 ) => {
+  const offset = page?.page && page.pageSize ? (page.page - 1) * page.pageSize : 0;
   return data?.map((item, index) => ({
     ...item,
     key: key ? item?.[key] : index + 1,
-    indexId: index + 1,
+    indexId: offset + index + 1,
   }));
 };
 
@@ -111,3 +115,14 @@ export function customPhoneNumber(number: string) {
     "+$1 $2 $3 $4 $5",
   );
 }
+
+/** A contract as 1C shows it: «№ 57, 02.02.2024 y.» (the number alone when there is no date). */
+export const contractLabel = (number?: string | null, date?: string | null, lang: string = "uz") => {
+  if (!number) return null;
+  const head = /^№/.test(number.trim()) ? number.trim() : `№ ${number.trim()}`;
+  if (!date) return head;
+  const d = dayjs(date);
+  if (!d.isValid()) return head;
+  const day = d.format("DD.MM.YYYY");
+  return lang === "ru" ? `${head} от ${day}` : lang === "en" ? `${head} of ${day}` : `${head}, ${day} y.`;
+};

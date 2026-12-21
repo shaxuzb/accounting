@@ -133,7 +133,7 @@ export default function ContractListPage() {
       dataIndex: "contractDate",
       align: "center",
       render: (value) => {
-        return formatDate(value);
+        return formatDate(value, "DD.MM.YYYY");
       },
     },
     {

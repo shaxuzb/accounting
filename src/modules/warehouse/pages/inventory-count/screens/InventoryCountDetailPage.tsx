@@ -5,6 +5,7 @@ import {
   Save,
   ScrollText,
 } from "lucide-react";
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
 import { setNestedObjectValues, useFormik } from "formik";
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
@@ -324,7 +325,11 @@ export default function InventoryCountDetailPage() {
     {
       dataIndex: "productName",
       title: t("warehouse.fields.productName"),
-      render: (_, record) => record.productName ?? record.productId,
+      render: (_, record) => (
+        <OpenRecordLink path={selectListEndpoints.productsSelectList} id={record.productId}>
+          {record.productName ?? record.productId}
+        </OpenRecordLink>
+      ),
     },
     {
       dataIndex: "unitName",
@@ -484,7 +489,13 @@ export default function InventoryCountDetailPage() {
                         {t("menu.warehouse")}
                       </div>
                       <div className="font-medium">
-                        {record?.warehouseName ?? "-"}
+                        {record?.warehouseId ? (
+                          <OpenRecordLink path={selectListEndpoints.warehousesSelectList} id={record.warehouseId}>
+                            {record.warehouseName ?? record.warehouseId}
+                          </OpenRecordLink>
+                        ) : (
+                          "-"
+                        )}
                       </div>
                     </div>
                     <div>

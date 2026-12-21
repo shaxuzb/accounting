@@ -18,6 +18,7 @@ import SaleConditionNowView from "./SaleConditionNowView";
 import { useGetListSaleCondition } from "../hooks/useGetListSaleCondition";
 import { saleConditionPermissions } from "../constants/permissions";
 import type { SaleCondition } from "../types/type";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 type TabKey = "current" | "history";
 
@@ -137,9 +138,10 @@ export default function SaleConditionListPage() {
             loading={isLoading || isFetching}
             columns={columns}
             scroll={{ x: "max-content", y: "calc(100vh - 350px)" }}
-            dataSource={generateKeyTable(data?.items ?? [], "id")}
+            dataSource={generateKeyTable(data?.items ?? [], "id", data)}
             pagination={false}
           />
+          <UrlPagination data={data} />
         </Card>
       )}
 

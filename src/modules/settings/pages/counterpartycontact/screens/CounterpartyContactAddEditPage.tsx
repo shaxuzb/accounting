@@ -29,12 +29,15 @@ interface CounterpartyContactAddEditPageProps {
   open: boolean;
   onClose: () => void;
   id?: number | null;
+  /** A new contact of this counterparty (opened from the counterparty's card). */
+  initialCounterpartyId?: number | null;
 }
 
 export default function CounterpartyContactAddEditPage({
   open,
   onClose,
   id,
+  initialCounterpartyId,
 }: CounterpartyContactAddEditPageProps) {
   const { t } = useTranslation();
   const editId = id ?? null;
@@ -47,6 +50,7 @@ export default function CounterpartyContactAddEditPage({
   const formik = useFormik<CounterpartyContactForm>({
     initialValues: {
       ...defaultValues,
+      counterpartyId: initialCounterpartyId ?? null,
       stateId: isEdit ? null : 1,
     },
     enableReinitialize: true,

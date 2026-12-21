@@ -17,15 +17,18 @@ interface ChartAccountPresetModalProps {
   open: boolean;
   onClose: () => void;
   onCreated?: () => void;
+  /** opens on these accounts (a report's link to an account the chart lacks) */
+  initialSearch?: string;
 }
 
 export default function ChartAccountPresetModal({
   open,
   onClose,
   onCreated,
+  initialSearch = "",
 }: ChartAccountPresetModalProps) {
   const { t } = useTranslation();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const pageSize = 50;

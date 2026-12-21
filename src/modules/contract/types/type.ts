@@ -22,6 +22,8 @@ export interface Contract {
   paymentTermDays?: number | null;
   priceTypeId?: number | null;
   isTaxAgentVat?: boolean;
+  zeroVatBenefitCodeId?: number | null;
+  zeroVatBenefitCodeName?: string | null;
   currencyId?: number | null;
   currencyCode?: string | null;
 }

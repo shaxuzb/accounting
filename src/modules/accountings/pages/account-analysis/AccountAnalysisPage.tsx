@@ -1,7 +1,9 @@
-import { DatePicker, Empty } from "antd";
+import { Button, DatePicker, Empty } from "antd";
 import dayjs from "dayjs";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
+import { resolveAccountByCode, useChartAccounts } from "@/shared/hooks/useChartAccountByCode";
 import Card from "@/components/ui/card/Card";
 import SelectCustom from "@/components/fields/SelectCustom";
 import {
@@ -9,7 +11,7 @@ import {
   chartAccountSelectedLabel,
   selectListEndpoints,
 } from "@/shared/constants/selectLists";
-import AccountDrill from "./AccountDrill";
+import AccountDrill, { type DrillTab } from "./AccountDrill";
 import type { DrillSide } from "./api";
 
 /**
@@ -23,6 +25,22 @@ export default function AccountAnalysisPage() {
   const dateFrom = params.get("dateFrom");
   const dateTo = params.get("dateTo");
   const side = (params.get("side") as DrillSide | null) ?? null;
+  const tabParam = params.get("tab");
+  const tab: DrillTab | undefined =
+    tabParam === "entries" || tabParam === "corr" || tabParam === "subkonto" || tabParam === "months" ? tabParam : undefined;
+  // 1C's section desktops open «ОСВ по счету 5100» by the account's number: ?account=5110
+  const accountCode = params.get("account");
+  const chart = useChartAccounts(Boolean(accountCode) && !accountId);
+  const codeNotFound = Boolean(accountCode) && !accountId && chart.isSuccess && !resolveAccountByCode(chart.data, accountCode!);
+  useEffect(() => {
+    if (!accountCode || accountId || !chart.data) return;
+    const found = resolveAccountByCode(chart.data, accountCode);
+    if (!found) return;
+    const next = new URLSearchParams(params);
+    next.delete("account");
+    next.set("accountId", String(found.id));
+    setParams(next, { replace: true });
+  }, [accountCode, accountId, chart.data, params, setParams]);
 
   const update = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -68,15 +86,28 @@ export default function AccountAnalysisPage() {
       <Card className="border border-border p-4">
         {accountId ? (
           <AccountDrill
-            key={`${accountId}-${dateFrom}-${dateTo}-${side}`}
+            key={`${accountId}-${dateFrom}-${dateTo}-${side}-${tab}`}
             accountId={accountId}
             dateFrom={dateFrom}
             dateTo={dateTo}
             initialSide={side}
+            initialTab={tab}
             onOpenAccount={(id) => update({ accountId: String(id) })}
           />
         ) : (
-          <Empty description={t("app.analyticReports.pickAccount")} />
+          <Empty
+            description={
+              codeNotFound
+                ? t("sectionDesktop.accountMissing", { code: accountCode })
+                : t("app.analyticReports.pickAccount")
+            }
+          >
+            {codeNotFound && (
+              <Link to={`/main/settings/chart-accounts?addFromPreset=${encodeURIComponent(accountCode!)}`}>
+                <Button type="primary">{t("sectionDesktop.addAccount")}</Button>
+              </Link>
+            )}
+          </Empty>
         )}
       </Card>
     </div>

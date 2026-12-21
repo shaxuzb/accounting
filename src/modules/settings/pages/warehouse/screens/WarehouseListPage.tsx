@@ -15,6 +15,7 @@ import type { Warehouse } from "../types/type";
 import { useGetListWarehouses } from "../hooks/useGetListWarehouses";
 import { warehousePermissions } from "../constants/permissions";
 import WarehouseAddEditPage from "./WarehouseAddEditPage";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 
 
@@ -125,9 +126,10 @@ export default function WarehouseListPage() {
             x: "max-content",
             y: "calc(100vh - 350px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
       <WarehouseAddEditPage
         open={isAddOpen}

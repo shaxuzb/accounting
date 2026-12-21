@@ -1,10 +1,12 @@
 import { lazy } from "react";
 import DebtAgingReportPage from "./screens/DebtAgingReportPage";
+import { accountingReportPermissions } from "@/modules/accountings/pages/accounting-report/constants/permissions";
 import type { ReactElement } from "react";
 import type { RouteObject } from "react-router";
 import { Navigate, Outlet } from "react-router";
 import PermissionCard from "@/components/ui/card/PermissionCard";
 import { operationalReportPermissions } from "./constants/permissions";
+const ManagerReportPage = lazy(() => import("./screens/ManagerReportPage"));
 const BankReportPage = lazy(() => import("./screens").then((m) => ({ default: m.BankReportPage })));
 const CashReportPage = lazy(() => import("./screens").then((m) => ({ default: m.CashReportPage })));
 const InventoryCountReportPage = lazy(() => import("./screens").then((m) => ({ default: m.InventoryCountReportPage })));
@@ -31,6 +33,12 @@ export const reportsRoutes: RouteObject = {
   handle: { title: "reports.title" },
   children: [
     { index: true, element: <Navigate to="sales" replace /> },
+    // 1C «Отчеты руководителю»
+    {
+      path: "manager",
+      handle: { title: "reports.pages.manager" },
+      element: withAccess(<ManagerReportPage />, accountingReportPermissions.accountTurnover),
+    },
     {
       path: "sales",
       handle: { title: "reports.pages.sales" },

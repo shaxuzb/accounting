@@ -18,6 +18,8 @@ import { FaAssetKindField } from "../../../../shared/components/FaAssetKindTag";
 import { customDate } from "@/utils/utils";
 import type { FaReceiptResponse } from "../../types/type";
 import FaReceiptAssetsTable from "./FaReceiptAssetsTable";
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 import FaLeaseScheduleCard from "./FaLeaseScheduleCard";
 import { faLeaseReceiptTypeId } from "../../../../shared/constants/receiptTypes";
 import { faDocumentStatusIds } from "../../../../shared/constants/statuses";
@@ -62,13 +64,21 @@ export default function FaReceiptReadonlyView({
         <DocumentSummaryItem
           icon={<Building2 size={24} strokeWidth={1.8} />}
           label={t("products.fields.supplier")}
-          value={counterparty}
+          value={
+            <OpenRecordLink path={selectListEndpoints.counterpartiesSelectList} id={record.counterpartyId}>
+              {counterparty}
+            </OpenRecordLink>
+          }
         />
         {getApiText(record, "contractNumber") && (
           <DocumentSummaryItem
             icon={<FileText size={24} strokeWidth={1.8} />}
             label={t("fa.fields.contractId")}
-            value={getApiText(record, "contractNumber")}
+            value={
+              <OpenRecordLink path={selectListEndpoints.contractsSelectList} id={record.contractId}>
+                {getApiText(record, "contractNumber")}
+              </OpenRecordLink>
+            }
           />
         )}
         <DocumentSummaryItem

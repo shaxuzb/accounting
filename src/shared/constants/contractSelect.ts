@@ -9,6 +9,8 @@ export const contractTypeIds = {
   commissionAgent: 4,
   /** with a committent whose goods we sell (its goods come in as a receipt) */
   committent: 5,
+  /** any other (1C «Прочее»): no purchase or sale is entered under it */
+  other: 6,
 } as const;
 
 /** The commission kind kept beside a document side's own: purchases a committent's, sales an agent's. */

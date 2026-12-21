@@ -11,7 +11,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
@@ -463,18 +463,23 @@ function CloseMonthModal({
           {recloseCount > 1 && (
             <Alert type="info" showIcon message={t("periods.recloseChain", { count: recloseCount - 1 })} />
           )}
+          {check.isOpeningMonth && <Alert type="info" showIcon message={t("periods.openingMonth")} />}
           <div className="rounded-md border border-border p-3">
             <CheckItem ok={check.monthIsOver}>{t(check.monthIsOver ? "periods.check.monthOver" : "periods.check.monthNotOver")}</CheckItem>
             <CheckItem ok={!check.previousPeriodsOpen}>
               {t(check.previousPeriodsOpen ? "periods.check.previousOpen" : "periods.check.previousClosed")}
             </CheckItem>
             {check.month === 1 && (
-              <CheckItem ok={(check.priorYearResultLeft ?? 0) === 0}>
-                {(check.priorYearResultLeft ?? 0) === 0
+              <CheckItem ok={(check.priorYearAccountsLeft ?? []).length === 0}>
+                {(check.priorYearAccountsLeft ?? []).length === 0
                   ? t("periods.check.priorYearReformed")
-                  : t("periods.check.priorYearNotReformed", { amount: money(check.priorYearResultLeft) })}
+                  : t("periods.check.priorYearNotReformed", {
+                      amount: money(check.priorYearResultLeft),
+                      accounts: (check.priorYearAccountsLeft ?? []).join(", "),
+                    })}
               </CheckItem>
             )}
+            {!check.isOpeningMonth && (
             <CheckItem
               ok={!check.revaluationError}
               step={!check.revaluationError && check.revaluationLineCount > 0}
@@ -490,6 +495,7 @@ function CloseMonthModal({
                 t("periods.check.revaluationDone")
               )}
             </CheckItem>
+            )}
             <CheckItem ok={Math.abs(check.openingOffsetBalance ?? 0) < 0.01}>
               {Math.abs(check.openingOffsetBalance ?? 0) < 0.01
                 ? t("periods.check.openingOffsetZero")
@@ -500,6 +506,8 @@ function CloseMonthModal({
                 ? t("periods.check.accountsPresent")
                 : t("periods.check.accountsMissing", { accounts: check.missingAccounts.join(", ") })}
             </CheckItem>
+            {!check.isOpeningMonth && (
+              <>
             <CheckItem ok={!check.sequenceBoundary} step={Boolean(check.sequenceBoundary && check.sequenceRestoredOnClose)}>
               {check.sequenceBoundary ? (
                 <>
@@ -562,6 +570,8 @@ function CloseMonthModal({
                 </>
               )}
             </CheckItem>
+              </>
+            )}
             <CheckItem ok={(check.entriesMissingAnalytics ?? 0) === 0} warning>
               {(check.entriesMissingAnalytics ?? 0) === 0
                 ? t("periods.check.analyticsFilled")
@@ -569,6 +579,8 @@ function CloseMonthModal({
             </CheckItem>
           </div>
 
+          {!check.isOpeningMonth && (
+            <>
           <div className="font-semibold">{t("periods.stepVat")}</div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-md border border-border p-3 md:grid-cols-3">
             {check.exemptVatShare != null && (
@@ -718,6 +730,24 @@ function CloseMonthModal({
                 </span>
                 <b className="text-right md:col-span-2 md:text-left">{money(Math.abs(check.profitTax))}</b>
               </div>
+            </>
+          )}
+
+          {(check.taxAdvanceLines?.length ?? 0) > 0 && (
+            <>
+              <div className="font-semibold">{t("periods.stepTaxAdvances")}</div>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-md border border-border p-3 md:grid-cols-3">
+                {check.taxAdvanceLines!.map((line) => (
+                  <Fragment key={`${line.accountNumber}-${line.targetAccountNumber}`}>
+                    <span className="text-secondary-text">
+                      {t("periods.taxAdvanceEntry", { debit: line.targetAccountNumber, credit: line.accountNumber })}
+                    </span>
+                    <b className="text-right md:col-span-2 md:text-left">{money(line.amount)}</b>
+                  </Fragment>
+                ))}
+              </div>
+            </>
+          )}
             </>
           )}
 

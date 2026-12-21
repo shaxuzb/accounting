@@ -2,7 +2,7 @@ import { Spin } from "antd";
 import { useFormik } from "formik";
 import { useMemo } from "react";
 import toast from "react-hot-toast";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import InventoryAdjustmentActions from "../components/InventoryAdjustmentActions";
 import InventoryAdjustmentFormFields from "../components/InventoryAdjustmentFormFields";
 import InventoryAdjustmentHeader from "../components/InventoryAdjustmentHeader";
@@ -28,6 +28,9 @@ import AccountingEntriesButton from "@/modules/accounting/components/AccountingE
 export default function InventoryAdjustmentDetailPage() {
   const { t } = useTranslation();
   const { id = "" } = useParams();
+  // ?type=POSITIVE_ADJUSTMENT / WRITE_OFF: the section's «Оприходование» / «Списание» links open the kind already chosen
+  const [searchParams] = useSearchParams();
+  const presetType = searchParams.get("type") ?? "";
   const navigate = useNavigate();
   const isCreate = !id;
   const detailQuery = useGetDetailInventoryAdjustment(id);
@@ -42,9 +45,9 @@ export default function InventoryAdjustmentDetailPage() {
   const initialValues = useMemo<InventoryAdjustmentForm>(
     () =>
       isCreate
-        ? createDefaultAdjustmentForm()
+        ? { ...createDefaultAdjustmentForm(), adjustmentType: presetType }
         : mapAdjustmentDetailToForm(record),
-    [isCreate, record],
+    [isCreate, record, presetType],
   );
 
   const formik = useFormik<InventoryAdjustmentForm>({

@@ -80,17 +80,18 @@ const ActionColumn: React.FC<Props> = ({
     }
   };
 
-  if (permissions.includes(permissionsCode?.editCode || "")) {
+  const open = () => {
+    if (!editModal.isModal) return navigate(customPath ? customPath : `edit/${record.id}`);
+    editModal.setOpenEditModal?.(true);
+    editModal.setEditData?.(record);
+  };
+  const canOpen = permissions.includes(permissionsCode?.editCode || "");
+  if (canOpen) {
     actions.push({
       key: "edit",
       label: editLabel ?? t("common.edit"),
       icon: <Pencil className="size-4" />,
-      onClick: () => {
-        if (!editModal.isModal)
-          return navigate(customPath ? customPath : `edit/${record.id}`);
-        editModal.setOpenEditModal?.(true);
-        editModal.setEditData?.(record);
-      },
+      onClick: open,
     });
   }
   if (customActions.length > 0) {
@@ -145,11 +146,15 @@ const ActionColumn: React.FC<Props> = ({
   if (!actions.length) return null;
 
   return (
-    <Dropdown menu={{ items: actions }} placement="bottom">
-      <Button type="text" className="px-2!">
-        <EllipsisVertical className="size-5" />
-      </Button>
-    </Dropdown>
+    <>
+      <Dropdown menu={{ items: actions }} placement="bottom">
+        <Button type="text" className="px-2!">
+          <EllipsisVertical className="size-5" />
+        </Button>
+      </Dropdown>
+      {/* what a double click on the row opens (TableCellCopy) */}
+      {canOpen && <span hidden data-row-open onClick={open} />}
+    </>
   );
 };
 

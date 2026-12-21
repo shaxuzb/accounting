@@ -1,4 +1,5 @@
 import { Button, Input, Select, Switch, Table, Tag, Tooltip } from "antd";
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
 import type { TableColumnsType } from "antd";
 import { Pencil, Plus, QrCode, Save, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1234,11 +1235,13 @@ export default function SaleProductSelection({
       title: t("sale.fields.product"),
       width: 450,
       render: (_, record) => (
+        // the chosen product's card opens in place beside it (1C: the line's «Номенклатура» opened)
+        <div className="flex items-center gap-1">
         <Select
           showSearch
           optionFilterProp="label"
           size="middle"
-          className="w-full"
+          className="min-w-0 flex-1"
           popupMatchSelectWidth={false}
           placeholder={t("purchase.fields.product")}
           value={record.productId || undefined}
@@ -1260,6 +1263,8 @@ export default function SaleProductSelection({
             handleSelectProduct(Number(value), record.rowKey)
           }
         />
+        <OpenRecordLink path={selectListEndpoints.productsSelectList} id={record.productId} />
+        </div>
       ),
     },
     {
@@ -1534,7 +1539,7 @@ export default function SaleProductSelection({
             size="middle"
             className="min-w-28"
             value={record.vatRateId ?? undefined}
-            disabled={isNewRow(record.rowKey) || disabled || Boolean(vatBenefits?.get(record.productId))}
+            disabled={isNewRow(record.rowKey) || disabled}
             options={vatRateOptions.map((item) => ({
               value: item.id,
               label: item.name,
@@ -1552,8 +1557,8 @@ export default function SaleProductSelection({
               true,
             )}
           </span>
-          {vatBenefits?.get(record.productId) && (
-            <VatBenefitTag benefit={vatBenefits.get(record.productId)!} />
+          {vatBenefits?.get(record.productId)?.vatRateId === record.vatRateId && (
+            <VatBenefitTag benefit={vatBenefits!.get(record.productId)!} />
           )}
         </div>
       ),

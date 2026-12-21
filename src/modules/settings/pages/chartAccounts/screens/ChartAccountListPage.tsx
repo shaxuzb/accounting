@@ -16,6 +16,7 @@ import { ChartAccountPresetModal } from "../components";
 import type { ChartAccounts } from "../types/type";
 import { useGetListChartAccounts } from "../hooks";
 import { chartAccountsPermissions } from "../constants/permissions";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 export default function ChartAccountListPage() {
   const { t } = useTranslation();
@@ -24,7 +25,10 @@ export default function ChartAccountListPage() {
   const { data, refetch, isLoading, isFetching } =
     useGetListChartAccounts(searchParams);
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [isPresetOpen, setIsPresetOpen] = useState(false);
+  // ?addFromPreset=1010: a section's report link to an account this chart lacks — the standard
+  // chart opens on it, to add it in one step
+  const addFromPreset = searchParams.get("addFromPreset") ?? "";
+  const [isPresetOpen, setIsPresetOpen] = useState(Boolean(addFromPreset));
   const [editId, setEditId] = useState<number | null>(null);
 
   const tableColumns: TableColumnsType<ChartAccounts> = [
@@ -126,11 +130,12 @@ export default function ChartAccountListPage() {
           columns={columns}
           scroll={{
             x: "max-content",
-            y: "calc(100vh - 200px)",
+            y: "calc(100vh - 250px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
       <ChartAccountAddEditPage
         open={isAddOpen}
@@ -145,6 +150,7 @@ export default function ChartAccountListPage() {
         open={isPresetOpen}
         onClose={() => setIsPresetOpen(false)}
         onCreated={() => refetch()}
+        initialSearch={addFromPreset}
       />
     </div>
   );

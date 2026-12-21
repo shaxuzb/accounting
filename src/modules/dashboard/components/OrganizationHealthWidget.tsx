@@ -251,8 +251,8 @@ export default function OrganizationHealthWidget() {
       )}
 
       {findings.length === 0 ? (
-        <div className="flex items-center gap-2 text-sm text-emerald-600">
-          <CheckCircle2 className="size-5" />
+        <div className={`flex items-center gap-2 text-sm ${checkedAt ? "text-emerald-600" : "text-(--theme-text-secondary)"}`}>
+          {checkedAt && <CheckCircle2 className="size-5" />}
           {checkedAt ? t("dashboard.health.allGood") : t("dashboard.health.notChecked")}
         </div>
       ) : (

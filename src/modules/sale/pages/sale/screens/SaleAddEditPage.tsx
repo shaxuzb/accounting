@@ -205,6 +205,8 @@ export default function SaleAddEditPage() {
           buyerAgentPinfl: document.buyerAgentPinfl ?? "",
           exportDeclarationNumber: document.exportDeclarationNumber ?? "",
           exportDeclarationDate: document.exportDeclarationDate ?? null,
+          facturaNumber: document.facturaNumber ?? "",
+          facturaDate: document.facturaDate ?? null,
           advanceOffsetMode: document.advanceOffsetMode ?? 1,
           advanceDocumentId: document.advanceDocumentId ?? null,
           warehouseId: document.warehouseId,
@@ -374,25 +376,29 @@ export default function SaleAddEditPage() {
     benefitProductIds,
     vatPayer.isVatPayer,
   );
-  // the benefits come from the server after the lines are picked: the lines follow them once
+  // the benefits come from the server after the lines are picked: a new line takes the benefit's rate once, as
+  // 1C fills it from the product; the rate stays the user's to change after (a saved line is left as it is)
+  const benefitFilled = useRef(new Set<string>());
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (vatBenefits.size === 0) return;
-    const rateOf = (productId: number | null) => (productId ? vatBenefits.get(productId)?.vatRateId : undefined);
-    if (products.some((line) => rateOf(line.productId) !== undefined && line.vatRateId !== rateOf(line.productId)))
-      setSelectedProducts(
-        products.map((line) => {
-          const rate = rateOf(line.productId);
-          return rate !== undefined && line.vatRateId !== rate ? { ...line, vatRateId: rate } : line;
-        }),
-      );
-    if (services.some((line) => rateOf(line.productId) !== undefined && line.vatRateId !== rateOf(line.productId)))
-      setSelectedServices(
-        services.map((line) => {
-          const rate = rateOf(line.productId);
-          return rate !== undefined && line.vatRateId !== rate ? { ...line, vatRateId: rate } : line;
-        }),
-      );
+    const fill = <T extends { rowKey?: string; productId: number | null; vatRateId?: number | null }>(lines: T[]) => {
+      let changed = false;
+      const next = lines.map((line) => {
+        const key = line.rowKey ?? "";
+        const rate = line.productId ? vatBenefits.get(line.productId)?.vatRateId : undefined;
+        if (rate === undefined || !key || key.startsWith("saved-") || benefitFilled.current.has(key)) return line;
+        benefitFilled.current.add(key);
+        if (line.vatRateId === rate) return line;
+        changed = true;
+        return { ...line, vatRateId: rate };
+      });
+      return changed ? next : null;
+    };
+    const nextProducts = fill(products);
+    if (nextProducts) setSelectedProducts(nextProducts);
+    const nextServices = fill(services);
+    if (nextServices) setSelectedServices(nextServices);
   }, [vatBenefits, products, services]);
   /* eslint-enable react-hooks/set-state-in-effect */
   const warehouseId = useMemo(

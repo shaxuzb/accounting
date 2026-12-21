@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Button, Segmented, Select, Skeleton, Tag } from "antd";
+import { Button, Modal, Segmented, Select, Skeleton, Tag } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -44,9 +44,13 @@ import { useAppSelector } from "@/store/hooks";
 import { errorHandlers } from "@/utils/helpers/errorHandlers";
 import { fetchMarkingMonitor, markingMonitorKey } from "@/modules/settings/pages/integrations/aslbelgi/api";
 import type { DashboardFilters, DashboardOverview } from "../types/type";
+import TaskCalendarList from "../components/TaskCalendarList";
 import ResultsChart, { type ResultsMode } from "./ResultsChart";
+import AccountingWorkCard from "./AccountingWorkCard";
+import BriefingCard from "./BriefingCard";
+import { buildBriefing } from "./briefing";
 import { change, compact, millions, percent } from "./format";
-import type { CeoDashboard as CeoData, CeoDebt, HealthArea, HealthFinding, HealthOverview, HealthResult } from "./types";
+import type { AccountingWork, CeoDashboard as CeoData, CeoDebt, HealthArea, HealthFinding, HealthOverview, HealthResult } from "./types";
 
 const C = "dashboard.ceo";
 
@@ -136,6 +140,7 @@ export default function CeoDashboard({ filters, overview }: Props) {
   const organizationId = useAppSelector((state) => state.organization.id);
   const [months, setMonths] = useState<6 | 12>(6);
   const [mode, setMode] = useState<ResultsMode>("profit");
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [debtSide, setDebtSide] = useState<"receivables" | "payables">("receivables");
 
   const units = { mln: t(`${C}.mln`), mlrd: t(`${C}.mlrd`) };
@@ -172,6 +177,16 @@ export default function CeoDashboard({ filters, overview }: Props) {
       toast.success(t("dashboard.health.checked", { created: result.created, resolved: result.resolved }));
     },
     onError: errorHandlers,
+  });
+
+  const { data: work, isLoading: workLoading } = useQuery({
+    queryKey: ["dashboard", "accounting-work", organizationId, filters.dateFrom, filters.dateTo],
+    queryFn: async () =>
+      (await $axiosPrivate.get<AccountingWork>("/dashboard/accounting-work", {
+        params: { dateFrom: filters.dateFrom ?? undefined, dateTo: filters.dateTo ?? undefined },
+      })).data,
+    enabled: organizationId > 0,
+    retry: false,
   });
 
   const { data: lowStock } = useQuery({
@@ -239,23 +254,18 @@ export default function CeoDashboard({ filters, overview }: Props) {
     { key: "cash", value: data.cash },
     { key: "receivables", value: data.receivables },
     { key: "payables", value: data.payables, inverse: true },
+    { key: "workingCapital", value: data.workingCapital },
   ];
+  const cashDaysMax = Math.max(1, ...data.cashDays.map((x) => Math.abs(x.balance)));
 
-  const nextMonth = dayjs(data.dateTo).add(1, "month");
-  const vatDeadline = nextMonth.date(20).format("DD.MM.YYYY");
+  const tasks = overview?.tasks;
+  const nextTask = tasks?.items.find((x) => !x.conditional);
+  const vatDue = tasks?.items.find((x) => x.code === "VAT")?.date;
 
-  const summary = [
-    t(data.netProfit.current >= 0 ? `${C}.summary.profit` : `${C}.summary.loss`, {
-      amount: money(Math.abs(data.netProfit.current)),
-      change: change(data.netProfit.current, data.netProfit.previous) === null ? "—" : percent(change(data.netProfit.current, data.netProfit.previous)!),
-    }),
-    t(`${C}.summary.revenue`, {
-      revenue: percent(change(data.revenue.current, data.revenue.previous) ?? 0),
-      expenses: percent(change(data.expenses.current, data.expenses.previous) ?? 0),
-    }),
-    t(netFlow >= 0 ? `${C}.summary.cashUp` : `${C}.summary.cashDown`, { amount: money(Math.abs(netFlow)) }),
-    errors + warnings > 0 ? t(`${C}.summary.issues`, { errors, warnings }) : t(`${C}.summary.noIssues`),
-  ].join(" ");
+  // what the figures say, in words; the accountants' work is waited for, so the sentences do not jump
+  const briefing = workLoading
+    ? null
+    : buildBriefing({ data, work, findings, checked: Boolean(checkedAt), tasks, money: (value) => money(value), t });
 
   const plRows = [
     { key: "revenue", value: pnl.revenue, color: "bg-blue-600", bold: false },
@@ -269,6 +279,9 @@ export default function CeoDashboard({ filters, overview }: Props) {
 
   return (
     <div className="space-y-4">
+      {/* the dashboard in words */}
+      {briefing && <BriefingCard briefing={briefing} />}
+
       {/* the organization's state */}
       <Card
         title={
@@ -294,9 +307,9 @@ export default function CeoDashboard({ filters, overview }: Props) {
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
           {(healthOverview?.areas ?? []).map((area) => {
             const Icon = areaIcon[area.code] ?? CircleAlert;
-            const StatusIcon = area.status === "OK" ? CheckCircle2 : area.status === "ERROR" ? CircleAlert : AlertTriangle;
+            const StatusIcon = !checkedAt ? Info : area.status === "OK" ? CheckCircle2 : area.status === "ERROR" ? CircleAlert : AlertTriangle;
             return (
-              <div key={area.code} className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${chipTone[area.status]}`}>
+              <div key={area.code} className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${checkedAt ? chipTone[area.status] : "border-border text-(--theme-text-secondary)"}`}>
                 <span className="flex items-center gap-2 font-medium"><Icon className="size-4" />{t(`dashboard.health.categories.${area.code}`)}</span>
                 <span className="flex items-center gap-1 text-xs font-semibold">
                   {area.status !== "OK" && area.count}
@@ -341,6 +354,13 @@ export default function CeoDashboard({ filters, overview }: Props) {
         ))}
       </div>
 
+      {/* how the accountants work */}
+      {work && (
+        <Card title={t(`${C}.work.title`)} icon={<Users className="size-4" />} info={t(`${C}.work.hint`)}>
+          <AccountingWorkCard work={work} filters={filters} />
+        </Card>
+      )}
+
       {/* the results' dynamics and the money */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2" title={t(`${C}.dynamics`)} info={t(`${C}.dynamicsHint`)}
@@ -370,6 +390,18 @@ export default function CeoDashboard({ filters, overview }: Props) {
                 <span className="font-semibold text-heading">{money(value)}</span>
               </div>
             ))}
+          </div>
+          {/* 1C «Монитор бухгалтера»: the money on each of the last seven days */}
+          <div className="mt-3">
+            <div className="mb-1 text-xs text-(--theme-text-secondary)">{t(`${C}.cash.days`)}</div>
+            <div className="flex h-16 items-end gap-1.5">
+              {data.cashDays.map((x) => (
+                <div key={x.date} className="flex h-full flex-1 flex-col justify-end gap-1" title={`${dayjs(x.date).format("DD.MM.YYYY")}: ${money(x.balance)}`}>
+                  <span className={`block rounded-t ${x.balance < 0 ? "bg-rose-500" : "bg-blue-500"}`} style={{ height: `${(Math.abs(x.balance) / cashDaysMax) * 75}%`, minHeight: 2 }} />
+                  <span className="text-center text-[10px] leading-none text-(--theme-text-secondary)">{dayjs(x.date).format("DD.MM")}</span>
+                </div>
+              ))}
+            </div>
           </div>
           <div className={`mt-3 flex items-center justify-between rounded-xl px-3 py-3 ${netFlow < 0 ? "bg-rose-50 dark:bg-rose-950/20" : "bg-emerald-50 dark:bg-emerald-950/20"}`}>
             <span className="flex items-center gap-2 text-sm font-semibold"><Coins className="size-4 text-amber-500" />{t(`${C}.cash.net`)}</span>
@@ -415,7 +447,19 @@ export default function CeoDashboard({ filters, overview }: Props) {
           extra={<LinkButton onClick={() => navigate(debtSide === "receivables" ? "/main/reports/receivable-aging" : "/main/reports/payable-aging")}>{t(`${C}.more`)}</LinkButton>}>
           <Segmented block value={debtSide} onChange={(value) => setDebtSide(value as "receivables" | "payables")}
             options={[{ value: "receivables", label: t(`${C}.receivablesTab`) }, { value: "payables", label: t(`${C}.payablesTab`) }]} />
-          <div className="my-3 text-2xl font-bold text-heading">{money(debt.total)}</div>
+          <div className="my-3 flex flex-wrap items-baseline justify-between gap-2">
+            <span className="text-2xl font-bold text-heading">{money(debt.total)}</span>
+            {debt.overdue === null && debt.total > 0 && (
+              <button type="button" className="text-sm text-(--theme-brand) hover:underline" onClick={() => navigate("/main/settings/accounting-policy")}>
+                {t(`${C}.noPaymentTerm`)}
+              </button>
+            )}
+            {debt.overdue !== null && debt.total > 0 && (
+              <span className={`text-sm font-medium ${debt.overdue > 0 ? "text-rose-600" : "text-emerald-600"}`}>
+                {t(`${C}.overdue`, { amount: money(debt.overdue), share: Math.round((debt.overdue / debt.total) * 100) })}
+              </span>
+            )}
+          </div>
           {bucketTotal > 0 ? (
             <>
               <div className="flex h-3 overflow-hidden rounded-full">
@@ -491,8 +535,8 @@ export default function CeoDashboard({ filters, overview }: Props) {
             <Tile label={t(`${C}.vat.difference`)} value={money(data.vat.difference)} tone="bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300" />
           </div>
           <div className="mt-3 space-y-2 text-sm">
-            <Check ok={!vatFindings.some((x) => x.severity === "ERROR")} text={t(vatFindings.some((x) => x.severity === "ERROR") ? `${C}.vat.notReconciled` : `${C}.vat.reconciled`)} />
-            {data.vat.isVatPayer !== false && <Check ok text={t(`${C}.vat.deadline`, { date: vatDeadline })} />}
+            <Check ok={vatFindings.length === 0} text={t(vatFindings.length > 0 ? `${C}.vat.notReconciled` : `${C}.vat.reconciled`)} />
+            {data.vat.isVatPayer !== false && vatDue && <Check ok text={t(`${C}.vat.deadline`, { date: dayjs(vatDue).format("DD.MM.YYYY") })} />}
             {vatFindings.length > 0 && (
               <div className="flex items-center justify-between gap-2">
                 <Check ok={false} text={t(`${C}.vat.findings`, { count: vatFindings.length })} />
@@ -543,7 +587,9 @@ export default function CeoDashboard({ filters, overview }: Props) {
         <Card title={t(`${C}.attention`)} icon={<CircleAlert className="size-4 text-rose-600" />} info={t(`${C}.attentionHint`)}
           extra={<Tag color="red" className="m-0">{t(`${C}.count`, { count: findings.length })}</Tag>}>
           {findings.length === 0 ? (
-            <p className="flex items-center gap-2 text-sm text-emerald-600"><CheckCircle2 className="size-4" />{t("dashboard.health.allGood")}</p>
+            checkedAt
+              ? <p className="flex items-center gap-2 text-sm text-emerald-600"><CheckCircle2 className="size-4" />{t("dashboard.health.allGood")}</p>
+              : <p className="flex items-center gap-2 text-sm text-(--theme-text-secondary)"><Info className="size-4" />{t("dashboard.health.notChecked")}</p>
           ) : (
             <div className="divide-y divide-border">
               {findings.slice(0, 5).map((finding) => (
@@ -573,6 +619,8 @@ export default function CeoDashboard({ filters, overview }: Props) {
                 <th className="py-1 text-right font-medium">{t(`${C}.cmp.current`)}</th>
                 <th className="py-1 text-right font-medium">{t(`${C}.cmp.previous`)}</th>
                 <th className="py-1 text-right font-medium">{t(`${C}.cmp.change`)}</th>
+                <th className="py-1 text-right font-medium">{t(`${C}.cmp.yearAgo`)}</th>
+                <th className="py-1 text-right font-medium">{t(`${C}.cmp.change`)}</th>
               </tr>
             </thead>
             <tbody>
@@ -580,8 +628,10 @@ export default function CeoDashboard({ filters, overview }: Props) {
                 <tr key={key} className="border-t border-border">
                   <td className="py-1.5">{t(`${C}.kpis.${key}`)}</td>
                   <td className="py-1.5 text-right tabular-nums">{millions(value.current)} {units.mln}</td>
-                  <td className="py-1.5 text-right tabular-nums">{millions(value.previous)} {units.mln}</td>
+                  <td className="py-1.5 text-right tabular-nums">{value.previous === 0 ? "—" : `${millions(value.previous)} ${units.mln}`}</td>
                   <td className="py-1.5 text-right"><Delta value={change(value.current, value.previous)} inverse={inverse} /></td>
+                  <td className="py-1.5 text-right tabular-nums">{value.yearAgo === 0 ? "—" : `${millions(value.yearAgo)} ${units.mln}`}</td>
+                  <td className="py-1.5 text-right"><Delta value={change(value.current, value.yearAgo)} inverse={inverse} /></td>
                 </tr>
               ))}
             </tbody>
@@ -598,21 +648,17 @@ export default function CeoDashboard({ filters, overview }: Props) {
         <MiniCard icon={Users} title={t(`${C}.mini.relations`)}
           label={`${t(`${C}.mini.incoming`)}: ${overview?.relationships.incoming.total ?? 0}  ·  ${t(`${C}.mini.outgoing`)}: ${overview?.relationships.outgoing.total ?? 0}`}
           value="" action={t(`${C}.more`)} onClick={() => navigate("/main/settings")} />
-        <MiniCard icon={CalendarDays} title={t(`${C}.mini.tasks`)} label={t(`${C}.mini.tasksTotal`, { count: overview?.tasks.total ?? 0 })} value=""
-          badge={overview?.tasks.sourceStatus === "NOT_AVAILABLE" ? t(`${C}.mini.noSource`) : undefined} />
+        <MiniCard icon={CalendarDays} title={t(`${C}.mini.tasks`)} value=""
+          label={nextTask?.date
+            ? t(`${C}.mini.tasksTotal`, { date: dayjs(nextTask.date).format("DD.MM.YYYY"), what: t(`dashboard.tasks.code.${nextTask.code}`) })
+            : t("dashboard.tasks.empty")}
+          action={tasks?.items.length ? t(`${C}.more`) : undefined} onClick={() => setCalendarOpen(true)} />
       </div>
+      <Modal open={calendarOpen} onCancel={() => setCalendarOpen(false)} footer={null} width={820} title={t("dashboard.tasks.title")}>
+        <p className="mb-3 text-xs text-(--theme-text-secondary)">{t("dashboard.tasks.description")}</p>
+        {tasks && <TaskCalendarList summary={tasks} />}
+      </Modal>
 
-      {/* in short */}
-      <section className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-(--theme-bg-card) p-4 shadow-(--theme-shadow) md:flex-row md:items-center">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/30"><TrendingUp className="size-5" /></span>
-        <div className="flex-1">
-          <h3 className="text-base font-semibold text-heading">{t(`${C}.summaryTitle`)}</h3>
-          <p className="text-sm text-(--theme-text-secondary)">{summary}</p>
-        </div>
-        <Button type="primary" className="bg-emerald-600" onClick={() => navigate("/main/accountings/reports/analysis")}>
-          {t(`${C}.detailedAnalysis`)} <ArrowRight className="size-4" />
-        </Button>
-      </section>
     </div>
   );
 }
@@ -668,14 +714,13 @@ function OpTile({ icon: Icon, tone, title, value, note, onClick }: {
   );
 }
 
-function MiniCard({ icon: Icon, title, label, value, action, onClick, badge }: {
+function MiniCard({ icon: Icon, title, label, value, action, onClick }: {
   icon: typeof Box;
   title: string;
   label: string;
   value: string;
   action?: string;
   onClick?: () => void;
-  badge?: string;
 }) {
   return (
     <section className="rounded-2xl border border-border bg-(--theme-bg-card) p-4 shadow-(--theme-shadow)">
@@ -688,7 +733,6 @@ function MiniCard({ icon: Icon, title, label, value, action, onClick, badge }: {
           <div className="text-xs text-(--theme-text-secondary)">{label}</div>
           {value && <div className="text-xl font-bold text-heading">{value}</div>}
         </div>
-        {badge && <Tag color="red" className="m-0">{badge}</Tag>}
         {action && onClick && (
           <Button size="small" onClick={onClick}>{action} <ArrowRight className="size-3.5" /></Button>
         )}

@@ -1,3 +1,5 @@
+import { ReceiptText } from "lucide-react";
+import AccountingEntriesButton from "@/modules/accounting/components/AccountingEntriesButton";
 import { Button, Col, Form, Input, Row, Spin } from "antd";
 import { useFormik } from "formik";
 import {
@@ -442,6 +444,9 @@ export default function CashFiscalTransferDetailPage() {
           </div>
 
           <div className="flex flex-wrap justify-end gap-3">
+            {!isCreate && record && <AccountingEntriesButton documentTypeId={23} documentId={record.id} statusId={record.statusId} icon={<ReceiptText className="size-4" />}>
+              {t("documentContext.entries")}
+            </AccountingEntriesButton>}
             <Button
               size="large"
               icon={<Save className="size-4" />}

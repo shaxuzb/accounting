@@ -66,6 +66,13 @@ interface CounterpartyAddEditPageProps {
   onClose: () => void;
   onCreated?: (counterparty: Counterparty) => void;
   id?: number | null;
+  /**
+   * The form alone, inside the counterparty's card (its «Umumiy» tab): no modal of its own, and a
+   * save keeps the card open (1C «Записать»).
+   */
+  embedded?: boolean;
+  /** The form has changes not saved yet (the card asks before it shuts). */
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 export default function CounterpartyAddEditPage({
@@ -73,6 +80,8 @@ export default function CounterpartyAddEditPage({
   onClose,
   onCreated,
   id,
+  embedded = false,
+  onDirtyChange,
 }: CounterpartyAddEditPageProps) {
   const { t } = useTranslation();
   const editId = id ?? null;
@@ -138,6 +147,11 @@ export default function CounterpartyAddEditPage({
         previousLookupValues.current = {};
         lookupMutation.reset();
         clearFoundAccounts();
+        if (embedded) {
+          // the card stays open: the saved values are the form's new start
+          formik.resetForm({ values });
+          return;
+        }
         onClose();
         formik.resetForm();
       } catch (err: unknown) {
@@ -148,7 +162,8 @@ export default function CounterpartyAddEditPage({
 
   useEffect(() => {
     if (counterpartyDetail && isEdit) {
-      formik.setValues({
+      // the loaded card is the form's start, so only the user's own changes count as unsaved
+      formik.resetForm({ values: {
         code: counterpartyDetail.code ?? "",
         isVatPayer: counterpartyDetail.isVatPayer ?? false,
         shortName: counterpartyDetail.shortName ?? "",
@@ -163,7 +178,7 @@ export default function CounterpartyAddEditPage({
         districtId: counterpartyDetail.districtId ?? null,
         address: counterpartyDetail.address ?? "",
         stateId: counterpartyDetail.stateId ?? null,
-      });
+      } });
     }
     // formik is a new object every render: the values are set once per loaded record
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -249,6 +264,10 @@ export default function CounterpartyAddEditPage({
     }
   };
 
+  useEffect(() => {
+    onDirtyChange?.(formik.dirty);
+  }, [formik.dirty, onDirtyChange]);
+
   const handleClose = () => {
     previousLookupValues.current = {};
     lookupMutation.reset();
@@ -257,18 +276,7 @@ export default function CounterpartyAddEditPage({
     onClose();
   };
 
-  return (
-    <Modal maskClosable={false}
-      title={
-        isEdit ? t("settings.form.editTitle") : t("settings.form.createTitle")
-      }
-      open={open}
-      onCancel={handleClose}
-      footer={null}
-      centered
-      width={650}
-      destroyOnHidden
-    >
+  const body = (
       <Spin spinning={isOrgonizationsLoading}>
         <Form layout="vertical" onFinish={formik.handleSubmit}>
           <Row gutter={[16, 8]}>
@@ -442,6 +450,23 @@ export default function CounterpartyAddEditPage({
           </Button>
         </Form>
       </Spin>
+  );
+
+  if (embedded) return body;
+
+  return (
+    <Modal maskClosable={false}
+      title={
+        isEdit ? t("settings.form.editTitle") : t("settings.form.createTitle")
+      }
+      open={open}
+      onCancel={handleClose}
+      footer={null}
+      centered
+      width={650}
+      destroyOnHidden
+    >
+      {body}
     </Modal>
   );
 }

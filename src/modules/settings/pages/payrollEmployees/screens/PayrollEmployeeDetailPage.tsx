@@ -26,6 +26,7 @@ import {
   FilePlus2,
   IdCard,
   Pencil,
+  Printer,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -41,9 +42,15 @@ import type {
   PayrollEmployment,
 } from "../types/type";
 
-export default function PayrollEmployeeDetailPage() {
+interface PayrollEmployeeDetailPageProps {
+  /** The employee shown when the page is opened in place as a card (else the route's id). */
+  employeeId?: number;
+}
+
+export default function PayrollEmployeeDetailPage({ employeeId }: PayrollEmployeeDetailPageProps = {}) {
   const { t } = useTranslation();
-  const { id = "" } = useParams();
+  const params = useParams();
+  const id = employeeId ? String(employeeId) : (params.id ?? "");
   const navigate = useNavigate();
   const permissions = useAppSelector(
     (state) => state.auth.user?.user.permissions ?? [],
@@ -321,6 +328,12 @@ export default function PayrollEmployeeDetailPage() {
         bodyClassName="p-0!"
         extra={
           <div className="flex flex-wrap gap-2">
+            <Button icon={<Printer className="size-4" />} onClick={() => navigate(`/main/hr/employees/${id}/print`)}>
+              {t("hr.card.print")}
+            </Button>
+            <Button icon={<Printer className="size-4" />} onClick={() => navigate(`/main/hr/employees/${id}/reference`)}>
+              {t("hr.reference.print")}
+            </Button>
             {canUpdate && (
               <Button icon={<Pencil className="size-4" />} onClick={() => setIsMainOpen(true)}>
                 {t("payroll.employees.editPersonal")}

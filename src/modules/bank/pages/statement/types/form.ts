@@ -14,6 +14,7 @@ export interface BankOperationCreatePayload {
   counterpartyId?: number | null;
   counterpartyBankAccountId?: number | null;
   bankDocumentNumber?: string | null;
+  payeeName?: string | null;
   classificationCategoryId?: number | null;
   classificationRuleId?: number | null;
   docDate: string;
@@ -49,12 +50,12 @@ export interface BankCounterpartyCreatePayload {
   isVatPayer: boolean;
   shortName: string;
   fullName: string;
-  inn: string;
-  phoneNumber: string;
-  email: string;
-  regionId: number;
-  districtId: number;
-  address: string;
+  inn: string | null;
+  phoneNumber: string | null;
+  email: string | null;
+  regionId: number | null;
+  districtId: number | null;
+  address: string | null;
 }
 
 export interface BankCounterpartiesCreatePayload {

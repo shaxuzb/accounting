@@ -102,7 +102,7 @@ export const settingsGroupDefinitions: SettingsGroupDefinition[] = [
     tone: "rose",
     paths: [
       "accounting-policy",
-      "chart-accounts",
+      "chart-accounts", "analytic-items",
       "document-account-settings",
       "product-accounts",
       "fa-groups",

@@ -88,6 +88,11 @@ export interface BankOperationData {
   directionId?: number | null;
   direction?: string | null;
   operationTypeName?: string;
+  /** 1C «Вид операции» */
+  operationKindId?: number | null;
+  bankAccountNumber?: string | null;
+  bankName?: string | null;
+  offsetAccountName?: string | null;
   paymentTypeId?: number | null;
   paymentTypeName?: string | null;
   counterpartyBankAccountId?: number | null;
@@ -95,6 +100,8 @@ export interface BankOperationData {
   exchangeRate?: number | null;
   counterpartyId: number | null;
   counterpartyName?: string | null;
+  /** 1C payee kept apart from settlements (a bank fee's bank). */
+  payeeName?: string | null;
   docDate: string;
   currencyId: number;
   currencyName?: string;
@@ -114,6 +121,7 @@ export interface BankOperationData {
   contractName?: string | null;
   counterpartyBankAccountNumber?: string | null;
   contractNumber?: string | null;
+  contractDate?: string | null;
   relatedDocumentId?: number | null;
   relatedDocumentTypeId?: number | null;
   relatedDocumentTypeName?: string | null;

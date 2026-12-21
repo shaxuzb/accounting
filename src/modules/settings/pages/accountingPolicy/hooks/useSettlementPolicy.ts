@@ -9,6 +9,9 @@ export interface SettlementPolicy {
   settlementsByContract: boolean;
   /** Debt and advances are kept per settlement document too (1C «Учет расчетов по документам»). */
   settlementsByDocument: boolean;
+  /** Days after which a debt is overdue when the contract sets no term (1C «Срок оплаты»); null — none. */
+  customerPaymentTermDays: number | null;
+  supplierPaymentTermDays: number | null;
 }
 
 export const useGetSettlementPolicy = () => {

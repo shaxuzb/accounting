@@ -104,32 +104,6 @@ export interface CashOperationReportRow {
   comment?: string | null;
 }
 
-/**
- * CounterpartyRegisterBalanceListDto. Registr faqat `counterpartyId` beradi —
- * nomi `/manuals/counterparties` ma'lumotnomasidan qo'shiladi.
- */
-export interface CounterpartyBalanceReportRow {
-  id: number;
-  documentTypeId: number;
-  documentId: number;
-  counterpartyId: number;
-  operationTypeId: number;
-  currencyId: number;
-  amount: number;
-  docDate: string;
-}
-
-/** Kontragent kesimida yig'ilgan qarz. */
-export interface CounterpartyBalanceSummary {
-  counterpartyId: number;
-  counterpartyName: string;
-  increase: number;
-  decrease: number;
-  balance: number;
-  movements: number;
-  lastDocDate: string | null;
-}
-
 export interface ManualSelectItem {
   id: number;
   name: string;

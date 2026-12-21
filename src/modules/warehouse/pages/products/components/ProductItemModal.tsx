@@ -10,6 +10,8 @@ import MxikField, { MxikPackageSelect } from "@/shared/mxik/MxikField";
 import { mxikProductPatch, unitIdOfPackage, useMxikUnits, type MxikItem, type MxikPackage } from "@/shared/mxik/mxik";
 import { accountLabel, useProductKinds } from "@/shared/productAccounts";
 import { productItemSchema } from "../types/schema";
+import { NO_VAT_RATE_ID } from "../types/form";
+import TaxBenefitCodeSelect from "@/shared/taxBenefits/TaxBenefitCodeSelect";
 import type { ProductItem, ProductTypeForm } from "../types/type";
 import type { FormikProps } from "formik";
 
@@ -268,6 +270,16 @@ export default function ProductItemModal({
               
             />
           </Col>
+          {productFormik.values.defaultVatRateId === NO_VAT_RATE_ID && (
+            <Col span={24} md={12}>
+              <Form.Item label={t("taxBenefitCodes.productField")} tooltip={t("taxBenefitCodes.productHint")}>
+                <TaxBenefitCodeSelect
+                  value={productFormik.values.vatBenefitCodeId ?? null}
+                  onChange={(id) => productFormik.setFieldValue("vatBenefitCodeId", id)}
+                />
+              </Form.Item>
+            </Col>
+          )}
           <Col span={24}>
             <InputText
               label="products.fields.description"

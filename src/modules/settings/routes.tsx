@@ -5,6 +5,7 @@ const SettingsListPage = lazy(() => import("./pages/SettingsListPage"));
 const SettingsGroupPage = lazy(() => import("./pages/SettingsGroupPage"));
 import SettingsSectionLayout from "./components/SettingsSectionLayout";
 import { groupKeyByPath, settingsGroupDefinitions } from "./catalog";
+const AnalyticItemsPage = lazy(() => import("./pages/analyticItems/AnalyticItemsPage"));
 const RoleListPage = lazy(() => import("./pages/role/screens/RoleListPage"));
 const RoleAddEditPage = lazy(() => import("./pages/role/screens/RoleAddEditPage"));
 const UserListPage = lazy(() => import("./pages/users/screens/UserListPage"));
@@ -392,6 +393,12 @@ const sectionRoutes: RouteObject[] = [
         <ChartAccountListPage />,
         chartAccountsPermissions.view,
       ),
+    },
+    {
+      // 1C «Статьи затрат», «Прочие доходы и расходы»
+      path: "analytic-items",
+      handle: { title: "analyticItems.title", showBack: true, backTo: ".." },
+      element: withPermission(<AnalyticItemsPage />, chartAccountsPermissions.view),
     },
     {
       path: "regulated-obligation-settings",

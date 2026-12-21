@@ -2,22 +2,7 @@ import ScrollTabs from "@/shared/components/ScrollTabs";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAppSelector } from "@/store/hooks";
-import { accountingReportPermissions as p } from "../constants/permissions";
-
-// each report with the permission its route asks for: a tab the user may not open is not shown
-const tabs = [
-  { key: "form-1", labelKey: "app.regulatedForms.form1", permission: p.balanceSheet },
-  { key: "form-2", labelKey: "app.regulatedForms.form2", permission: p.incomeStatement },
-  { key: "form-4", labelKey: "app.regulatedForms.form4", permission: p.cashFlow },
-  { key: "express-check", labelKey: "app.regulatedForms.expressCheck", permission: p.balanceSheet },
-  { key: "balance-sheet", labelKey: "app.reports.balance.title", permission: p.balanceSheet },
-  { key: "income-statement", labelKey: "app.reports.income.title", permission: p.incomeStatement },
-  { key: "cash-flow", labelKey: "app.reports.cashFlow.title", permission: p.cashFlow },
-  { key: "account-turnover", labelKey: "app.reports.turnover.title", permission: p.accountTurnover },
-  { key: "journal", labelKey: "app.reports.journal.title", permission: p.journal },
-  { key: "account-card", labelKey: "app.reports.card.title", permission: p.accountCard },
-  { key: "analysis", labelKey: "app.analyticReports.title", permission: p.accountTurnover },
-];
+import { accountingReportTabs as tabs } from "@/app/navigation/pageTabs";
 
 /** The first report the user may open: the reports' menu item opens it. */
 export function FirstAllowedReport() {

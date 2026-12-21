@@ -3,13 +3,18 @@ import { ArrowLeft, Maximize2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import AccountDrill from "./AccountDrill";
+import AccountDrill, { type SubkontoFilter } from "./AccountDrill";
 import type { DrillSide } from "./api";
 
 export interface DrillTarget {
   accountId: number;
   label: string;
   side?: DrillSide | null;
+  corr?: { id: number; number: string } | null;
+  subkonto?: SubkontoFilter | null;
+  /** A narrower period than the report's (a month of the general ledger). */
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 /** The URL of an account's analysis on a page of its own. */
@@ -75,7 +80,7 @@ export default function AccountDrillPanel({
         current && (
           <Button
             icon={<Maximize2 className="size-4" />}
-            onClick={() => navigate(accountAnalysisPath(current.accountId, dateFrom, dateTo, current.side))}
+            onClick={() => navigate(accountAnalysisPath(current.accountId, current.dateFrom ?? dateFrom, current.dateTo ?? dateTo, current.side))}
           >
             {t("app.accountDrill.openPage")}
           </Button>
@@ -86,10 +91,12 @@ export default function AccountDrillPanel({
         <AccountDrill
           key={`${current.accountId}-${trail.length}`}
           accountId={current.accountId}
-          dateFrom={dateFrom}
-          dateTo={dateTo}
+          dateFrom={current.dateFrom ?? dateFrom}
+          dateTo={current.dateTo ?? dateTo}
           initialSide={current.side}
-          onOpenAccount={(accountId, label) => setTrail([...trail, { accountId, label }])}
+          initialCorr={current.corr}
+          initialSubkonto={current.subkonto}
+          onOpenAccount={(accountId, label) => setTrail([...trail, { accountId, label, dateFrom: current.dateFrom, dateTo: current.dateTo }])}
         />
       )}
     </Drawer>

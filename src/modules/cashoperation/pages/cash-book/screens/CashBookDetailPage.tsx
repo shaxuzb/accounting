@@ -1,3 +1,5 @@
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 import { Button, Table } from "antd";
 import type { TableColumnsType } from "antd";
 import { ArrowLeft, Printer, RefreshCw, Wallet } from "lucide-react";
@@ -55,7 +57,14 @@ export default function CashBookDetailPage() {
       {
         dataIndex: "personName",
         title: t("cash.book.person"),
-        render: (value, record) => value ?? record.counterpartyName ?? "-",
+        render: (value, record) =>
+          record.counterpartyId && (value ?? record.counterpartyName) ? (
+            <OpenRecordLink path={selectListEndpoints.counterpartiesSelectList} id={record.counterpartyId}>
+              {value ?? record.counterpartyName}
+            </OpenRecordLink>
+          ) : (
+            value ?? record.counterpartyName ?? "-"
+          ),
       },
       {
         dataIndex: "correspondentAccount",
@@ -105,8 +114,9 @@ export default function CashBookDetailPage() {
               <span className="font-semibold">{t("cash.fields.cashBox")}</span>
             </div>
             <div className="text-lg font-bold text-foreground">
-              {data?.cashBoxName ??
-                t("cash.book.cashBoxWithId", { id: cashBoxId })}
+              <OpenRecordLink path={selectListEndpoints.cashBoxesSelectList} id={Number(cashBoxId) || null}>
+                {data?.cashBoxName ?? t("cash.book.cashBoxWithId", { id: cashBoxId })}
+              </OpenRecordLink>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">

@@ -15,6 +15,7 @@ import type { ProductGroups } from "../types/type";
 import { useGetListProductGroups } from "../hooks";
 import { productGroupsPermissions } from "../constants/permissions";
 import ProductGroupAddEditPage from "./ProductGroupAddEditPage";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 
 export default function ProductGroupListPage() {
@@ -124,9 +125,10 @@ export default function ProductGroupListPage() {
             x: "max-content",
             y: "calc(100vh - 350px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
       <ProductGroupAddEditPage
         open={isAddOpen}

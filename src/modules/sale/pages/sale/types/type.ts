@@ -5,6 +5,9 @@ export interface SaleDoc {
   counterpartyId: number;
   counterpartyName: string;
   contractId?: number | null;
+  contractNumber?: string | null;
+  responsibleName?: string | null;
+  contractDate?: string | null;
   priceTypeId?: number | null;
   buyerEmpowermentNumber?: string | null;
   buyerEmpowermentDate?: string | null;
@@ -13,6 +16,8 @@ export interface SaleDoc {
   /** Export at 0%: the cargo customs declaration (BYuD) number and date. */
   exportDeclarationNumber?: string | null;
   exportDeclarationDate?: string | null;
+  facturaNumber?: string | null;
+  facturaDate?: string | null;
   advanceOffsetMode?: number;
   advanceDocumentId?: number | null;
   contractName?: string | null;

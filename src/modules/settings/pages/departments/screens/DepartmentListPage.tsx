@@ -15,6 +15,7 @@ import DepartmentAddEditPage from "./DepartmentAddEditPage";
 import type { Departments } from "../types/type";
 import { departmentsPermissions } from "../constants/permissions";
 import { useGetListDepartments } from "../hooks";
+import UrlPagination from "@/components/ui/table/UrlPagination";
 
 
 
@@ -116,9 +117,10 @@ export default function DepartmentListPage() {
             x: "max-content",
             y: "calc(100vh - 350px)",
           }}
-          dataSource={generateKeyTable(data?.items ?? [], "id")}
+          dataSource={generateKeyTable(data?.items ?? [], "id", data)}
           pagination={false}
         />
+        <UrlPagination data={data} />
       </Card>
       <DepartmentAddEditPage open={isAddOpen} onClose={() => setIsAddOpen(false)} />
        {isEditOpen && editId && (

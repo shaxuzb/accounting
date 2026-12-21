@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 import { FileSpreadsheet, ListTree, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { usePersistedState, useScopedStorageKey } from "@/shared/persistence/usePersistedState";
 import { errorHandlers } from "@/utils/helpers/errorHandlers";
 import AccountingReportPageShell from "../accounting-report/components/AccountingReportPageShell";
@@ -78,7 +79,9 @@ export default function RegulatedCashFlowPage() {
     { year: dayjs().year(), monthTo: dayjs().month() + 1, unit: 1000 },
     { debounceMs: 0 },
   );
-  const [itemsOpen, setItemsOpen] = useState(false);
+  // ?items=1 (the cash section's «Cash flow items» link): the items' list opens at once
+  const [searchParams] = useSearchParams();
+  const [itemsOpen, setItemsOpen] = useState(searchParams.get("items") === "1");
   const query = useRegulatedCashFlow(state);
   const data = query.data;
   const period = data ? `${dayjs(data.dateFrom).format("DD.MM.YYYY")} — ${dayjs(data.dateTo).format("DD.MM.YYYY")}` : "";

@@ -1,3 +1,5 @@
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 import { Link } from "react-router";
 import { Button } from "antd";
 import type { ReactNode } from "react";
@@ -78,7 +80,7 @@ export default function FaAssetReadonlyView({
   return (
     <div className="min-w-0 space-y-2">
       <div className="flex justify-end print:hidden">
-        <Link to="print">
+        <Link to={`/main/fa/assets/${record.id}/print`}>
           <Button icon={<Printer className="size-4" />}>{t("faPrint.printOs6")}</Button>
         </Link>
       </div>
@@ -185,7 +187,13 @@ export default function FaAssetReadonlyView({
         items={[
           {
             label: t("fa.fields.department"),
-            value: record.departmentName || record.departmentId || "-",
+            value: record.departmentId ? (
+              <OpenRecordLink path={selectListEndpoints.departmentsSelectList} id={record.departmentId}>
+                {record.departmentName || record.departmentId}
+              </OpenRecordLink>
+            ) : (
+              "-"
+            ),
           },
           {
             label: t("fa.fields.responsibleUser"),

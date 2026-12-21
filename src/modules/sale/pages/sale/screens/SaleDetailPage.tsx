@@ -8,6 +8,7 @@ import CreateReturnButton from "@/modules/returns/CreateReturnButton";
 import CreateCorrectionButton from "@/modules/corrections/CreateCorrectionButton";
 import DocumentEsfButton from "@/modules/settings/pages/integrations/edo/components/DocumentEsfButton";
 import AccountingEntriesButton from "@/modules/accounting/components/AccountingEntriesButton";
+import CreatePaymentButton from "@/components/documents/CreatePaymentButton";
 import { ProcessStatusBadge } from "@/components/ui/status";
 import { useTranslation } from "react-i18next";
 import { returnKind } from "@/modules/returns/constants";
@@ -17,6 +18,7 @@ import {
   SaleWarehouseConfirm,
 } from "../components";
 import { useGetDetailSale } from "../hooks";
+import DocumentContextPanel from "@/modules/accounting/components/DocumentContextPanel";
 import { getDocumentLines } from "../utils/saleDocumentLines";
 import { salePermissions } from "../constants/permissions";
 
@@ -60,6 +62,18 @@ export default function SaleDetailPage() {
           <Button onClick={() => navigate(`/main/sales/sale/edit/${document.id}`)}>{t("common.editPosted")}</Button>
         )}
         {document.statusId === 2 && (
+          <CreatePaymentButton
+            directionId={1}
+            registryTypeId={2}
+            docNumbers={[document.docNumber]}
+            docDate={document.docDate}
+            counterpartyId={document.counterpartyId}
+            contractId={document.contractId}
+            currencyId={document.currencyId}
+            total={Number(document.finalAmount || document.totalAmount) || 0}
+          />
+        )}
+        {document.statusId === 2 && (
           <CreateReturnButton kind={returnKind.fromCustomer} baseId={Number(document.id)} />
         )}
         {document.statusId === 2 && (
@@ -77,6 +91,8 @@ export default function SaleDetailPage() {
         />
       </div>
       {content}
+      {/* 1C «По договору … долг»: what the document settled and the counterparty's debt before and after */}
+      {document.statusId === 2 && <DocumentContextPanel documentTypeId={2} documentId={document.id} />}
     </div>
   );
 

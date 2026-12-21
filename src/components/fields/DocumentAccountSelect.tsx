@@ -72,6 +72,8 @@ export default function DocumentAccountSelect({
       autoSelectKeys={
         props.autoSelectKeys?.length ? props.autoSelectKeys : ["id"]
       }
+      // whichever list it reads, the value is a chart account: its card opens from the field
+      openWithPath="manuals/chart-accounts"
       path={
         useFallbackAccounts
           ? "manuals/chart-accounts"

@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { formatDate } from "@/utils/utils";
 import { stateStatus } from "@/utils/helpers/statusHelper";
 import { useGetDetailContract } from "../hooks/useGetDetailContract";
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 
 interface ContractDetailModalProps {
   id: number | null;
@@ -47,7 +49,11 @@ export default function ContractDetailModal({
                   ? "contract.fields.customerName"
                   : "contract.fields.supplierName",
               ),
-              children: data?.counterpartyName || "-",
+              children: (
+                <OpenRecordLink path={selectListEndpoints.counterpartiesSelectList} id={data?.counterpartyId}>
+                  {data?.counterpartyName || "-"}
+                </OpenRecordLink>
+              ),
             },
             {
               key: "contractType",
@@ -62,17 +68,17 @@ export default function ContractDetailModal({
             {
               key: "contractDate",
               label: t("contract.fields.contractDate"),
-              children: formatDate(data?.contractDate),
+              children: formatDate(data?.contractDate, "DD.MM.YYYY"),
             },
             {
               key: "startDate",
               label: t("contract.fields.startDate"),
-              children: formatDate(data?.startDate),
+              children: formatDate(data?.startDate, "DD.MM.YYYY"),
             },
             {
               key: "endDate",
               label: t("contract.fields.endDate"),
-              children: formatDate(data?.endDate),
+              children: formatDate(data?.endDate, "DD.MM.YYYY"),
             },
             {
               key: "state",

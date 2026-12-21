@@ -1,3 +1,5 @@
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 import { useTranslation } from "react-i18next";
 import CashReadonlyLayout from "./CashReadonlyLayout";
 import useCashChartAccountLabel from "./useCashChartAccountLabel";
@@ -17,11 +19,19 @@ export default function CashCollectionReadonlyDetailsCard({ record }: Props) {
       items={[
         {
           label: t("cash.fields.cashBox"),
-          value: record.cashBoxName ?? record.cashBoxId,
+          value: (
+            <OpenRecordLink path={selectListEndpoints.cashBoxesSelectList} id={record.cashBoxId}>
+              {record.cashBoxName ?? record.cashBoxId}
+            </OpenRecordLink>
+          ),
         },
         {
           label: t("bank.fields.bankAccount"),
-          value: record.bankAccountNumber ?? record.bankAccountId,
+          value: (
+            <OpenRecordLink path={selectListEndpoints.orgBankAccountsSelectList} id={record.bankAccountId}>
+              {record.bankAccountNumber ?? record.bankAccountId}
+            </OpenRecordLink>
+          ),
         },
         {
           label: t("cash.fields.exchangeRate"),

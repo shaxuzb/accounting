@@ -1,8 +1,10 @@
 import { Link } from "react-router";
+import SectionDesktop from "@/components/section-desktop/SectionDesktop";
 import { Button, Tooltip } from "antd";
 import type { TableColumnType, TableColumnsType } from "antd";
 import { FileDown, FileUp, Plus, ReceiptText } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useMoneyOperationKinds } from "@/shared/moneyOperationKinds";
 import toast from "react-hot-toast";
 import { exportPaymentOrders } from "../../payment-order/api";
 import { useTranslation } from "react-i18next";
@@ -50,17 +52,47 @@ export default function BankOperationListPage() {
     }
   };
 
+  // 1C «Вид операции» names, both directions, so a row shows what it is and not only in or out
+  const { data: incomeKinds } = useMoneyOperationKinds("bank", 1);
+  const { data: expenseKinds } = useMoneyOperationKinds("bank", 2);
+  const kindName = useMemo(() => {
+    const names = new Map<number, string>();
+    [...(incomeKinds ?? []), ...(expenseKinds ?? [])].forEach((kind) => names.set(kind.id, kind.name));
+    return names;
+  }, [incomeKinds, expenseKinds]);
+  const hasClassification = (data?.items ?? []).some((row: BankOperationData) => row.classificationName || row.classificationCode);
+
+  const money = (value: number, record: BankOperationData) =>
+    `${numberSpacing(value)}${record.currencyId && record.currencyId !== 1 ? ` ${record.currencyName ?? ""}` : ""}`;
+  const clamp = (value?: string | null, lines = 1) =>
+    value ? (
+      <Tooltip title={value}>
+        <span className={lines === 1 ? "block truncate" : "line-clamp-2"}>{value}</span>
+      </Tooltip>
+    ) : (
+      "-"
+    );
+
+  // the columns of 1C «Банковские выписки»: date, number, account, in, out, currency, counterparty, kind
   const tableColumns: TableColumnsType<BankOperationData> = [
     {
       dataIndex: "indexId",
       title: t("common.rowNumber"),
       align: "center",
+      width: 48,
+    },
+    {
+      dataIndex: "docDate",
+      title: t("bank.fields.date"),
+      width: 132,
+      render: (value) => customDate(value),
     },
     {
       dataIndex: "docNumber",
       title: t("purchase.fields.docNumber"),
+      width: 125,
       render: (value, record) => (
-        <Link to={record.statusId === 1 ? `edit/${record.id}` : `${record.id}`}>
+        <Link className="whitespace-nowrap" to={record.statusId === 1 ? `edit/${record.id}` : `${record.id}`}>
           {value ?? record.id}
         </Link>
       ),
@@ -68,19 +100,68 @@ export default function BankOperationListPage() {
     {
       dataIndex: "bankDocumentNumber",
       title: t("bank.fields.bankDocumentNumber"),
-      render: (value) => value ?? "-",
+      width: 115,
+      render: (value) => <span className="whitespace-nowrap">{value ?? "-"}</span>,
     },
     {
-      dataIndex: "docDate",
-      title: t("bank.fields.date"),
-      render: (value) => customDate(value),
+      dataIndex: "bankAccountNumber",
+      title: t("bank.fields.bankAccount"),
+      width: 170,
+      render: (value, record) => clamp(record.bankName ? `${value ?? ""} · ${record.bankName}` : value),
+    },
+    {
+      dataIndex: "income",
+      title: t("bank.operation.income"),
+      align: "right",
+      width: 130,
+      render: (_, record) => (record.directionId === 1 ? <span className="text-green-700">{money(record.amount, record)}</span> : ""),
+    },
+    {
+      dataIndex: "expense",
+      title: t("bank.operation.expense"),
+      align: "right",
+      width: 130,
+      render: (_, record) => (record.directionId === -1 ? <span className="text-red-600">{money(record.amount, record)}</span> : ""),
+    },
+    {
+      dataIndex: "counterpartyName",
+      title: t("bank.fields.counterparty"),
+      width: 220,
+      render: (value, record) => clamp(value ?? record.payeeName ?? record.offsetAccountName, 2),
+    },
+    {
+      dataIndex: "operationKindId",
+      title: t("bank.fields.operationType"),
+      width: 190,
+      render: (_, record) =>
+        clamp(
+          (record.operationKindId ? kindName.get(record.operationKindId) : undefined) ??
+            (record.directionId === 1 ? t("bank.operation.income") : t("bank.operation.expense")),
+        ),
+    },
+    ...(hasClassification
+      ? [
+          {
+            dataIndex: "classificationName",
+            title: t("bank.fields.classification"),
+            width: 160,
+            render: (_: unknown, record: BankOperationData) => clamp(record.classificationName ?? record.classificationCode),
+          },
+        ]
+      : []),
+    {
+      dataIndex: "comment",
+      title: t("bank.fields.comment"),
+      width: 260,
+      render: (value) => clamp(value),
     },
     {
       dataIndex: "accountingEntriesReport",
       title: t("bank.fields.accountingEntries"),
       align: "center",
+      width: 70,
       render: (_, record) => (
-        <AccountingEntriesButton
+        <AccountingEntriesButton withStructure={false}
           documentTypeId={3}
           documentId={record.id}
           statusId={record.statusId}
@@ -88,71 +169,11 @@ export default function BankOperationListPage() {
         />
       ),
     },
-    // {
-    //   dataIndex: "bankAccountName",
-    //   title: t("bank.fields.bankAccount"),
-    //   align: "center",
-    //   render: (_, record) => record.bankAccountName ?? record.bankAccountId,
-    // },
-    {
-      dataIndex: "operationTypeName",
-      title: t("bank.fields.operationType"),
-      render: (_, record) =>
-        record.direction ??
-        (record.directionId === 1
-          ? t("bank.operation.income")
-          : record.directionId === -1
-            ? t("bank.operation.expense")
-            : (record.operationTypeName ?? record.operationTypeId ?? "-")),
-      align: "center",
-    },
-
-    {
-      dataIndex: "classificationName",
-      title: t("bank.fields.classification"),
-      render: (_, record) =>
-        record.classificationName ?? record.classificationCode ?? "-",
-    },
-    {
-      dataIndex: "counterpartyName",
-      title: t("bank.fields.counterparty"),
-      align: "center",
-      render: (value) => {
-        return (
-          <Tooltip title={value}>
-            <span className="line-clamp-2">{value}</span>
-          </Tooltip>
-        );
-      },
-    },
-    {
-      dataIndex: "amount",
-      title: t("bank.fields.amount"),
-      align: "center",
-      render: (value, record) =>
-        `${numberSpacing(value)} ${
-          record.currencyId && record.currencyId !== 1
-            ? (record.currencyName ?? "")
-            : "UZS"
-        }`,
-    },
-    {
-      dataIndex: "comment",
-      title: t("bank.fields.comment"),
-      width: 300,
-      render: (value) => {
-        return (
-          <Tooltip title={value}>
-            <span className="line-clamp-1">{value}</span>
-          </Tooltip>
-        );
-      },
-      align: "center",
-    },
     {
       dataIndex: "statusName",
       title: t("settings.fields.status"),
       align: "center",
+      width: 120,
       render: (_, record) => (
         <ProcessStatusBadge
           statusId={record.statusId}
@@ -173,6 +194,7 @@ export default function BankOperationListPage() {
           title: t("common.actions"),
           align: "center",
           fixed: "right",
+          width: 70,
           render: (_, record) => (
             <ActionColumn
               deletePath={bankStatementEndpoints.operations.list}
@@ -265,11 +287,13 @@ export default function BankOperationListPage() {
             getCheckboxProps: (record) => ({ disabled: record.directionId !== -1 }),
           }}
           pagination={false}
-          scroll={{ x: "max-content", y: "calc(100vh - 230px)" }}
+          scroll={{ x: 1500, y: "calc(100vh - 230px)" }}
+          tableLayout="fixed"
           size="small"
         />
         <ListPagination {...paginationProps(data?.total ?? data?.totalCount)} />
       </Card>
+      <SectionDesktop section="bank" />
     </div>
   );
 }

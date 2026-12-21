@@ -9,6 +9,8 @@ import Card from "@/components/ui/card/Card";
 import { $axiosPrivate } from "@/services/AxiosService";
 import { documentRoute } from "@/shared/constants/documentRoutes";
 import { numberSpacing } from "@/utils/utils";
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { selectListEndpoints } from "@/shared/constants/selectLists";
 
 interface Settlement {
   counterpartyId: number | null;
@@ -118,7 +120,19 @@ export default function DocumentContextPanel({
     },
     // one counterparty is already named in the debt block: its column only when the payment has several
     ...(new Set(data.settlements.map((x) => x.counterpartyId)).size > 1
-      ? [{ title: t("bank.fields.counterparty"), dataIndex: "counterpartyName", ellipsis: true, width: 240 }]
+      ? [
+          {
+            title: t("bank.fields.counterparty"),
+            dataIndex: "counterpartyName",
+            ellipsis: true,
+            width: 240,
+            render: (value: string, row: { counterpartyId: number | null }) => (
+              <OpenRecordLink path={selectListEndpoints.counterpartiesSelectList} id={row.counterpartyId}>
+                {value}
+              </OpenRecordLink>
+            ),
+          },
+        ]
       : []),
     {
       title: t(`${C}.account`),
@@ -160,7 +174,11 @@ export default function DocumentContextPanel({
             <div className="space-y-3">
               {data.counterparties.map((row) => (
                 <div key={row.counterpartyId} className="rounded-lg border border-border bg-surface-muted px-3 py-2.5">
-                  <div className="mb-1 text-xs text-secondary-text">{row.counterpartyName}</div>
+                  <div className="mb-1 text-xs text-secondary-text">
+                    <OpenRecordLink path={selectListEndpoints.counterpartiesSelectList} id={row.counterpartyId}>
+                      {row.counterpartyName}
+                    </OpenRecordLink>
+                  </div>
                   <div className="flex flex-wrap items-center gap-2 text-sm font-semibold tabular-nums">
                     <Tooltip title={t(`${C}.before`)}>{debt(row.before)}</Tooltip>
                     <ArrowRight className="size-4 text-secondary-text" />

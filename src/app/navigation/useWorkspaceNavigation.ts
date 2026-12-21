@@ -84,6 +84,19 @@ export const normalizeWorkspacePath = (value: string): string => {
   return `${normalizePath(pathname)}${normalizeSearch(search)}`;
 };
 
+/** Query keys that only pick a view inside one record (its inner tab): switching them is the same workspace tab. */
+const VIEW_ONLY_PARAMS = new Set(["tab"]);
+
+/** A workspace tab's identity: its path without view-only query keys, so the record's inner tabs don't open new tabs. */
+const workspaceKeyOf = (path: string): string => {
+  const queryIndex = path.indexOf("?");
+  if (queryIndex === -1) return path;
+  const params = new URLSearchParams(path.slice(queryIndex + 1));
+  for (const name of VIEW_ONLY_PARAMS) params.delete(name);
+  const rest = params.toString();
+  return rest ? `${path.slice(0, queryIndex)}?${rest}` : path.slice(0, queryIndex);
+};
+
 const hasRelevantHandle = (value: unknown): value is WorkspaceHandle => {
   if (!value || typeof value !== "object") {
     return false;
@@ -204,7 +217,7 @@ const getActiveRouteContext = (
   return {
     match: activeMatch,
     handle: activeHandle,
-    key: workspacePath,
+    key: workspaceKeyOf(workspacePath),
     title: title,
     suffix,
     path: workspacePath,
@@ -256,6 +269,11 @@ export const useWorkspaceNavigation = () => {
       if (existingTab && activeTabKey !== existingTab.key) {
         previousActiveTabKey.current = activeTabKey;
         dispatch(setActiveTab(existingTab.key));
+      }
+      // a page kept in no tab: no other page's tab is the one on the screen
+      if (!existingTab && activeTabKey !== null) {
+        previousActiveTabKey.current = activeTabKey;
+        dispatch(setActiveTab(null));
       }
       return;
     }

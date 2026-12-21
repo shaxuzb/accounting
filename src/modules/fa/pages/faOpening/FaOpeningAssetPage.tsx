@@ -72,6 +72,7 @@ interface FaOpeningAssetValues {
   depreciationMethodId: number | null;
   usefulLifeMonths: number | null;
   deprStartDate: string;
+  acceptedOn: string | null;
   salvageValue: number | null;
   accumulatedDepreciationAccountId: number | null;
   depreciationExpenseAccountId: number | null;
@@ -94,6 +95,7 @@ const emptyValues = (kind: FaAssetKindId): FaOpeningAssetValues => ({
   // NSBU 7 item 46: an intangible asset whose life cannot be told takes five years
   usefulLifeMonths: kind === faAssetKinds.intangible ? 60 : null,
   deprStartDate: dayjs().startOf("month").format("YYYY-MM-DDT00:00:00"),
+  acceptedOn: null,
   salvageValue: 0,
   accumulatedDepreciationAccountId: null,
   depreciationExpenseAccountId: null,
@@ -303,6 +305,7 @@ function FaOpeningAssetModal({
       initialCost: formik.values.initialCost,
       accumulatedDepreciation: formik.values.accumulatedDepreciation,
       deprStartDate: formik.values.deprStartDate,
+      acceptedOn: formik.values.acceptedOn,
       departmentId: formik.values.departmentId,
     });
 
@@ -446,6 +449,13 @@ function FaOpeningAssetModal({
               fieldName="deprStartDate"
               label="fa.opening.deprStartDate"
               required
+            />
+          </Col>
+          <Col span={8}>
+            <SelectDate
+              formik={formik}
+              fieldName="acceptedOn"
+              label="fa.opening.acceptedOn"
             />
           </Col>
           <Col span={8}>

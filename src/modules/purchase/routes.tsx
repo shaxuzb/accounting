@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { Outlet, type RouteObject } from "react-router";
+import { Navigate, Outlet, type RouteObject } from "react-router";
 import PermissionCard from "@/components/ui/card/PermissionCard";
 import { purchasePermissions } from "./pages/purchase/constants/permissions";
 const PurchaseListPage = lazy(() => import("./pages/purchase/screens/PurchaseListPage"));
@@ -31,6 +31,8 @@ export const purchaseRoutes: RouteObject = {
   path: "purchases",
   element: <Outlet />,
   children: [
+    // the act is one of the analytic reports; the menu item opens it there
+    { path: "reconciliation-act", element: <Navigate to="/main/accountings/reports/analysis?report=reconciliation-act" replace /> },
     {
       path: "purchase",
       handle: { title: "purchase.title" },

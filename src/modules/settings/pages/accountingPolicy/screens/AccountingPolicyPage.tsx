@@ -1,4 +1,5 @@
 import { Button, Tabs } from "antd";
+import { policyTabs, useTabParam } from "@/app/navigation/pageTabs";
 import dayjs from "dayjs";
 import { RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -20,6 +21,7 @@ export default function AccountingPolicyPage() {
   const { t } = useTranslation();
   const today = dayjs().format("YYYY-MM-DD");
   const [activeTab, setActiveTab] = useState<PolicyTab>("current");
+  useTabParam(policyTabs.map((x) => x.key), (key) => setActiveTab(key as PolicyTab));
   const [editOpen, setEditOpen] = useState(false);
   const [historyParams, setHistoryParams] = useState({
     dateFrom: `${dayjs().year()}-01-01`,

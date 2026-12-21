@@ -52,9 +52,11 @@ const createThemeConfig = (mode: EffectiveTheme): ThemeConfig => {
 
   return {
     token: {
-      fontSize: 14,
-      fontSizeSM: 14,
-      fontSizeLG: 18,
+      // compact, as 1C: more of a document and its fields fit on the screen
+      fontSize: 13,
+      fontSizeSM: 12,
+      fontSizeLG: 15,
+      controlHeight: 30,
       borderRadius: 8,
       fontFamily: '"Google Sans Flex", "Inter", sans-serif',
       colorPrimary: palette.brand,
@@ -111,17 +113,19 @@ const createThemeConfig = (mode: EffectiveTheme): ThemeConfig => {
         colorText: palette.text,
       },
       Table: {
-        cellPaddingBlock: mode === "dark" ? 8 : 6,
-        cellPaddingInline: 10,
+        cellPaddingBlock: 5,
+        cellPaddingInline: 8,
+        cellPaddingBlockSM: 4,
+        cellPaddingInlineSM: 6,
         fontWeightStrong: 600,
         headerBg: palette.muted,
         headerColor: palette.heading,
         colorText: palette.text,
         borderColor: palette.border,
         rowHoverBg: palette.hover,
-        fontSize: 16,
+        fontSize: 13,
         borderRadius: 8,
-        cellFontSize: 15,
+        cellFontSize: 13,
       },
       Pagination: {
         itemActiveBg: palette.brand,

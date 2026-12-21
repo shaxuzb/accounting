@@ -1,5 +1,6 @@
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
 import { useMemo, useState } from "react";
-import { Checkbox, DatePicker, Input, Select, Space, Table, Tag } from "antd";
+import { Checkbox, DatePicker, Input, Select, Table, Tag } from "antd";
 import type { TableColumnsType } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -29,6 +30,22 @@ interface StockTurnoverRow {
   outAmount: number;
   closingQuantity: number;
   closingAmount: number;
+  inSupplierQuantity: number;
+  inSupplierAmount: number;
+  inAccountableQuantity: number;
+  inAccountableAmount: number;
+  inProductionQuantity: number;
+  inProductionAmount: number;
+  inOtherQuantity: number;
+  inOtherAmount: number;
+  outProductionQuantity: number;
+  outProductionAmount: number;
+  outSaleQuantity: number;
+  outSaleAmount: number;
+  outSupplierReturnQuantity: number;
+  outSupplierReturnAmount: number;
+  outOtherQuantity: number;
+  outOtherAmount: number;
 }
 
 type Line = StockTurnoverRow & { key: string; total?: boolean };
@@ -43,7 +60,7 @@ const flashKey = (row: Pick<StockTurnoverRow, "productId" | "warehouseId">) => `
 /** A row's flash keys: its product in its warehouse, and — when below zero — the product alone, which a finding
  *  about goods short points at (the warehouse short follows 1C's entries, not always the stock batches). */
 const flashKeys = (row: StockTurnoverRow) => (isNegative(row) ? `${flashKey(row)} p${row.productId}` : flashKey(row));
-const sumFields = ["openingQuantity", "openingAmount", "inQuantity", "inAmount", "outQuantity", "outAmount", "closingQuantity", "closingAmount"] as const;
+const sumFields = ["openingQuantity", "openingAmount", "inQuantity", "inAmount", "outQuantity", "outAmount", "closingQuantity", "closingAmount", "inSupplierQuantity", "inSupplierAmount", "inAccountableQuantity", "inAccountableAmount", "inProductionQuantity", "inProductionAmount", "inOtherQuantity", "inOtherAmount", "outProductionQuantity", "outProductionAmount", "outSaleQuantity", "outSaleAmount", "outSupplierReturnQuantity", "outSupplierReturnAmount", "outOtherQuantity", "outOtherAmount"] as const;
 
 /**
  * 1C «Ведомость по товарам на складах»: for the period, by warehouse and item (and the account the
@@ -59,6 +76,8 @@ export default function StockTurnoverPage() {
   const [accountId, setAccountId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [onlyNegative, setOnlyNegative] = useState(false);
+  // 1C «Материальный отчет»: receipts and issues split by where the goods came from or went to
+  const [detailed, setDetailed] = useState(false);
 
   const { data = [], isFetching } = useQuery({
     queryKey: ["stock-turnover", range[0].format("YYYY-MM-DD"), range[1].format("YYYY-MM-DD"), warehouseId, productGroupId, accountId, search],
@@ -105,7 +124,7 @@ export default function StockTurnoverPage() {
           row.total && row.key.startsWith("w") ? "" : <span className={value < 0 ? "font-semibold text-danger" : ""}>{qty(value)}</span>,
       },
       {
-        title: t("stockTurnover.sum"), dataIndex: a, width: 140, align: "right" as const,
+        title: t("stockTurnover.sum"), dataIndex: a, width: 155, align: "right" as const,
         render: (value: number) => <span className={value < -0.004 ? "font-semibold text-danger" : ""}>{money(value)}</span>,
       },
     ],
@@ -116,22 +135,52 @@ export default function StockTurnoverPage() {
       title: t("stockTurnover.item"),
       dataIndex: "productName",
       fixed: "left",
-      width: 300,
+      width: 380,
+      // a long name wraps inside its column (two lines, the whole name on hover) instead of
+      // running over the account and quantity columns
       render: (value: string, row) =>
         row.total ? (
-          <b>{value}</b>
+          <b className="block truncate" title={value}>{value}</b>
         ) : (
-          <Space size={4}>
-            <span className="pl-4">{value}</span>
-            {row.unitName && <span className="text-xs text-secondary-text">({row.unitName})</span>}
-            {row.isOffBalance && <Tag color="purple">{t("stockTurnover.offBalance")}</Tag>}
-          </Space>
+          <div className="flex min-w-0 items-baseline gap-1 pl-4" title={value}>
+            <span className="line-clamp-2 min-w-0 break-words [&_*]:whitespace-normal! [&_*]:break-words">
+              <OpenRecordLink path={selectListEndpoints.productsSelectList} id={row.productId}>
+                {value}
+              </OpenRecordLink>
+            </span>
+            {row.isOffBalance && <Tag className="shrink-0" color="purple">{t("stockTurnover.offBalance")}</Tag>}
+          </div>
         ),
     },
+    // as 1C's material report: the item's code and unit in columns of their own
+    { title: t("stockTurnover.code"), dataIndex: "productCode", width: 110, render: (value: string | null | undefined, row: Line) => (row.total ? "" : value ?? "") },
+    { title: t("stockTurnover.unit"), dataIndex: "unitName", width: 80, align: "center" as const, render: (value: string | null | undefined, row: Line) => (row.total ? "" : value ?? "") },
     { title: t("stockTurnover.account"), dataIndex: "accountNumber", width: 90, render: (value?: string) => value ?? "" },
     pair("openingQuantity", "openingAmount", t("stockTurnover.opening")),
-    pair("inQuantity", "inAmount", t("stockTurnover.in")),
-    pair("outQuantity", "outAmount", t("stockTurnover.out")),
+    detailed
+      ? {
+          title: t("stockTurnover.in"),
+          children: [
+            pair("inSupplierQuantity", "inSupplierAmount", t("stockTurnover.inSupplier")),
+            pair("inAccountableQuantity", "inAccountableAmount", t("stockTurnover.inAccountable")),
+            pair("inProductionQuantity", "inProductionAmount", t("stockTurnover.inProduction")),
+            pair("inOtherQuantity", "inOtherAmount", t("stockTurnover.otherMoves")),
+            pair("inQuantity", "inAmount", t("stockTurnover.totalColumn")),
+          ],
+        }
+      : pair("inQuantity", "inAmount", t("stockTurnover.in")),
+    detailed
+      ? {
+          title: t("stockTurnover.out"),
+          children: [
+            pair("outProductionQuantity", "outProductionAmount", t("stockTurnover.outProduction")),
+            pair("outSaleQuantity", "outSaleAmount", t("stockTurnover.outSale")),
+            pair("outSupplierReturnQuantity", "outSupplierReturnAmount", t("stockTurnover.outSupplierReturn")),
+            pair("outOtherQuantity", "outOtherAmount", t("stockTurnover.otherMoves")),
+            pair("outQuantity", "outAmount", t("stockTurnover.totalColumn")),
+          ],
+        }
+      : pair("outQuantity", "outAmount", t("stockTurnover.out")),
     pair("closingQuantity", "closingAmount", t("stockTurnover.closing")),
   ];
 
@@ -152,6 +201,9 @@ export default function StockTurnoverPage() {
           options={[...new Map(data.map((x) => [x.accountId, x.accountNumber])).entries()].map(([value, label]) => ({ value, label }))}
           onChange={(value?: number) => setAccountId(value ?? null)} />
         <Input.Search allowClear className="w-64" placeholder={t("stockTurnover.search")} onSearch={setSearch} />
+        <Checkbox checked={detailed} onChange={(event) => setDetailed(event.target.checked)}>
+          {t("stockTurnover.detailed")}
+        </Checkbox>
         <Checkbox checked={onlyNegative} onChange={(event) => setOnlyNegative(event.target.checked)}>
           <span className={negativeCount > 0 ? "text-danger" : ""}>{t("stockTurnover.onlyNegative", { count: negativeCount })}</span>
         </Checkbox>
@@ -166,7 +218,8 @@ export default function StockTurnoverPage() {
           columns={columns}
           dataSource={lines}
           pagination={false}
-          scroll={{ x: 1400 }}
+          scroll={{ x: detailed ? 3400 : 1730, y: "calc(100vh - 300px)" }}
+          tableLayout="fixed"
           onRow={(row) => (row.total ? {} : ({ "data-flash": flashKeys(row) } as React.HTMLAttributes<HTMLElement>))}
           rowClassName={(row) =>
             row.total

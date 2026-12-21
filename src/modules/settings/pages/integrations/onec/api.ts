@@ -1,3 +1,4 @@
+import i18n from "@/config/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { $axiosPrivate } from "@/services/AxiosService";
 
@@ -337,8 +338,12 @@ const keys = {
 };
 
 /** The server's message for a refused request (ProblemDetails detail), else the fallback. */
-export const errorText = (error: unknown, fallback: string) =>
-  (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? fallback;
+/** Why it failed: the server's own words; no answer at all — that the server did not answer. */
+export const errorText = (error: unknown, fallback: string) => {
+  const failed = error as { isAxiosError?: boolean; response?: { data?: { detail?: string } } } | undefined;
+  if (failed?.isAxiosError && !failed.response) return i18n.t("error.noAnswer");
+  return failed?.response?.data?.detail ?? fallback;
+};
 
 export const useOneCConnections = (enabled = true) =>
   useQuery({
@@ -475,6 +480,16 @@ export const useResolveOneCPreflight = () => {
   return useMutation({
     mutationFn: ({ runId, findingId, action, value }: { runId: number; findingId: number; action: OneCPreflightAction; value?: string }) =>
       $axiosPrivate.post(`/onec/runs/${runId}/preflight/${findingId}/resolve`, { action, value }),
+    onSuccess: invalidate,
+  });
+};
+
+/** Takes every open marked-goods issue of a kind as 1C posted it, at once. */
+export const useTakeAllMarked = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ runId, moves }: { runId: number; moves: boolean }) =>
+      $axiosPrivate.post(`/onec/runs/${runId}/preflight/take-marked`, undefined, { params: { moves } }),
     onSuccess: invalidate,
   });
 };

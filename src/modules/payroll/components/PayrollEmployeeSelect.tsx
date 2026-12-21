@@ -3,6 +3,7 @@ import { getIn, type FormikProps } from "formik";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { usePayrollEmployeeLookup } from "../hooks/usePayrollEmployeeLookup";
+import OpenRecordLink from "@/components/fields/OpenRecordLink";
 
 interface Props {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -144,7 +145,11 @@ const PayrollEmployeeSelect: React.FC<Props> = ({
           : undefined
       }
     >
-      {select}
+      {/* the chosen employee's card opens in place beside it (1C: the field's value opened) */}
+      <div className="flex items-center gap-1">
+        <div className="min-w-0 flex-1">{select}</div>
+        <OpenRecordLink path="hr/employees" id={(currentValue as number | null | undefined) ?? null} />
+      </div>
     </Form.Item>
   );
 };
