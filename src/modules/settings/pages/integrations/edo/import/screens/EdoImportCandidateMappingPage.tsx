@@ -127,7 +127,7 @@ export default function EdoImportCandidateMappingPage() {
   const backToCandidates = useCallback(
     () =>
       navigate(
-        `/main/settings/integrations/edo/import?jobId=${jobId}&stage=CANDIDATES`,
+        `/main/settings/integrations/edo/import/stages?jobId=${jobId}&stage=CANDIDATES`,
       ),
     [jobId, navigate],
   );

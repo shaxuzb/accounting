@@ -8,6 +8,7 @@ import {
   Popconfirm,
   Radio,
   Select,
+  Skeleton,
   Space,
   Table,
   Tag,
@@ -15,6 +16,7 @@ import {
 import type { TableColumnsType } from "antd";
 import { Ban, Save, Send, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
@@ -35,11 +37,13 @@ import {
   useExtraCostDefaults,
   useExtraCostPreview,
   useExtraCostPurchases,
+  useExtraCostStart,
   useSaveExtraCost,
   type ExtraCostDocument,
   type ExtraCostEffect,
   type ExtraCostLine,
   type ExtraCostSave,
+  type ExtraCostStart,
 } from "./api";
 import {
   distributionMethod,
@@ -71,19 +75,40 @@ function useSettled<T>(value: T, delay = 400) {
 export default function ExtraCostEditorPage() {
   const params = useParams();
   const id = params.id ? Number(params.id) : null;
+  const [searchParams] = useSearchParams();
+  const edoId = id ? null : Number(searchParams.get("edo")) || null;
+  const { t } = useTranslation();
   const { data, isLoading } = useExtraCost(id);
+  const start = useExtraCostStart(edoId);
   if (id && (isLoading || !data)) return null;
+  if (edoId && start.isLoading) return <Skeleton active />;
+  if (edoId && start.isError)
+    return (
+      <Alert
+        type="error"
+        showIcon
+        message={t("edoIncoming.extraCostFailed")}
+        description={(start.error as { response?: { data?: { detail?: string } } }).response?.data?.detail}
+      />
+    );
   return (
-    <ExtraCostEditor key={`${id}-${data?.statusId ?? 0}`} id={id} data={data} />
+    <ExtraCostEditor
+      key={`${id}-${data?.statusId ?? 0}-${edoId ?? 0}`}
+      id={id}
+      data={data}
+      start={start.data}
+    />
   );
 }
 
 function ExtraCostEditor({
   id,
   data,
+  start,
 }: {
   id: number | null;
   data?: ExtraCostDocument;
+  start?: ExtraCostStart;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -91,6 +116,7 @@ function ExtraCostEditor({
     (state) => state.auth.user?.user.permissions ?? [],
   );
   const can = (code: string) => permissions.includes(code);
+  const queryClient = useQueryClient();
   const save = useSaveExtraCost();
   const confirm = useConfirmExtraCost();
   const cancel = useCancelExtraCost();
@@ -106,23 +132,23 @@ function ExtraCostEditor({
     () => data?.purchaseDocId ?? (Number(searchParams.get("purchase")) || null),
   );
   const [docDate, setDocDate] = useState(() =>
-    data ? dayjs(data.docDate) : dayjs(),
+    data ? dayjs(data.docDate) : start ? dayjs(start.date) : dayjs(),
   );
   const [counterpartyId, setCounterpartyId] = useState<number | null>(
-    data?.counterpartyId ?? null,
+    data?.counterpartyId ?? start?.counterpartyId ?? null,
   );
   const [contractId, setContractId] = useState<number | null>(
-    data?.contractId ?? null,
+    data?.contractId ?? start?.contractId ?? null,
   );
-  const [content, setContent] = useState(data?.content ?? "");
+  const [content, setContent] = useState(data?.content ?? start?.content ?? "");
   const [method, setMethod] = useState<number>(
     data?.distributionMethod ?? distributionMethod.byAmount,
   );
-  const [amount, setAmount] = useState<number>(data?.amount ?? 0);
+  const [amount, setAmount] = useState<number>(data?.amount ?? start?.amount ?? 0);
   const [vatRateId, setVatRateId] = useState<number | null>(
-    data?.vatRateId ?? null,
+    data?.vatRateId ?? start?.vatRateId ?? null,
   );
-  const [vatAmount, setVatAmount] = useState<number>(data?.vatAmount ?? 0);
+  const [vatAmount, setVatAmount] = useState<number>(data?.vatAmount ?? start?.vatAmount ?? 0);
   const [supplierAccountId, setSupplierAccountId] = useState<number | null>(
     data?.supplierAccountId ?? null,
   );
@@ -188,6 +214,7 @@ function ExtraCostEditor({
     vatAccountId: vatAccount,
     costAccountId: costAccount,
     comment: comment || null,
+    edoCandidateId: id ? undefined : start?.candidateId,
   });
 
   const previewBody = useSettled(
@@ -216,6 +243,7 @@ function ExtraCostEditor({
   const saveDraft = async () => {
     const savedId = await save.mutateAsync({ id, body: body() });
     toast.success(t("extraCost.saved"));
+    if (start) void queryClient.invalidateQueries({ queryKey: ["edo-incoming"] });
     if (!id) navigate(`${extraCostPath}/${savedId}`, { replace: true });
     return savedId;
   };
@@ -297,6 +325,16 @@ function ExtraCostEditor({
 
   return (
     <div className="w-full space-y-3">
+      {start && (
+        <Alert
+          type="info"
+          showIcon
+          message={t("edoIncoming.extraCostFrom", {
+            number: start.number ?? "—",
+            seller: start.sellerName ?? "—",
+          })}
+        />
+      )}
       <Card className="space-y-4 border border-border p-4">
         {/* the shared selects are form items: laid out label above, as the plain fields */}
         <Form layout="vertical" component={false}>

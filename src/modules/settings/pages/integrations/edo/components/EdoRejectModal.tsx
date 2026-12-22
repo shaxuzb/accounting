@@ -1,7 +1,8 @@
-import { Alert, Button, Input, Modal } from "antd";
+import { Alert, Button, Input, Modal, Popconfirm } from "antd";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useEimzo } from "@/features/eimzo";
+import { useLoadEimzoKeys } from "../hooks/useLoadEimzoKeys";
 import toast from "react-hot-toast";
 import { errorHandlers } from "@/utils/helpers/errorHandlers";
 import { useRejectEdoInbox } from "../hooks";
@@ -27,6 +28,7 @@ export default function EdoRejectModal({
 }) {
   const { t } = useTranslation();
   const { isInstalled, keyList, prepareKey } = useEimzo();
+  useLoadEimzoKeys();
   const rejectMutation = useRejectEdoInbox();
   const [reason, setReason] = useState("");
   const [selectedSerial, setSelectedSerial] = useState<string>();
@@ -124,15 +126,23 @@ export default function EdoRejectModal({
           <Button disabled={rejectMutation.isPending} onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button
-            danger
-            type="primary"
-            disabled={!reason.trim() || !certificate || !isInstalled}
-            loading={rejectMutation.isPending}
-            onClick={() => void handleReject()}
+          <Popconfirm
+            title={t("edoIncoming.sign.rejectConfirm", { number: document.documentNumber ?? "—" })}
+            okText={t("settings.integrations.edo.actions.reject")}
+            okButtonProps={{ danger: true }}
+            cancelText={t("common.cancel")}
+            disabled={!reason.trim() || !certificate || !isInstalled || rejectMutation.isPending}
+            onConfirm={() => void handleReject()}
           >
-            {t("settings.integrations.edo.actions.reject")}
-          </Button>
+            <Button
+              danger
+              type="primary"
+              disabled={!reason.trim() || !certificate || !isInstalled}
+              loading={rejectMutation.isPending}
+            >
+              {t("settings.integrations.edo.actions.reject")}
+            </Button>
+          </Popconfirm>
         </div>
       </div>
     </Modal>

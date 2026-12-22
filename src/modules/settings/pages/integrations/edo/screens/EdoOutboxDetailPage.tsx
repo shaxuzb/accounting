@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useEimzo } from "@/features/eimzo";
+import { useLoadEimzoKeys } from "../hooks/useLoadEimzoKeys";
 import toast from "react-hot-toast";
 import Card from "@/components/ui/card/Card";
 import { errorHandlers } from "@/utils/helpers/errorHandlers";
@@ -16,6 +17,7 @@ import {
   useSignEdoOutbox,
 } from "../hooks";
 import { hasSupportedCapability } from "../utils/capabilities";
+import { documentTypeName } from "../utils/documentType";
 import { saveDownloadedEdoFile } from "../utils/fileDownload";
 import {
   clearIdempotencyKey,
@@ -46,6 +48,7 @@ export default function EdoOutboxDetailPage() {
   const signMutation = useSignEdoOutbox();
   const downloadMutation = useDownloadEdoFile();
   const { isInstalled, keyList, prepareKey } = useEimzo();
+  useLoadEimzoKeys();
   const [selectedSerial, setSelectedSerial] = useState<string>();
   const [preparedPkcs7, setPreparedPkcs7] = useState("");
   const document = readEdoOutboxDocument(id);
@@ -169,7 +172,7 @@ export default function EdoOutboxDetailPage() {
             {
               key: "type",
               label: t("settings.integrations.edo.fields.documentType"),
-              children: resolvedDocument?.documentType ?? "—",
+              children: documentTypeName(t, resolvedDocument?.documentType),
             },
           ]}
         />

@@ -1,5 +1,6 @@
 import type {
   EdoAllDocumentsQueryDto,
+  EdoFileSource,
   EdoInboxQueryDto,
   EdoOutboxQueryDto,
 } from "../types/type";
@@ -25,5 +26,5 @@ export const edoQueryKeys = {
     [...edoQueryKeys.all, "remote-outbox-status", providerDocumentId ?? "none"] as const,
   status: (direction: "INBOX" | "OUTBOX", id: string | number) =>
     [...edoQueryKeys.all, "status", direction, id] as const,
-  file: (id: string | number) => [...edoQueryKeys.all, "file", id] as const,
+  file: (id: EdoFileSource) => [...edoQueryKeys.all, "file", id] as const,
 };

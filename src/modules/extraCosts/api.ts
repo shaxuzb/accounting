@@ -98,6 +98,8 @@ export interface ExtraCostSave {
   vatAccountId?: number | null;
   costAccountId?: number | null;
   comment?: string | null;
+  /** The incoming e-invoice the new document is made from. */
+  edoCandidateId?: number;
 }
 
 const base = "/purchase-extra-costs";
@@ -166,3 +168,31 @@ const useAction = (action: (id: number) => Promise<unknown>) => {
 export const useConfirmExtraCost = () => useAction((id) => $axiosPrivate.put(`${base}/${id}/confirm`));
 export const useCancelExtraCost = () => useAction((id) => $axiosPrivate.put(`${base}/${id}/cancel`));
 export const useDeleteExtraCost = () => useAction((id) => $axiosPrivate.delete(`${base}/${id}`));
+
+/** An incoming service invoice as an additional cost: its supplier and contract, made when missing, and its sums. */
+export interface ExtraCostStart {
+  candidateId: number;
+  number?: string | null;
+  date: string;
+  sellerName?: string | null;
+  counterpartyId?: number | null;
+  contractId?: number | null;
+  content?: string | null;
+  amount: number;
+  vatRateId?: number | null;
+  vatAmount: number;
+}
+
+export const useExtraCostStart = (candidateId: number | null) =>
+  useQuery({
+    queryKey: ["extra-cost-start", candidateId],
+    queryFn: () =>
+      $axiosPrivate
+        .post<ExtraCostStart>(`purchase-docs/edo-auto-import/documents/${candidateId}/extra-cost`)
+        .then((x) => x.data),
+    enabled: !!candidateId,
+    retry: false,
+    gcTime: 0,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });

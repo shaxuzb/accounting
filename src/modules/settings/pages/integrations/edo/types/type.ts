@@ -251,6 +251,9 @@ export interface EdoDocumentStatusDto {
   isReconciliationRequired: boolean;
 }
 
+/** Our record's id, or — for a document only listed here — its id at the operator. */
+export type EdoFileSource = number | string | { providerDocumentId: string; documentType?: string };
+
 export interface EdoDocumentDto {
   id?: number | null;
   statusCheckable: boolean;

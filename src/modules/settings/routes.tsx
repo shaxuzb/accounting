@@ -78,6 +78,7 @@ const EsfReconciliationPage = lazy(() => import("./pages/integrations/edo/screen
 const EdoOutboxCreatePage = lazy(() => import("./pages/integrations/edo/screens/EdoOutboxCreatePage"));
 const EdoOutboxDetailPage = lazy(() => import("./pages/integrations/edo/screens/EdoOutboxDetailPage"));
 const EdoSessionGuard = lazy(() => import("./pages/integrations/edo/components/EdoSessionGuard"));
+const IncomingInvoicesPage = lazy(() => import("./pages/integrations/edo/import/screens/IncomingInvoicesPage"));
 const EdoImportPage = lazy(() => import("./pages/integrations/edo/import/screens/EdoImportPage"));
 const EdoImportCandidateMappingPage = lazy(() => import("./pages/integrations/edo/import/screens/EdoImportCandidateMappingPage"));
 const FiscalCashRegisterListPage = lazy(() => import("./pages/fiscalCashRegister/screens/FiscalCashRegisterListPage"));
@@ -237,9 +238,21 @@ const sectionRoutes: RouteObject[] = [
     {
       path: "integrations/edo/import",
       handle: {
-        title: "settings.integrations.edo.import.title",
+        title: "edoIncoming.title",
         showBack: true,
         backTo: "..",
+      },
+      element: withPermission(
+        withEimzo(<IncomingInvoicesPage />),
+        integrationPermissions.view,
+      ),
+    },
+    {
+      path: "integrations/edo/import/stages",
+      handle: {
+        title: "settings.integrations.edo.import.title",
+        showBack: true,
+        backTo: "/main/settings/integrations/edo/import",
       },
       element: withPermission(
         withEimzo(withEdoSession(<EdoImportPage />)),

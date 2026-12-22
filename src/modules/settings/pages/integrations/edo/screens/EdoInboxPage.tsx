@@ -12,9 +12,8 @@ import {
 import type { TableColumnsType } from "antd";
 import {
   Ban,
-  ChevronDown,
-  ChevronRight,
   Download,
+  FileSignature,
   RefreshCw,
   Search,
 } from "lucide-react";
@@ -42,6 +41,7 @@ import {
 } from "../constants/navigation";
 import type {
   EdoDocumentDto,
+  EdoFileSource,
   EdoDocumentCategory,
   EdoAllDocumentsQueryDto,
   EdoInboxQueryDto,
@@ -57,7 +57,10 @@ import {
 import { saveDownloadedEdoFile } from "../utils/fileDownload";
 import EdoRejectModal from "../components/EdoRejectModal";
 import EdoStatusBadge from "../components/EdoStatusBadge";
-import EdoInboxDocumentPreview from "../components/EdoInboxDocumentPreview";
+import EdoDocumentModal from "../components/EdoDocumentModal";
+import SignDocumentModal from "../import/incoming/SignDocumentModal";
+import { documentTypeName } from "../utils/documentType";
+import { openOnRowClick } from "../utils/rowClick";
 import EdoSectionNavigation from "../components/EdoSectionNavigation";
 
 const getDocumentRowKey = (document: EdoDocumentDto) =>
@@ -67,13 +70,19 @@ const getDocumentRowKey = (document: EdoDocumentDto) =>
       document.providerDocumentId ||
       `${document.direction}-${document.documentNumber}-${document.documentDate}`;
 
+const fileSource = (document: EdoDocumentDto): EdoFileSource | null =>
+  document.id != null
+    ? document.id
+    : document.providerDocumentId
+      ? { providerDocumentId: document.providerDocumentId, documentType: document.documentType }
+      : null;
+
 export default function EdoInboxPage() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [rejectDocument, setRejectDocument] = useState<EdoDocumentDto>();
-  const [expandedDocumentId, setExpandedDocumentId] = useState<
-    string | number
-  >();
+  const [openedDocument, setOpenedDocument] = useState<EdoDocumentDto>();
+  const [signing, setSigning] = useState<{ document: EdoDocumentDto; action: "accept" | "reject" }>();
   const activeProviderQuery = useEdoActiveProvider();
   const provider = activeProviderQuery.data;
   const providerCode = provider?.code;
@@ -266,7 +275,6 @@ export default function EdoInboxPage() {
           : false;
   const canReject = isInbox && hasSupportedCapability(provider, "RejectInbox", capabilities);
   const canDownload = hasSupportedCapability(provider, "GetFile", capabilities);
-  const canGetDetail = hasSupportedCapability(provider, "GetDetail", capabilities);
   const inboxQuery = useEdoInbox(inboxParams, isInbox && canListInbox);
   const outboxQuery = useEdoOutbox(outboxParams, isOutbox && canListOutbox);
   const allDocumentsQuery = useEdoAllDocuments(
@@ -358,19 +366,31 @@ export default function EdoInboxPage() {
         dateTo: undefined,
         page: 1,
       });
-      setExpandedDocumentId(undefined);
+      setOpenedDocument(undefined);
     },
-    [setExpandedDocumentId, updateParams],
+    [updateParams],
+  );
+
+  // only what still waits for our signature can be signed or rejected
+  const waitsForUs = useCallback(
+    (document: EdoDocumentDto) => isInbox && document.status.code === "PENDING_SIGNATURE",
+    [isInbox],
+  );
+  const canSign = providerCode === "DIDOX";
+  const reject = useCallback(
+    (document: EdoDocumentDto) =>
+      canSign ? setSigning({ document, action: "reject" }) : setRejectDocument(document),
+    [canSign],
+  );
+  const canRejectDocument = useCallback(
+    (document: EdoDocumentDto) =>
+      canReject && waitsForUs(document) && (canSign ? Boolean(document.providerDocumentId) : document.id != null),
+    [canReject, canSign, waitsForUs],
   );
 
   const download = useCallback(async (document: EdoDocumentDto) => {
     // a listed document not stored here yet is fetched by its id at the operator
-    const source =
-      document.id != null
-        ? document.id
-        : document.providerDocumentId
-          ? { providerDocumentId: document.providerDocumentId, documentType: document.documentType }
-          : null;
+    const source = fileSource(document);
     if (source == null) return;
     try {
       const file = await downloadMutation.mutateAsync(source);
@@ -416,6 +436,12 @@ export default function EdoInboxPage() {
           value ? dayjs(value).format("DD.MM.YYYY") : "—",
       },
       {
+        title: t("edoIncoming.type"),
+        dataIndex: "documentType",
+        width: 190,
+        render: (value?: string) => documentTypeName(t, value),
+      },
+      {
         title: t("settings.integrations.edo.fields.seller"),
         dataIndex: ["seller", "name"],
         minWidth: 220,
@@ -456,20 +482,32 @@ export default function EdoInboxPage() {
                 onClick={() => void download(record)}
               />
             </Tooltip>
-            <Tooltip title={canReject ? t("settings.integrations.edo.actions.reject") : t("settings.integrations.edo.capabilityUnavailable")}>
-              <Button
-                type="text"
-                danger
-                icon={<Ban className="size-4" />}
-                disabled={!canReject || record.id == null || record.status.isTerminal}
-                onClick={() => setRejectDocument(record)}
-              />
-            </Tooltip>
+            {canSign && waitsForUs(record) && record.providerDocumentId && (
+              <Tooltip title={t("edoIncoming.sign.accept")}>
+                <Button
+                  type="text"
+                  aria-label={t("edoIncoming.sign.accept")}
+                  icon={<FileSignature className="size-4 text-brand" />}
+                  onClick={() => setSigning({ document: record, action: "accept" })}
+                />
+              </Tooltip>
+            )}
+            {canRejectDocument(record) && (
+              <Tooltip title={t("settings.integrations.edo.actions.reject")}>
+                <Button
+                  type="text"
+                  danger
+                  aria-label={t("settings.integrations.edo.actions.reject")}
+                  icon={<Ban className="size-4" />}
+                  onClick={() => reject(record)}
+                />
+              </Tooltip>
+            )}
           </Space>
         ),
       },
     ],
-    [canDownload, canReject, download, downloadMutation.isPending, t],
+    [canDownload, canRejectDocument, canSign, download, downloadMutation.isPending, reject, t, waitsForUs],
   );
 
   return (
@@ -649,51 +687,12 @@ export default function EdoInboxPage() {
           columns={columns}
           dataSource={activeQuery.data?.items ?? []}
           loading={activeQuery.isLoading || activeQuery.isFetching}
-          scroll={{ x: 1150 }}
-          expandable={{
-            rowExpandable: (record) =>
-              canDownload && record.id != null && record.id > 0,
-            expandedRowKeys:
-              expandedDocumentId == null ? [] : [expandedDocumentId],
-            onExpand: (expanded, record) =>
-              setExpandedDocumentId(
-                expanded ? getDocumentRowKey(record) : undefined,
-              ),
-            expandIcon: ({ expanded, expandable, onExpand, record }) =>
-              expandable ? (
-                <Button
-                  type="text"
-                  size="small"
-                  aria-label={
-                    expanded ? "Collapse document" : "Expand document"
-                  }
-                  icon={
-                    expanded ? (
-                      <ChevronDown className="size-4" />
-                    ) : (
-                      <ChevronRight className="size-4" />
-                    )
-                  }
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onExpand(record, event);
-                  }}
-                />
-              ) : null,
-            expandedRowRender: (record) => (
-              <EdoInboxDocumentPreview
-                document={record}
-                canDownload={canDownload}
-                canReject={canReject}
-                canGetDetail={canGetDetail}
-                direction={record.direction}
-                onDownload={(selectedDocument) =>
-                  void download(selectedDocument)
-                }
-                onReject={() => setRejectDocument(record)}
-              />
-            ),
-          }}
+          scroll={{ x: 1300 }}
+          onRow={(record) =>
+            canDownload && fileSource(record) != null
+              ? openOnRowClick(() => setOpenedDocument(record))
+              : {}
+          }
             pagination={false}
           />
           <ListPagination
@@ -716,6 +715,49 @@ export default function EdoInboxPage() {
         </Card>
       ) : null}
 
+      {openedDocument && fileSource(openedDocument) != null && (
+        <EdoDocumentModal
+          source={fileSource(openedDocument)!}
+          title={`№ ${openedDocument.documentNumber ?? "—"}${openedDocument.documentDate ? ` · ${dayjs(openedDocument.documentDate).format("DD.MM.YYYY")}` : ""}`}
+          subtitle={`${documentTypeName(t, openedDocument.documentType)} · ${(openedDocument.direction === "OUTBOX" ? openedDocument.buyer?.name : openedDocument.seller?.name) ?? "—"}`}
+          onClose={() => setOpenedDocument(undefined)}
+          actions={
+            <>
+              {canRejectDocument(openedDocument) && (
+                <Button danger onClick={() => reject(openedDocument)}>
+                  {t("edoIncoming.sign.reject")}
+                </Button>
+              )}
+              {canSign && waitsForUs(openedDocument) && openedDocument.providerDocumentId && (
+                <Button type="primary" onClick={() => setSigning({ document: openedDocument, action: "accept" })}>
+                  {t("edoIncoming.sign.accept")}
+                </Button>
+              )}
+            </>
+          }
+        />
+      )}
+      {signing?.document.providerDocumentId && (
+        <SignDocumentModal
+          key={signing.document.providerDocumentId + signing.action}
+          action={signing.action}
+          document={{
+            id: signing.document.providerDocumentId,
+            number: signing.document.documentNumber,
+            date: signing.document.documentDate,
+            documentType: signing.document.documentType,
+            sellerName: signing.document.seller?.name,
+            sellerTin: signing.document.seller?.taxIdentifier,
+            total: signing.document.totalAmount,
+          }}
+          onClose={() => setSigning(undefined)}
+          onDone={() => {
+            setSigning(undefined);
+            setOpenedDocument(undefined);
+            void activeQuery.refetch();
+          }}
+        />
+      )}
       {rejectDocument && provider && (
         <EdoRejectModal
           open
