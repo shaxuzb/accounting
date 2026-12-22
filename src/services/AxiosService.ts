@@ -60,7 +60,7 @@ const handleResponseError = (error: AxiosError) => {
     if (!isHandlingUnauthorized) {
       isHandlingUnauthorized = true;
 
-      toast.error(i18n.t("auth.sessionExpired"), {
+      toast.error(i18n.t(responseData?.title === "SessionReplaced" ? "auth.sessionReplaced" : "auth.sessionExpired"), {
         id: "session-expired",
       });
 

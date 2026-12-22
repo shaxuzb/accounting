@@ -20,6 +20,8 @@ export interface ContractForm {
   paymentTermDays: number | null;
   /** 1C «Тип цен»: the type a customer's sales are priced by. */
   priceTypeId?: number | null;
+  /** Shartnoma summasi, o'z valyutasida (1C «Сумма договора»); bo'sh — ko'rsatilmagan. */
+  amount: number | null;
   isTaxAgentVat: boolean;
   /** 1C «Вид льготы при 0% НДС»: the soliq.uz classifier's benefit of the contract's 0% lines. */
   zeroVatBenefitCodeId?: number | null;

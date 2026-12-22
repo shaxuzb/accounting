@@ -4,6 +4,7 @@ export { useCreateBankOperations } from "./useCreateBankOperations";
 export { useCancelBankOperation } from "./useCancelBankOperation";
 export { useConfirmBankOperation } from "./useConfirmBankOperation";
 export { useGetDetailBankOperation } from "./useGetDetailBankOperation";
+export { useGetBankSummary } from "./useGetBankSummary";
 export { useGetBankOperations } from "./useGetBankOperations";
 export { useParseBankStatement } from "./useParseBankStatement";
 export { useGetBankOperationCategories } from "./useGetBankOperationCategories";

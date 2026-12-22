@@ -1,6 +1,6 @@
 ﻿import React from "react";
 import { Avatar, Button } from "antd";
-import { ShieldCheck, Palette, LogOut } from "lucide-react";
+import { CreditCard, ShieldCheck, Palette, LogOut } from "lucide-react";
 import ProfileIcon from "@/assets/images/profile/profile.svg";
 import { useTranslation } from "react-i18next";
 
@@ -9,6 +9,7 @@ type ProfilePopoverContentProps = {
   phone?: string;
   onProfileClick?: () => void;
   onSecurityClick?: () => void;
+  onSubscriptionClick?: () => void;
   onWallpaperClick?: () => void;
   onDesktopDownload?: () => void;
   onMobileDownload?: () => void;
@@ -81,7 +82,8 @@ export const ProfilePopoverContent: React.FC<ProfilePopoverContentProps> = ({
   fullName,
   phone = "+998 90 123 45 67",
   // onProfileClick,
-  // onSecurityClick,
+  onSecurityClick,
+  onSubscriptionClick,
   // onWallpaperClick,
   // onDesktopDownload,
   // onMobileDownload,
@@ -107,11 +109,17 @@ export const ProfilePopoverContent: React.FC<ProfilePopoverContentProps> = ({
         </div>
 
         <div className="mt-3 rounded-lg bg-primary-bg ">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <MenuCard
               icon={<ShieldCheck className="size-5" />}
               label={t("profile.security")}
-              // onClick={onSecurityClick}
+              onClick={onSecurityClick}
+            />
+
+            <MenuCard
+              icon={<CreditCard className="size-5" />}
+              label={t("subscription.title")}
+              onClick={onSubscriptionClick}
             />
 
             <MenuCard

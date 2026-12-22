@@ -340,7 +340,7 @@ const PurchaseDetailPage = () => {
               statusId={data?.statusId}
               statusName={data?.statusName}
             />
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
               {data && <AccountingEntriesButton documentTypeId={1} documentId={data.id} statusId={data.statusId} icon={<ReceiptText className="size-4" />}>
               {t("documentContext.entries")}
             </AccountingEntriesButton>}

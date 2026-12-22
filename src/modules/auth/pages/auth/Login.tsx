@@ -1,6 +1,8 @@
 ﻿import InputPassword from "@/components/fields/InputPassword";
 import InputText from "@/components/fields/InputText";
-import { Button, Checkbox, Form } from "antd";
+import { useState } from "react";
+import { AxiosError } from "axios";
+import { Button, Checkbox, Form, Input } from "antd";
 import { useFormik } from "formik";
 import logo1 from "@/assets/images/logo/logo1.svg";
 import loginP from "@/assets/loginP.webp";
@@ -19,9 +21,10 @@ function Login() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const loading = useAppSelector((s) => s.auth.loading);
+  const [needsCode, setNeedsCode] = useState(false);
 
   const formik = useFormik<LoginPayload>({
-    initialValues: { userName: "", password: "" },
+    initialValues: { userName: "", password: "", code: "" },
     validationSchema: createAuthSchema(t),
     onSubmit: async (values) => {
       // dispatch(setIsLoading(true));
@@ -29,6 +32,7 @@ function Login() {
         const response = await authService.login({
           userName: values.userName,
           password: values.password,
+          code: needsCode ? values.code?.trim() : undefined,
         });
         if (response.data.user.permissions.length === 0) {
           return toast.error(t("auth.noPermissions"));
@@ -44,6 +48,10 @@ function Login() {
         navigate("/main", { replace: true });
         toast.success(t("auth.loginSuccess"));
       } catch (error) {
+        if (!needsCode && error instanceof AxiosError && error.response?.data?.title === "Auth.TwoFactorRequired") {
+          setNeedsCode(true);
+          return;
+        }
         errorHandlers(error);
       }
     },
@@ -83,6 +91,21 @@ function Login() {
             </div>
 
             <Form layout="vertical" onFinish={formik.handleSubmit}>
+              {needsCode ? (
+                <>
+                  <p className="mb-4 text-sm text-gray-500">{t("twoFactor.loginHint")}</p>
+                  <Form.Item label={t("twoFactor.code")}>
+                    <Input
+                      value={formik.values.code}
+                      onChange={(event) => void formik.setFieldValue("code", event.target.value)}
+                      size="large"
+                      autoFocus
+                      autoComplete="one-time-code"
+                    />
+                  </Form.Item>
+                </>
+              ) : (
+                <>
               <InputText
                 fieldName="userName"
                 formik={formik}
@@ -93,11 +116,26 @@ function Login() {
                 fieldName="password"
                 label="auth.password"
               />
+                </>
+              )}
 
               <div className="flex items-center justify-between py-3">
+                {needsCode ? (
+                  <button
+                    type="button"
+                    className="text-xs font-semibold text-blue-600 hover:underline"
+                    onClick={() => {
+                      setNeedsCode(false);
+                      void formik.setFieldValue("code", "");
+                    }}
+                  >
+                    ← {t("twoFactor.back")}
+                  </button>
+                ) : (
                 <Checkbox className="text-xs font-medium text-gray-500">
                   {t("auth.rememberMe")}
                 </Checkbox>
+                )}
                 <a
                   href="#"
                   className="text-xs font-semibold text-blue-600 hover:underline"

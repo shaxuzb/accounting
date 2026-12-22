@@ -34,15 +34,27 @@ interface LoanRow {
 interface LoanMovement {
   date: string;
   docNumber?: string | null;
-  source: "BANK" | "CASH";
+  source: "BANK" | "CASH" | "OPENING" | "TERMS";
   operationKindId: number;
   amountUzs: number;
   amountInCurrency?: number | null;
   rate?: number | null;
 }
 
+interface LoanSibling {
+  contractId: number;
+  contractNumber?: string | null;
+  contractDate: string;
+  receivedUzs: number;
+  principalPaidUzs: number;
+}
+
 interface Loan {
   exists: boolean;
+  /** Where the suggested amount is from: the contract, the receipt, or what was still owed when the books started. */
+  amountSource?: "CONTRACT" | "RECEIVED" | "OPENING" | null;
+  receiptMissing: boolean;
+  otherContracts: LoanSibling[];
   contractNumber?: string | null;
   lenderName?: string | null;
   currencyId: number;
@@ -195,7 +207,7 @@ export default function LoanScheduleModal({ contractId, open, onClose }: { contr
 }
 
 const rowsOf = (loan: Loan): EditRow[] | null =>
-  loan.exists
+  loan.exists || loan.payments.length > 0
     ? loan.payments.map((row) => ({ key: row.lineNo, paymentDate: row.paymentDate, principal: Number(row.principal), interest: Number(row.interest) }))
     : null;
 
@@ -211,7 +223,7 @@ function LoanEditor({ contractId, data }: { contractId: number; data: Loan }) {
 
   const formik = useFormik<Terms>({
     initialValues: {
-      amount: data.exists ? Number(data.amount) : null,
+      amount: data.exists || Number(data.amount) > 0 ? Number(data.amount) : null,
       annualRate: Number(data.annualRate),
       termMonths: Number(data.termMonths),
       issueDate: data.issueDate,
@@ -262,6 +274,7 @@ function LoanEditor({ contractId, data }: { contractId: number; data: Loan }) {
 
   const shown = preview ?? data;
   const currency = shown?.currencyCode ?? "";
+  const repaidOver = Number(shown.principalLeft) < 0;
   const isCurrencyLoan = Number(shown?.currencyId ?? 1) > 1;
   const statusByLine = useMemo(() => new Map((shown?.payments ?? []).map((row) => [row.lineNo, row])), [shown]);
   const editable = canChange && rows !== null;
@@ -358,7 +371,8 @@ function LoanEditor({ contractId, data }: { contractId: number; data: Loan }) {
         <Form layout="vertical">
           <Row gutter={[12, 0]}>
             <Col span={6}>
-              <Form.Item label={`${t(`${L}.amount`)} ${currency}`} required>
+              <Form.Item label={`${t(`${L}.amount`)} ${currency}`} required
+                extra={data.amountSource && Number(formik.values.amount) === Number(data.amount) ? t(`${L}.amountFrom.${data.amountSource}`) : undefined}>
                 <InputNumber style={{ width: "100%" }} min={0} precision={2} disabled={!canChange} value={formik.values.amount}
                   onChange={(value) => void formik.setFieldValue("amount", value)} />
               </Form.Item>
@@ -476,6 +490,29 @@ function LoanEditor({ contractId, data }: { contractId: number; data: Loan }) {
           <Alert className="mb-3" type="info" showIcon message={t(`${L}.uncounted`, { count: shown?.uncountedPayments })} />
         )}
 
+        {repaidOver && (
+          <Alert style={{ marginBottom: 16 }} type="warning" showIcon
+            message={t(shown.receiptMissing ? `${L}.receiptMissing` : `${L}.receiptShort`)}
+            description={
+              shown.otherContracts.length === 0 ? t(`${L}.noOtherContracts`) : (
+                <>
+                  <p className="mb-2">{t(`${L}.otherContracts`)}</p>
+                  <Table<LoanSibling>
+                    size="small"
+                    rowKey="contractId"
+                    dataSource={shown.otherContracts}
+                    pagination={false}
+                    columns={[
+                      { title: t(`${L}.contract`), render: (_, row) => `№ ${row.contractNumber ?? "—"} (${dayjs(row.contractDate).format("DD.MM.YYYY")})` },
+                      { title: `${t(`${L}.received`)}, UZS`, align: "right", render: (_, row) => money(row.receivedUzs) },
+                      { title: `${t(`${L}.principalPaid`)}, UZS`, align: "right", render: (_, row) => money(row.principalPaidUzs) },
+                    ]}
+                  />
+                </>
+              )
+            } />
+        )}
+
         {shown?.exists !== undefined && (
           <Row gutter={16} className="mb-3">
             <Col span={4}><Statistic title={t(`${L}.totalPrincipal`)} value={money(principalSum)} suffix={currency} valueStyle={{ fontSize: 16 }} /></Col>
@@ -483,7 +520,7 @@ function LoanEditor({ contractId, data }: { contractId: number; data: Loan }) {
             <Col span={4}><Statistic title={t(`${L}.received`)} value={money(shown.received)} suffix={currency} valueStyle={{ fontSize: 16 }} /></Col>
             <Col span={4}><Statistic title={t(`${L}.principalPaid`)} value={money(shown.principalPaid)} suffix={currency} valueStyle={{ fontSize: 16 }} /></Col>
             <Col span={4}><Statistic title={t(`${L}.interestPaid`)} value={money(shown.interestPaid)} suffix={currency} valueStyle={{ fontSize: 16 }} /></Col>
-            <Col span={4}><Statistic title={t(`${L}.principalLeft`)} value={money(shown.principalLeft)} suffix={currency} valueStyle={{ fontSize: 16, fontWeight: 600 }} /></Col>
+            <Col span={4}><Statistic title={t(`${L}.principalLeft`)} value={shown.receiptMissing ? "—" : money(shown.principalLeft)} suffix={shown.receiptMissing ? undefined : currency} valueStyle={{ fontSize: 16, fontWeight: 600 }} /></Col>
           </Row>
         )}
         {isCurrencyLoan && shown?.exists !== undefined && (
@@ -523,8 +560,8 @@ function LoanEditor({ contractId, data }: { contractId: number; data: Loan }) {
               columns={[
                 { title: t(`${L}.date`), render: (_, row) => dayjs(row.date).format("DD.MM.YYYY"), width: 110 },
                 { title: t(`${L}.docNumber`), dataIndex: "docNumber", width: 110 },
-                { title: t(`${L}.source`), render: (_, row) => t(`${L}.sources.${row.source}`), width: 90 },
-                { title: t(`${L}.kind`), render: (_, row) => t(`${L}.kinds.${row.operationKindId}`) },
+                { title: t(`${L}.source`), render: (_, row) => t(`${L}.sources.${row.source}`), width: 220 },
+                { title: t(`${L}.kind`), render: (_, row) => t(row.source === "OPENING" && row.operationKindId === 4 ? `${L}.principalLeft` : `${L}.kinds.${row.operationKindId}`) },
                 { title: t(`${L}.amountUzs`), align: "right", render: (_, row) => money(row.amountUzs) },
                 ...(isCurrencyLoan
                   ? [

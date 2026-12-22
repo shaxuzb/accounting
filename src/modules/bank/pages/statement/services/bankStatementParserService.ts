@@ -2,7 +2,7 @@ import { $axiosPrivate } from "@/services/AxiosService";
 import type { Paginated } from "@/shared/types";
 import type { QueryParams } from "@/shared/types/api";
 import { bankStatementEndpoints } from "../constants/endpoints";
-import type { BankOperationData } from "../types/type";
+import type { BankOperationData, BankSummary, BankSummaryParams } from "../types/type";
 import type {
   BankCounterpartiesCreatePayload,
   BankOperationCreatePayload,
@@ -68,6 +68,13 @@ export const bankStatementParserService = {
       { params },
     );
     return normalizeBankOperationList(data);
+  },
+  summary: async (params: BankSummaryParams) => {
+    const { data } = await $axiosPrivate.get<BankSummary>(
+      bankStatementEndpoints.operations.summary,
+      { params },
+    );
+    return data;
   },
   detailOperation: async (id: string | number) => {
     const { data } = await $axiosPrivate.get<BankOperationData>(

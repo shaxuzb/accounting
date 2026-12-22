@@ -476,6 +476,33 @@
     "unknown": "An unknown error occurred",
     "noPermission": "You do not have permission to access this page"
   },
+  "twoFactor": {
+    "title": "Two-step sign-in",
+    "on": "On",
+    "off": "Off",
+    "about": "When on, signing in asks for a 6-digit code from an app on your phone after the password. Someone who learns your password still cannot get in.",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "turnedOff": "Two-step sign-in is off",
+    "scan": "Open Google Authenticator (or a similar app) on your phone and scan this QR code.",
+    "manual": "If you cannot scan it, type this key into the app:",
+    "enterCode": "The 6-digit code from the app",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "recoveryTitle": "Save your recovery codes now",
+    "recoveryHint": "If you lose the phone, type one of these instead of the 6-digit code. Each works once. The list is not shown again.",
+    "recoveryLeft": "Recovery codes left: {{count}}",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Could not copy, write the codes down",
+    "saved": "I saved them",
+    "offHint": "To turn it off, enter your password and the code from the app (or a recovery code).",
+    "code": "6-digit or recovery code",
+    "loginHint": "Enter the 6-digit code from the app on your phone. Without the phone, type a recovery code.",
+    "back": "Back",
+    "loadFailed": "Could not load the state",
+    "retry": "Try again"
+  },
   "profile": {
     "defaultUser": "User",
     "theme": "Theme",
@@ -963,6 +990,7 @@
     "noPermissions": "No permissions have been granted to access the system!",
     "copyright": "© 2026 HisobKitob. All rights reserved.",
     "loggedOut": "You have signed out!",
+    "sessionReplaced": "Your account was signed in to elsewhere, so work here has ended. If it was not you, change the password.",
     "sessionExpired": "Your session has expired. Please sign in again.",
     "validation": {
       "userNameRequired": "Enter your username",
@@ -2959,6 +2987,15 @@
     }
   },
   "bank": {
+    "summary": {
+      "opening": "Opening balance",
+      "closing": "Closing balance",
+      "withoutAccount": "No bank account named",
+      "withoutAccountHint": "Entries on accounts 51 and 55 that do not name a bank account (it may be empty in 1C too). Not in the totals, but on the turnover balance sheet.",
+      "byAccount": "By account",
+      "allTime": "All time",
+      "hint": "From accounting entries (accounts 51, 52, 55): opening balances and manual entries count. A transfer between your own accounts is an expense on one and an income on the other. Follows the date and bank account filters."
+    },
     "operationsTitle": "Bank operations",
     "title": "Bank",
     "statementImport": "Bank statement import",
@@ -3156,6 +3193,8 @@
     }
   },
   "contract": {
+    "paymentPlan": "Payment plan",
+    "paymentPlanAmount": "Amount",
     "loan": {
       "column": "Schedule",
       "open": "Schedule",
@@ -3209,7 +3248,7 @@
       "principalPaidUzs": "Principal paid (UZS)",
       "interestPaidUzs": "Interest paid (UZS)",
       "rateDifference": "Exchange difference (repaid − at the receipt rate)",
-      "movements": "Bank and cash payments",
+      "movements": "Opening balance and payments",
       "docNumber": "Document",
       "source": "Source",
       "kind": "Operation",
@@ -3218,13 +3257,25 @@
       "rate": "Rate",
       "sources": {
         "BANK": "Bank",
-        "CASH": "Cash"
+        "CASH": "Cash",
+        "OPENING": "Opening balance",
+        "TERMS": "Repaid before the opening"
       },
       "kinds": {
         "4": "Loan received",
         "26": "Principal repaid",
         "27": "Interest paid"
-      }
+      },
+      "amountFrom": {
+        "CONTRACT": "Taken from the contract amount",
+        "RECEIVED": "Suggested from the loan receipt",
+        "OPENING": "Taken from the opening balance: correct it if the loan was larger"
+      },
+      "receiptMissing": "No loan receipt was found on this contract, only repayments, so the debt left cannot be worked out.",
+      "receiptShort": "More was repaid on this contract than received. Part of the receipt may be on another contract.",
+      "otherContracts": "Other loan contracts of this bank:",
+      "noOtherContracts": "This bank has no other loan contract with movements. Check which contract the receipt was booked to.",
+      "contract": "Contract"
     },
     "loanTitle": "Loan contracts",
     "filters": {
@@ -3264,6 +3315,7 @@
       "paymentTermDays": "Payment term, days",
       "isDefault": "Main contract",
       "priceType": "Price type",
+      "amount": "Contract amount",
       "isTaxAgentVat": "VAT tax agent"
     },
     "messages": {
@@ -7117,6 +7169,7 @@
     },
     "endReasons": {
       "LOGOUT": "Signed out",
+      "REPLACED": "Signed in elsewhere",
       "TIMEOUT": "Idle (offline)",
       "REVOKED": "Sessions revoked",
       "EXPIRED": "Expired"
@@ -7372,10 +7425,12 @@
         "NOT_CONNECTED": "Not connected",
         "ACTIVE": "Connected",
         "EXPIRING": "Expiring",
-        "EXPIRED": "Expired"
+        "EXPIRED": "Expired",
+        "REJECTED": "Key rejected"
       },
       "expiring": "The API key expires in {{days}} days. Get a new one in the cabinet and enter it here.",
       "expired": "The API key has expired: codes are not checked. Get a new one in the cabinet.",
+      "rejected": "ASL BELGISI rejected the saved key: it was deleted or replaced in the cabinet. Get a new one in the cabinet and enter it here.",
       "tin": "Organization INN",
       "key": "API key",
       "expiresOn": "Valid until",
@@ -7815,6 +7870,59 @@
     "allDepartments": "All departments",
     "search": "Name or inventory number",
     "empty": "No asset movement in the period"
+  },
+  "subscription": {
+    "invoice": "Invoice",
+    "issuedDate": "Date",
+    "months": "Months",
+    "invoiceState": "Status",
+    "paid": "Paid",
+    "notPaid": "Not paid",
+    "forMonth": "For 1 month",
+    "forYear": "For 1 year",
+    "getInvoice": "Get the invoice",
+    "howToPayInvoice": "Get the invoice with the button by the plan and transfer the money to the account in it. The subscription is extended once the money arrives.",
+    "title": "Subscription",
+    "open": "View subscription",
+    "plan": "Plan",
+    "until": "Valid until",
+    "noEnd": "No end date",
+    "users": "Users",
+    "organizations": "Organizations",
+    "discount": "Discount",
+    "noLimit": "unlimited",
+    "perMonth": "UZS / month",
+    "perYear": "UZS / year",
+    "paidDate": "Paid on",
+    "period": "Period",
+    "method": "Payment method",
+    "number": "Document number",
+    "amount": "Amount, UZS",
+    "noPayments": "No payments yet",
+    "howToPay": "To choose or extend a plan, write to support.",
+    "fullHint": "The plan is full: those already there keep working; adding more needs a higher plan.",
+    "closesHint": "Without payment, from {{closes}} data can only be viewed and exported. Nothing is deleted.",
+    "closedHint": "Data can be viewed and exported now but not changed. Everything opens again after payment.",
+    "banner": {
+      "trialEnds": "The trial ends on {{until}}.",
+      "paidEnds": "The subscription ends on {{until}}.",
+      "GRACE": "The subscription ended on {{until}}. From {{closes}} only viewing will be possible.",
+      "READ_ONLY": "The subscription has ended: data can be viewed but not changed.",
+      "SUSPENDED": "The organization's access is suspended. Contact support."
+    },
+    "states": {
+      "TRIAL": "Trial",
+      "ACTIVE": "Active",
+      "GRACE": "Payment late",
+      "READ_ONLY": "Read only",
+      "SUSPENDED": "Suspended"
+    },
+    "methods": {
+      "BANK": "Bank",
+      "CASH": "Cash",
+      "PAYME": "Payme",
+      "CLICK": "Click"
+    }
   },
   "edoIncoming": {
     "preview": {

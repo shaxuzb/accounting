@@ -4,6 +4,8 @@ import { $axiosPrivate, $axiosPublic } from "./AxiosService";
 export interface LoginPayload {
   userName: string;
   password: string;
+  /** The second step, once the server asked for it (Auth.TwoFactorRequired). */
+  code?: string;
 }
 
 export interface LoginResponse {

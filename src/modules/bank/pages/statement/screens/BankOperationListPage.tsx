@@ -16,6 +16,7 @@ import { useAppSelector } from "@/store/hooks";
 import { customDate, numberSpacing } from "@/utils/utils";
 import { bankStatementEndpoints } from "../constants/endpoints";
 import { bankPermissions } from "../constants/permissions";
+import BankSummaryBar from "../components/BankSummaryBar";
 import { useGetBankOperations } from "../hooks";
 import type { BankOperationData } from "../types/type";
 import SearchFilter from "@/components/ui/filters/SearchFilter";
@@ -271,6 +272,7 @@ export default function BankOperationListPage() {
         refreshing={isFetching}
         onRefresh={() => void refetch()}
       />
+      <BankSummaryBar />
       <Card className="overflow-hidden border border-border">
         <RestorableTable<BankOperationData>
           scrollStorageKey="bank-operation-list-scroll"
@@ -287,7 +289,7 @@ export default function BankOperationListPage() {
             getCheckboxProps: (record) => ({ disabled: record.directionId !== -1 }),
           }}
           pagination={false}
-          scroll={{ x: 1500, y: "calc(100vh - 230px)" }}
+          scroll={{ x: 1500, y: "calc(100vh - 300px)" }}
           tableLayout="fixed"
           size="small"
         />

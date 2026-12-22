@@ -11,6 +11,7 @@ import { usePageScrollRestore } from "@/components/ui/scroll/usePageScrollRestor
 import { useAppSelector } from "@/store/hooks";
 import RouteFallback from "@/app/router/RouteFallback";
 import AiChat from "@/components/ai/AiChat";
+import SubscriptionBanner from "@/modules/subscription/SubscriptionBanner";
 import TableCellCopy from "@/components/table/TableCellCopy";
 
 const MainLayout = () => {
@@ -36,6 +37,7 @@ const MainLayout = () => {
           <Navbar />
           <WorkspaceNavigationManager />
           <WorkspaceTabs key={`${userId}:${organizationId}`} />
+          <SubscriptionBanner />
 
           <div
             ref={scrollContainerRef}

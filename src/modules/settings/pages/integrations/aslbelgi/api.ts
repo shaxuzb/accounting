@@ -1,7 +1,7 @@
 import { $axiosPrivate } from "@/services/AxiosService";
 
 export interface AslBelgiConnection {
-  status: "NOT_CONNECTED" | "ACTIVE" | "EXPIRING" | "EXPIRED";
+  status: "NOT_CONNECTED" | "ACTIVE" | "EXPIRING" | "EXPIRED" | "REJECTED";
   organizationTin: string | null;
   keyHint: string | null;
   expiresOn: string | null;

@@ -478,6 +478,33 @@
     "unknown": "Noma'lum xatolik yuz berdi",
     "noPermission": "Bu sahifaga kirish uchun ruxsatingiz yo'q"
   },
+  "twoFactor": {
+    "title": "Ikki bosqichli kirish",
+    "on": "Yoqilgan",
+    "off": "O'chirilgan",
+    "about": "Yoqilsa, kirishda paroldan keyin telefoningizdagi ilova bergan 6 xonali kod ham so'raladi. Parolingizni birov bilib qolsa ham, hisobingizga kira olmaydi.",
+    "turnOn": "Yoqish",
+    "turnOff": "O'chirish",
+    "turnedOff": "Ikki bosqichli kirish o'chirildi",
+    "scan": "Telefoningizda Google Authenticator (yoki shunga o'xshash) ilovani oching va shu QR kodni skanerlang.",
+    "manual": "Skanerlab bo'lmasa, ilovaga shu kalitni kiriting:",
+    "enterCode": "Ilovada chiqqan 6 xonali kod",
+    "confirm": "Tasdiqlash",
+    "cancel": "Bekor qilish",
+    "recoveryTitle": "Zaxira kodlarni hozir saqlab qo'ying",
+    "recoveryHint": "Telefon yo'qolsa, 6 xonali kod o'rniga shulardan birini kiritasiz. Har biri bir marta ishlaydi. Bu ro'yxat qayta ko'rsatilmaydi.",
+    "recoveryLeft": "Qolgan zaxira kodlar: {{count}} ta",
+    "copy": "Nusxa olish",
+    "copied": "Nusxa olindi",
+    "copyFailed": "Nusxa olinmadi, kodlarni qo'lda yozib oling",
+    "saved": "Saqlab qo'ydim",
+    "offHint": "O'chirish uchun parolingiz va ilovadagi kodni (yoki zaxira kodni) kiriting.",
+    "code": "6 xonali kod yoki zaxira kod",
+    "loginHint": "Telefoningizdagi ilova ko'rsatayotgan 6 xonali kodni kiriting. Telefon yoningizda bo'lmasa, zaxira kodni yozing.",
+    "back": "Orqaga",
+    "loadFailed": "Holatni yuklab bo'lmadi",
+    "retry": "Qayta urinish"
+  },
   "profile": {
     "defaultUser": "Foydalanuvchi",
     "theme": "Mavzu",
@@ -965,6 +992,7 @@
     "noPermissions": "Tizimga kirishga ruxsatlar berilmagan!",
     "copyright": "© 2026 HisobKitob. Barcha huquqlar himoyalangan.",
     "loggedOut": "Tizimdan chiqdingiz!",
+    "sessionReplaced": "Hisobingizga boshqa joydan kirildi, bu yerda ish yakunlandi. Bu siz bo'lmasangiz, parolni almashtiring.",
     "sessionExpired": "Sessiya muddati tugadi. Qayta kiring.",
     "validation": {
       "userNameRequired": "Foydalanuvchi nomini kiriting",
@@ -2961,6 +2989,15 @@
     }
   },
   "bank": {
+    "summary": {
+      "opening": "Davr boshidagi qoldiq",
+      "closing": "Oxirgi qoldiq",
+      "withoutAccount": "Bank hisobi ko'rsatilmagan",
+      "withoutAccountHint": "51 va 55 hisoblardagi provodkalarda qaysi bank hisobi ekani yozilmagan (1C da ham bo'sh qoldirilgan bo'lishi mumkin). Bu summa jamiga qo'shilmagan; aylanma vedomostda esa bor.",
+      "byAccount": "Hisoblar bo'yicha",
+      "allTime": "Butun davr",
+      "hint": "Buxgalteriya provodkalaridan (51, 52, 55 hisoblar): boshlang'ich qoldiq va qo'lda kiritilgan yozuvlar ham kiradi. O'z hisoblaringiz orasidagi o'tkazma bir hisobda chiqim, ikkinchisida kirim bo'ladi. Sana va bank hisobi filtriga bo'ysunadi."
+    },
     "operationsTitle": "Bank operatsiyalari",
     "title": "Bank",
     "statementImport": "Bank ko'chirmasini import qilish",
@@ -3156,6 +3193,8 @@
     }
   },
   "contract": {
+    "paymentPlan": "To'lov rejasi",
+    "paymentPlanAmount": "Summa",
     "loan": {
       "column": "Grafik",
       "open": "Grafik",
@@ -3209,7 +3248,7 @@
       "principalPaidUzs": "Qarz uchun to'langan (so'm)",
       "interestPaidUzs": "Foiz uchun to'langan (so'm)",
       "rateDifference": "Kurs farqi (qaytarilgan − olingan kursda)",
-      "movements": "Bank va kassa to'lovlari",
+      "movements": "Boshlang'ich qoldiq va to'lovlar",
       "docNumber": "Hujjat",
       "source": "Qayerdan",
       "kind": "Operatsiya",
@@ -3218,13 +3257,25 @@
       "rate": "Kurs",
       "sources": {
         "BANK": "Bank",
-        "CASH": "Kassa"
+        "CASH": "Kassa",
+        "OPENING": "Boshlang'ich qoldiq",
+        "TERMS": "Qoldiqqacha to'langan"
       },
       "kinds": {
         "4": "Kredit olindi",
         "26": "Qarz qaytarildi",
         "27": "Foiz to'landi"
-      }
+      },
+      "amountFrom": {
+        "CONTRACT": "Shartnomadagi summadan olindi",
+        "RECEIVED": "Kredit tushumi bo'yicha taklif qilindi",
+        "OPENING": "Boshlang'ich qoldiqdan olindi: kredit undan katta bo'lgan bo'lsa, tuzating"
+      },
+      "receiptMissing": "Bu shartnomada kredit tushumi topilmadi, faqat to'lovlar bor. Shuning uchun qarz qoldig'ini hisoblab bo'lmaydi.",
+      "receiptShort": "Bu shartnomada to'langani olinganidan ko'p. Tushumning bir qismi boshqa shartnomada bo'lishi mumkin.",
+      "otherContracts": "Shu bankning boshqa kredit shartnomalari:",
+      "noOtherContracts": "Shu bankda harakati bor boshqa kredit shartnomasi ham yo'q. Tushum qaysi shartnomaga yozilganini tekshiring.",
+      "contract": "Shartnoma"
     },
     "loanTitle": "Kredit shartnomalari",
     "filters": {
@@ -3264,6 +3315,7 @@
       "paymentTermDays": "To'lov muddati, kun",
       "isDefault": "Asosiy shartnoma",
       "priceType": "Narx turi",
+      "amount": "Shartnoma summasi",
       "isTaxAgentVat": "QQS bo'yicha soliq agenti"
     },
     "messages": {
@@ -7117,6 +7169,7 @@
     },
     "endReasons": {
       "LOGOUT": "O'zi chiqdi",
+      "REPLACED": "Boshqa joydan kirildi",
       "TIMEOUT": "Faolsizlik (offline)",
       "REVOKED": "Seanslar bekor qilindi",
       "EXPIRED": "Muddati tugadi"
@@ -7372,10 +7425,11 @@
         "NOT_CONNECTED": "Ulanmagan",
         "ACTIVE": "Ulangan",
         "EXPIRING": "Muddati tugayapti",
-        "EXPIRED": "Muddati o'tgan"
+        "EXPIRED": "Muddati o'tgan", "REJECTED": "Kalit rad etildi"
       },
       "expiring": "API kalit muddati {{days}} kundan keyin tugaydi. Kabinetdan yangi kalit olib shu yerga kiriting.",
       "expired": "API kalit muddati o'tgan: kodlar tekshirilmayapti. Kabinetdan yangi kalit olib kiriting.",
+      "rejected": "Asl Belgisi saqlangan kalitni rad etdi: u kabinetda o'chirilgan yoki almashtirilgan. Kabinetdan yangi kalit olib shu yerga kiriting.",
       "tin": "Tashkilot INN",
       "key": "API kalit",
       "expiresOn": "Amal qilish muddati",
@@ -7815,6 +7869,59 @@
     "allDepartments": "Barcha bo'linmalar",
     "search": "Nomi yoki inventar raqami",
     "empty": "Davrda asosiy vosita harakati yo'q"
+  },
+  "subscription": {
+    "invoice": "To'lov hujjati",
+    "issuedDate": "Sana",
+    "months": "Oy",
+    "invoiceState": "Holati",
+    "paid": "To'langan",
+    "notPaid": "To'lanmagan",
+    "forMonth": "1 oy uchun",
+    "forYear": "1 yil uchun",
+    "getInvoice": "To'lov hujjatini olish",
+    "howToPayInvoice": "Tarif yonidagi tugma bilan to'lov hujjatini oling va undagi hisob raqamiga pul o'tkazing. Pul tushgach, obuna uzaytiriladi.",
+    "title": "Obuna",
+    "open": "Obunani ko'rish",
+    "plan": "Tarif",
+    "until": "Amal qiladi",
+    "noEnd": "Muddatsiz",
+    "users": "Foydalanuvchilar",
+    "organizations": "Tashkilotlar",
+    "discount": "Chegirma",
+    "noLimit": "cheklanmagan",
+    "perMonth": "so'm / oy",
+    "perYear": "so'm / yil",
+    "paidDate": "To'langan sana",
+    "period": "Davr",
+    "method": "To'lov turi",
+    "number": "Hujjat raqami",
+    "amount": "Summa, so'm",
+    "noPayments": "Hali to'lov yo'q",
+    "howToPay": "Tarifni tanlash yoki uzaytirish uchun yordam xizmatiga yozing.",
+    "fullHint": "Tarif limiti to'lgan: borlari ishlayveradi, yangisini qo'shish uchun yuqoriroq tarif kerak.",
+    "closesHint": "To'lanmasa, {{closes}} dan boshlab ma'lumotni faqat ko'rish va yuklab olish mumkin bo'ladi. Hech narsa o'chirilmaydi.",
+    "closedHint": "Hozir ma'lumotni ko'rish va yuklab olish mumkin, o'zgartirib bo'lmaydi. To'lovdan keyin hammasi yana ochiladi.",
+    "banner": {
+      "trialEnds": "Sinov davri {{until}} da tugaydi.",
+      "paidEnds": "Obuna {{until}} da tugaydi.",
+      "GRACE": "Obuna muddati {{until}} da tugagan. {{closes}} dan boshlab faqat ko'rish mumkin bo'ladi.",
+      "READ_ONLY": "Obuna muddati tugagan: ma'lumotni ko'rish mumkin, o'zgartirib bo'lmaydi.",
+      "SUSPENDED": "Tashkilotning kirishi to'xtatilgan. Yordam xizmatiga murojaat qiling."
+    },
+    "states": {
+      "TRIAL": "Sinov davri",
+      "ACTIVE": "Faol",
+      "GRACE": "To'lov kechikdi",
+      "READ_ONLY": "Faqat o'qish",
+      "SUSPENDED": "To'xtatilgan"
+    },
+    "methods": {
+      "BANK": "Bank",
+      "CASH": "Naqd",
+      "PAYME": "Payme",
+      "CLICK": "Click"
+    }
   },
   "edoIncoming": {
     "preview": {

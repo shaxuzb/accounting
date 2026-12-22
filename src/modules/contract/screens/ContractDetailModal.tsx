@@ -1,10 +1,12 @@
-import { Descriptions, Modal, Spin } from "antd";
+import { Descriptions, Modal, Spin, Table } from "antd";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "@/utils/utils";
 import { stateStatus } from "@/utils/helpers/statusHelper";
 import { useGetDetailContract } from "../hooks/useGetDetailContract";
 import OpenRecordLink from "@/components/fields/OpenRecordLink";
 import { selectListEndpoints } from "@/shared/constants/selectLists";
+
+const money = (value: number) => value.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 interface ContractDetailModalProps {
   id: number | null;
@@ -115,6 +117,12 @@ export default function ContractDetailModal({
                 ]
               : []),
             {
+              key: "amount",
+              label: t("contract.fields.amount"),
+              children: data?.amount ? `${money(data.amount)} ${data.currencyCode ?? "UZS"}` : "-",
+              span: 2,
+            },
+            {
               key: "comment",
               label: t("contract.fields.comment"),
               children: data?.comment || "-",
@@ -122,6 +130,23 @@ export default function ContractDetailModal({
             },
           ]}
         />
+        {data?.paymentPlan && data.paymentPlan.length > 0 && (
+          <Table
+            className="mt-4"
+            size="small"
+            rowKey="lineNo"
+            pagination={false}
+            scroll={{ y: 320 }}
+            title={() => t("contract.paymentPlan")}
+            dataSource={data.paymentPlan}
+            columns={[
+              { title: "№", dataIndex: "lineNo", width: 60 },
+              { title: t("contract.loan.date"), dataIndex: "paymentDate", width: 130, render: (value: string) => formatDate(value, "DD.MM.YYYY") },
+              { title: t("contract.paymentPlanAmount"), dataIndex: "amount", width: 200, align: "right", render: money },
+              { title: t("contract.fields.comment"), dataIndex: "note", render: (value?: string | null) => value || "-" },
+            ]}
+          />
+        )}
       </Spin>
     </Modal>
   );

@@ -39,7 +39,14 @@ export default function ContractListPage() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [detailId, setDetailId] = useState<number | null>(null);
+  // ?loan=12 (a dashboard finding or its notification): that loan's window opens at once
+  const linkedLoan = searchParams.get("loan");
   const [loanId, setLoanId] = useState<number | null>(null);
+  const [openedLoan, setOpenedLoan] = useState<string | null>(null);
+  if (linkedLoan !== openedLoan) {
+    setOpenedLoan(linkedLoan);
+    if (linkedLoan) setLoanId(toPositiveInteger(linkedLoan, 0) || null);
+  }
   // supplier contracts under purchases, customer ones under sales, credits and loans under the bank
   const contractTypeId = pathname.startsWith("/main/sales/contracts")
     ? 2
@@ -50,6 +57,7 @@ export default function ContractListPage() {
   const isLoanContract = contractTypeId === 3;
   const newParams = useMemo(() => {
     const params = new URLSearchParams(searchParams);
+    params.delete("loan");
     params.set("ContractTypeId", String(contractTypeId));
     return params;
   }, [contractTypeId, searchParams]);
@@ -79,6 +87,14 @@ export default function ContractListPage() {
       indexId: (currentPage - 1) * pageSize + index + 1,
     }),
   );
+
+  const closeLoan = () => {
+    setLoanId(null);
+    if (!searchParams.has("loan")) return;
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("loan");
+    setSearchParams(nextParams, { replace: true });
+  };
 
   const handlePaginationChange = (page: number, nextPageSize: number) => {
     const nextParams = new URLSearchParams(searchParams);
@@ -281,7 +297,7 @@ export default function ContractListPage() {
         id={editId}
         contractTypeId={contractTypeId}
       />
-      <LoanScheduleModal contractId={loanId} open={loanId !== null} onClose={() => setLoanId(null)} />
+      <LoanScheduleModal contractId={loanId} open={loanId !== null} onClose={closeLoan} />
       <ContractDetailModal
         id={detailId}
         contractTypeId={contractTypeId}

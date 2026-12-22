@@ -122,7 +122,9 @@ const ProtectAuthLayout = () => {
 
   // the presence socket: while a page of the signed-in app is open, the user is online
   useEffect(() => {
-    if (token && sessionChecked) startPresence(token);
+    if (!token || !sessionChecked) return;
+    // the server asks to leave: the check answers 401 with the reason, and the 401 signs out
+    startPresence(token, () => void authService.authCheck().catch(() => undefined));
   }, [sessionChecked, token]);
 
   useEffect(() => {

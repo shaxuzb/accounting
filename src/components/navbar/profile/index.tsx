@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import ProfileIcon from "@/assets/images/profile/profile.svg";
 import { useNavigate } from "react-router";
 import { ProfilePopoverContent } from "./components/ProfilePopoverContent";
+import SecurityModal from "./components/SecurityModal";
 import { logout } from "@/store/features/authSlice";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
@@ -28,6 +29,7 @@ const ProfileNav: React.FC<ProfileMenuProps> = ({
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth?.user);
   const [mainPopover, setMainPopover] = useState(false);
+  const [securityOpen, setSecurityOpen] = useState(false);
 
   const handleLogout = () => {
     // The logout middleware cancels the active EDO import before auth state is cleared.
@@ -41,7 +43,14 @@ const ProfileNav: React.FC<ProfileMenuProps> = ({
     <ProfilePopoverContent
       fullName={user?.user?.userName}
       phone={user?.user?.phoneNumber || "+998 -- --- -- --"}
-      onSecurityClick={() => navigate("/settings/security")}
+      onSecurityClick={() => {
+        setMainPopover(false);
+        setSecurityOpen(true);
+      }}
+      onSubscriptionClick={() => {
+        setMainPopover(false);
+        void navigate("/main/subscription");
+      }}
       onWallpaperClick={() => navigate("/settings/wallpaper")}
       onDesktopDownload={() => window.open("/downloads/desktop", "_blank")}
       onMobileDownload={() => window.open("/downloads/mobile", "_blank")}
@@ -50,6 +59,7 @@ const ProfileNav: React.FC<ProfileMenuProps> = ({
   );
 
   return (
+    <>
     <Popover
       trigger={["click"]}
       content={content}
@@ -77,6 +87,8 @@ const ProfileNav: React.FC<ProfileMenuProps> = ({
         </div>
       )}
     </Popover>
+    <SecurityModal open={securityOpen} onClose={() => setSecurityOpen(false)} />
+    </>
   );
 };
 

@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Button, Collapse, DatePicker, Empty, Spin, Tag } from "antd";
 import dayjs from "dayjs";
 import { CircleAlert, CircleCheck, CircleX, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { numberSpacing } from "@/utils/utils";
+import { useLinkHighlight } from "@/shared/hooks/useLinkHighlight";
 import { usePersistedState, useScopedStorageKey } from "@/shared/persistence/usePersistedState";
 import AccountingReportPageShell from "../accounting-report/components/AccountingReportPageShell";
 import { useExpressCheck, type ExpressCheckStatus } from "./api";
@@ -20,6 +22,12 @@ export default function ExpressCheckPage() {
   const [state, setState] = usePersistedState<{ dateTo: string }>(key, { dateTo: dayjs().format("YYYY-MM-DD") }, { debounceMs: 0 });
   const query = useExpressCheck(state);
   const data = query.data;
+  const [open, setOpen] = useState<string[]>([]);
+  // ?highlight=RED_BALANCE (a dashboard finding): that check opened as of today, as the finding was made, and flashed
+  const { flashing } = useLinkHighlight(Boolean(data), (codes) => {
+    setOpen(codes);
+    setState({ dateTo: dayjs().format("YYYY-MM-DD") });
+  });
 
   return (
     <AccountingReportPageShell>
@@ -43,11 +51,13 @@ export default function ExpressCheckPage() {
       <Spin spinning={query.isFetching}>
         {data ? (
           <Collapse
+            activeKey={open}
+            onChange={(keys) => setOpen([keys].flat())}
             items={data.items.map((item) => ({
               key: item.code,
               collapsible: item.details.length > 0 ? undefined : "disabled",
               label: (
-                <div className="flex items-start gap-3">
+                <div data-flash={item.code} className={`flex items-start gap-3 ${flashing(item.code) ? "flash-block" : ""}`}>
                   {statusView[item.status].icon}
                   <div className="min-w-0 flex-1">
                     <div className="font-medium text-text">{item.title}</div>

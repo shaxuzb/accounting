@@ -40,6 +40,7 @@ const createDefaultValues = (): ContractForm => ({
   priceIncludesVat: false,
   isDefault: false,
   paymentTermDays: null,
+  amount: null,
   priceTypeId: null,
   isTaxAgentVat: false,
   zeroVatBenefitCodeId: null,
@@ -117,6 +118,7 @@ export default function ContractAddEditPage({
           values.contractTypeId === supplierContractTypeId &&
           values.priceIncludesVat,
         paymentTermDays: values.paymentTermDays ?? null,
+        amount: values.amount ?? null,
         // 1C «Тип цен»: only a customer's contract prices its sales
         priceTypeId: values.contractTypeId === 2 ? (values.priceTypeId ?? null) : null,
         // Tax Code 255: only what we buy from a foreign supplier
@@ -161,6 +163,7 @@ export default function ContractAddEditPage({
         priceIncludesVat: Boolean(Contract.priceIncludesVat),
         isDefault: Boolean(Contract.isDefault),
         paymentTermDays: Contract.paymentTermDays ?? null,
+        amount: Contract.amount ?? null,
         priceTypeId: Contract.priceTypeId ?? null,
         isTaxAgentVat: Boolean(Contract.isTaxAgentVat),
         zeroVatBenefitCodeId: Contract.zeroVatBenefitCodeId ?? null,
@@ -311,6 +314,15 @@ export default function ContractAddEditPage({
                 formik={formik}
                 fieldName="comment"
                 label="contract.fields.comment"
+              />
+            </Col>
+            <Col span={12}>
+              <InputNumberFormat
+                formik={formik}
+                fieldName="amount"
+                label="contract.fields.amount"
+                min={0}
+                precision={2}
               />
             </Col>
             {/* 1C: the counterparty's main contract of its kind and the term a debt falls due in */}

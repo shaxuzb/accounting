@@ -1,3 +1,11 @@
+/** One payment the parties agreed on (1C «План платежей»). */
+export interface ContractPaymentPlanRow {
+  lineNo: number;
+  paymentDate: string;
+  amount: number;
+  note?: string | null;
+}
+
 export interface Contract {
   id: number;
   organizationId: number;
@@ -21,6 +29,9 @@ export interface Contract {
   isDefault?: boolean;
   paymentTermDays?: number | null;
   priceTypeId?: number | null;
+  /** 1C «Сумма договора», in the contract's currency. */
+  amount?: number | null;
+  paymentPlan?: ContractPaymentPlanRow[];
   isTaxAgentVat?: boolean;
   zeroVatBenefitCodeId?: number | null;
   zeroVatBenefitCodeName?: string | null;

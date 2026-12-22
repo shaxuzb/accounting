@@ -29,7 +29,7 @@ export default function IntegrationsPage() {
   const aslBelgiStatus =
     aslBelgi.data?.status === "ACTIVE" || aslBelgi.data?.status === "EXPIRING"
       ? "CONNECTED"
-      : aslBelgi.data?.status === "EXPIRED"
+      : aslBelgi.data?.status === "EXPIRED" || aslBelgi.data?.status === "REJECTED"
         ? "ERROR"
         : "DISCONNECTED";
   const statusOf = { ONEC: onecStatus, EDO: edoStatus, ASLBELGI: aslBelgiStatus } as const;

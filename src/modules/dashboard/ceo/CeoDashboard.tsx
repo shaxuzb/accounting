@@ -141,6 +141,9 @@ export default function CeoDashboard({ filters, overview }: Props) {
   const [months, setMonths] = useState<6 | 12>(6);
   const [mode, setMode] = useState<ResultsMode>("profit");
   const [calendarOpen, setCalendarOpen] = useState(false);
+  // the findings of one area, all of them or the gravest three
+  const [healthArea, setHealthArea] = useState<string | null>(null);
+  const [healthOpen, setHealthOpen] = useState(false);
   const [debtSide, setDebtSide] = useState<"receivables" | "payables">("receivables");
 
   const units = { mln: t(`${C}.mln`), mlrd: t(`${C}.mlrd`) };
@@ -267,6 +270,8 @@ export default function CeoDashboard({ filters, overview }: Props) {
     ? null
     : buildBriefing({ data, work, findings, checked: Boolean(checkedAt), tasks, money: (value) => money(value), t });
 
+  const areaFindings = healthArea ? findings.filter((x) => x.category === healthArea) : findings;
+
   const plRows = [
     { key: "revenue", value: pnl.revenue, color: "bg-blue-600", bold: false },
     { key: "costOfSales", value: -pnl.costOfSales, color: "bg-blue-300", bold: false },
@@ -309,19 +314,21 @@ export default function CeoDashboard({ filters, overview }: Props) {
             const Icon = areaIcon[area.code] ?? CircleAlert;
             const StatusIcon = !checkedAt ? Info : area.status === "OK" ? CheckCircle2 : area.status === "ERROR" ? CircleAlert : AlertTriangle;
             return (
-              <div key={area.code} className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${checkedAt ? chipTone[area.status] : "border-border text-(--theme-text-secondary)"}`}>
+              <button key={area.code} type="button" disabled={area.count === 0}
+                onClick={() => setHealthArea(healthArea === area.code ? null : area.code)}
+                className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${healthArea === area.code ? "ring-2 ring-(--theme-brand)" : ""} ${checkedAt ? chipTone[area.status] : "border-border text-(--theme-text-secondary)"}`}>
                 <span className="flex items-center gap-2 font-medium"><Icon className="size-4" />{t(`dashboard.health.categories.${area.code}`)}</span>
                 <span className="flex items-center gap-1 text-xs font-semibold">
                   {area.status !== "OK" && area.count}
                   <StatusIcon className="size-4" />
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>
         {findings.length > 0 && (
           <div className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-rose-100 dark:border-rose-900/50">
-            {findings.slice(0, 3).map((finding) => (
+            {(healthOpen || healthArea ? areaFindings : areaFindings.slice(0, 3)).map((finding) => (
               <button key={finding.id} type="button" onClick={() => finding.link && navigate(finding.link)}
                 className={`flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-(--theme-bg-secondary) ${finding.severity === "ERROR" ? "bg-rose-50/60 dark:bg-rose-950/20" : finding.severity === "WARNING" ? "bg-amber-50/50 dark:bg-amber-950/10" : "bg-blue-50/40 dark:bg-blue-950/10"}`}>
                 <SeverityIcon finding={finding} />
@@ -335,6 +342,12 @@ export default function CeoDashboard({ filters, overview }: Props) {
                 <ChevronRight className="size-4 shrink-0 text-(--theme-text-secondary)" />
               </button>
             ))}
+            {!healthArea && areaFindings.length > 3 && (
+              <button type="button" onClick={() => setHealthOpen(!healthOpen)}
+                className="w-full px-3 py-2 text-left text-sm text-(--theme-brand) hover:bg-(--theme-bg-secondary)">
+                {healthOpen ? t(`${C}.briefing.less`) : t(`${C}.briefing.more`, { count: areaFindings.length - 3 })}
+              </button>
+            )}
           </div>
         )}
       </Card>

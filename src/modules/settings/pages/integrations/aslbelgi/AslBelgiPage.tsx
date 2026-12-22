@@ -18,6 +18,7 @@ const statusColor: Record<AslBelgiConnection["status"], string> = {
   ACTIVE: "green",
   EXPIRING: "orange",
   EXPIRED: "red",
+  REJECTED: "red",
 };
 
 /** The organization's own ASL BELGISI API key: the operator confirms it belongs to this INN. */
@@ -48,7 +49,10 @@ export default function AslBelgiPage() {
       refresh(next);
       toast.success(t("aslBelgi.connection.testOk"));
     },
-    onError: errorHandlers,
+    onError: (error) => {
+      errorHandlers(error);
+      refresh();
+    },
   });
   const disconnect = useMutation({
     mutationFn: () => $axiosPrivate.delete(endpoint),
@@ -80,6 +84,7 @@ export default function AslBelgiPage() {
         <Alert showIcon type="warning" message={t("aslBelgi.connection.expiring", { days: data.daysLeft ?? 0 })} />
       )}
       {data?.status === "EXPIRED" && <Alert showIcon type="error" message={t("aslBelgi.connection.expired")} />}
+      {data?.status === "REJECTED" && <Alert showIcon type="error" message={t("aslBelgi.connection.rejected")} />}
 
       <Card className="border border-border p-4">
         <div className="grid gap-4 md:grid-cols-3">

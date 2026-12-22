@@ -138,3 +138,29 @@ export interface BankOperationLine {
   amount?: number | null;
   comment?: string | null;
 }
+
+export interface BankSummaryParams {
+  bankAccountId?: string;
+  dateFrom?: string;
+  dateTo?: string;
+}
+
+export interface BankSummaryRow {
+  bankAccountId?: number | null;
+  accountNumber?: string | null;
+  bankName?: string | null;
+  currencyId: number;
+  currencyCode?: string | null;
+  openingBalance: number;
+  income: number;
+  expense: number;
+  closingBalance: number;
+}
+
+/** Davr boshidagi qoldiq, kirim, chiqim, oxirgi qoldiq: valyuta bo'yicha jami va har bir bank hisobi. */
+export interface BankSummary {
+  totals: BankSummaryRow[];
+  accounts: BankSummaryRow[];
+  /** 51/55 provodkalarida bank hisobi yozilmagan pul: jamiga kirmaydi. */
+  withoutAccount?: BankSummaryRow | null;
+}

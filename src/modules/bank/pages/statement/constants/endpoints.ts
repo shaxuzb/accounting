@@ -4,6 +4,7 @@ export const bankStatementEndpoints = {
   },
   operations: {
     list: "bank-operations",
+    summary: "bank-operations/summary",
     detail: (id: string | number) => `bank-operations/${id}`,
     create: "bank-operations",
     update: (id: string | number) => `bank-operations/${id}`,

@@ -423,7 +423,7 @@ export default function CashDocumentDetailPage() {
           <div className="space-y-2">
             {/* a posted order is taken back by storno (1C «Отмена проведения»): its
                 entries, the money movement and the counterparty's debt or advance */}
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <AccountingEntriesButton
                 documentTypeId={4}
                 documentId={record.id}

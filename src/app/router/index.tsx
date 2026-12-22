@@ -21,6 +21,7 @@ import RouteErrorPage, { NotFoundPage } from "./RouteErrorPage";
 import { reportsRoutes } from "@/modules/reports";
 import { manualRoutes } from "@/modules/manual/routes";
 import { notificationsRoutes } from "@/modules/notifications/routes";
+import { subscriptionRoutes } from "@/modules/subscription/routes";
 
 export const router = createBrowserRouter([
   {
@@ -58,6 +59,7 @@ export const router = createBrowserRouter([
           rentalRoutes,
           manualRoutes,
           notificationsRoutes,
+          subscriptionRoutes,
           // Layout ichida qoladi: sidebar va header saqlanadi.
           { path: "*", element: <NotFoundPage /> },
         ],
