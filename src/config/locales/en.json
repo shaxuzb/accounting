@@ -2149,7 +2149,8 @@
           "empty": "No connection yet. Click «Connect 1C» — a code appears; enter it in the agent on the computer.",
           "cleanup": "Clean up",
           "cleanupConfirm": "Delete the copy loaded from 1C (objects, load history)? The connection, mappings and imported documents stay. The next load fetches the 1C data in full again.",
-          "cleaned": "The copy loaded from 1C was cleaned up."
+          "cleaned": "The copy loaded from 1C was cleaned up.",
+          "cleaning": "The copy is large: the cleanup goes on and will finish by itself in a few minutes."
         },
         "clientKinds": {
           "AGENT": "Agent",
@@ -2213,7 +2214,7 @@
           "now": "Sync now",
           "started": "Sync started",
           "saved": "Sync settings saved",
-          "hint": "While the agent runs, 1C's new and changed documents and catalogs come by themselves. A document changed in 1C is posted again here, a deleted one cancelled; one changed here too is settled in «To settle».",
+          "hint": "While the agent runs, 1C's new and changed documents and catalogs come by themselves. A document changed in 1C is posted again here, a deleted one cancelled; one changed here too is settled in «To settle». Even when the “Track from” date is later than the first import, corrections in the months already imported still come.",
           "every": "Every",
           "minutes": "minutes",
           "from": "Track from:",

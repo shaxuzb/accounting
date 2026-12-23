@@ -572,7 +572,7 @@ export default function OneCPage() {
               title={<div className="max-w-80">{t(`${T}.connection.cleanupConfirm`)}</div>}
               onConfirm={() =>
                 cleanup.mutate(connection.id, {
-                  onSuccess: () => toast.success(t(`${T}.connection.cleaned`)),
+                  onSuccess: (result) => toast.success(t(`${T}.connection.${result.running ? "cleaning" : "cleaned"}`)),
                   onError: (error) => toast.error(errorText(error, t(`${T}.error`))),
                 })
               }

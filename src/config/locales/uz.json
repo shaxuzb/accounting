@@ -2151,7 +2151,8 @@
           "empty": "Hali ulanish yo'q. «1C ga ulash» ni bosing — kod chiqadi, uni kompyuterdagi agentga kiriting.",
           "cleanup": "Tozalash",
           "cleanupConfirm": "1C dan yuklangan nusxa (obyektlar, yuklashlar tarixi) o'chirilsinmi? Ulanish, moslashtirishlar va import qilingan hujjatlar qoladi. Keyingi yuklashda 1C ma'lumoti to'liq qayta olinadi.",
-          "cleaned": "1C dan yuklangan nusxa tozalandi."
+          "cleaned": "1C dan yuklangan nusxa tozalandi.",
+          "cleaning": "Nusxa katta, tozalash davom etyapti. Bir necha daqiqada o'zi tugaydi."
         },
         "clientKinds": {
           "AGENT": "Agent",
@@ -2215,7 +2216,7 @@
           "now": "Hozir sinxronlash",
           "started": "Sinxron boshlandi",
           "saved": "Sinxron sozlamasi saqlandi",
-          "hint": "Agent doim ishlab tursa, 1C dagi yangi va o'zgargan hujjatlar, spravochniklar o'zi olib kelinadi. 1C da o'zgargan hujjat bizda qayta o'tkaziladi, o'chirilgani bekor qilinadi; bizda ham o'zgartirilgan bo'lsa — «Hal qilish kerak» da tanlaysiz.",
+          "hint": "Agent doim ishlab tursa, 1C dagi yangi va o'zgargan hujjatlar, spravochniklar o'zi olib kelinadi. 1C da o'zgargan hujjat bizda qayta o'tkaziladi, o'chirilgani bekor qilinadi; bizda ham o'zgartirilgan bo'lsa — «Hal qilish kerak» da tanlaysiz. «Kuzatish boshlanadi» sanasi birinchi importdan kech bo'lsa ham, import qilingan oylardagi tuzatishlar olib kelinadi.",
           "every": "Har",
           "minutes": "daqiqada",
           "from": "Kuzatish boshlanadi:",

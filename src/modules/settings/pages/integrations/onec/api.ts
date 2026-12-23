@@ -648,7 +648,7 @@ export const useCreateOneCConnection = () => {
 export const useCleanupOneCConnection = () => {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: (connectionId: number) => $axiosPrivate.delete(`/onec/connections/${connectionId}/data`),
+    mutationFn: (connectionId: number) => $axiosPrivate.delete<{ running: boolean }>(`/onec/connections/${connectionId}/data`).then((response) => response.data),
     onSuccess: invalidate,
   });
 };
