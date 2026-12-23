@@ -1839,6 +1839,8 @@
           "settledList": "Hal qilinganlar ({{count}})",
           "notesList": "Ma'lumot uchun: 1C dagidek ko'chiriladi ({{count}})",
           "chooseAccount": "Bizdagi schyotni tanlang",
+          "chooseUnit": "Bizdagi birlikni tanlang",
+          "unitAsIs": { "take": "1C nomi bilan yangi birlik ochish", "takeConfirm": "1C dagi nomi bilan yangi o'lchov birligi ochiladi. Bizda shu birlik boshqa nom bilan bo'lsa, uni ro'yxatdan tanlagan ma'qul. Davom etilsinmi?" },
           "chooseBank": "Bank filialini tanlang (MFO)",
           "chooseGround": "Bo'shatish asosini tanlang",
           "apply": "Qo'llash",
@@ -1850,6 +1852,8 @@
             "excludedHint": "Bu hujjatlar bizga ko'chirilmaydi; 1C dagi boshqa hujjatlar odatdagidek import qilinadi.",
             "mapAccount": "1C schyoti bizdagi schyotga moslandi: {{account}}",
             "pickAccount": "Hisobga olish schyoti tanlandi: {{account}}",
+            "pickUnit": "Bizdagi birlik tanlandi: {{unit}}",
+            "takeUnit": "1C nomi bilan yangi birlik ochiladi.",
             "pickBank": "Bank filiali tanlandi: {{bank}}",
             "pickGround": "Bo'shatish asosi tanlandi: {{ground}}",
             "change": "Qarorni o'zgartirish",
@@ -1963,6 +1967,7 @@
             "UNEXPLAINED": "Isbot topilmadi — qo'lda ko'ring"
           },
           "categories": {
+            "UNIT": "O'lchov birligi",
             "BANK_BALANCE": "Bank qoldig'i",
             "STOCK_BALANCE": "Tovar qoldig'i",
             "SETTLEMENT": "Qarz / avans",

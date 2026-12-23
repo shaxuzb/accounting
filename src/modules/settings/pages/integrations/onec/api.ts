@@ -318,6 +318,7 @@ export type OneCPreflightAction =
   | "PICK_BANK"
   | "PICK_ACCOUNT"
   | "PICK_GROUND"
+  | "PICK_UNIT"
   | "TAKE_1C"
   | "KEEP_OURS"
   | "TAKE_NEGATIVE"
@@ -503,6 +504,20 @@ export const useReopenOneCPreflight = () => {
     onSuccess: invalidate,
   });
 };
+
+export interface UnitOption {
+  id: number;
+  code: string;
+  name: string;
+}
+
+export const useUnits = (enabled: boolean) =>
+  useQuery({
+    queryKey: [...keys.all, "units"],
+    queryFn: () => $axiosPrivate.get<UnitOption[]>("/manuals/units").then((response) => response.data),
+    enabled,
+    staleTime: 300_000,
+  });
 
 export const useBankBranches = (enabled: boolean) =>
   useQuery({

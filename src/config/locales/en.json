@@ -1837,6 +1837,8 @@
           "settledList": "Settled ({{count}})",
           "notesList": "For information: carried over as in 1C ({{count}})",
           "chooseAccount": "Choose our account",
+          "chooseUnit": "Choose our unit",
+          "unitAsIs": { "take": "Add a new unit with the 1C name", "takeConfirm": "A new unit of measure is added with its 1C name. If the unit is already here under another name, choose it from the list instead. Continue?" },
           "chooseBank": "Choose the bank branch (MFO)",
           "chooseGround": "Choose the dismissal ground",
           "apply": "Apply",
@@ -1848,6 +1850,8 @@
             "excludedHint": "These documents are not brought over; the rest of 1C imports as usual.",
             "mapAccount": "1C account mapped to ours: {{account}}",
             "pickAccount": "Account chosen: {{account}}",
+            "pickUnit": "Our unit chosen: {{unit}}",
+            "takeUnit": "A new unit with the 1C name is added.",
             "pickBank": "Bank branch chosen: {{bank}}",
             "pickGround": "Dismissal ground chosen: {{ground}}",
             "change": "Change the decision",
@@ -1961,6 +1965,7 @@
             "UNEXPLAINED": "No proof found — check by hand"
           },
           "categories": {
+            "UNIT": "Unit of measure",
             "BANK_BALANCE": "Bank balance",
             "STOCK_BALANCE": "Stock balance",
             "SETTLEMENT": "Debt / advance",

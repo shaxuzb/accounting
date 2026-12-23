@@ -13,6 +13,7 @@ import {
   useReopenOneCPreflight,
   useResolveOneCPreflight,
   useTakeAllMarked,
+  useUnits,
   type OneCPreflightAction,
   type OneCPreflightItem,
 } from "./api";
@@ -71,6 +72,9 @@ const actionsOf = (category: string, subject?: string | null): OneCPreflightActi
       return ["PICK_ACCOUNT", "EXCLUDE"];
     case "DISMISSAL_GROUND":
       return ["PICK_GROUND"];
+    case "UNIT":
+      // goods without a unit have no 1C name to add one by: one of ours only
+      return subject === "UNIT:NONE" ? ["PICK_UNIT"] : ["PICK_UNIT", "TAKE_AS_IS"];
     case "SYNC_CONFLICT":
       return ["TAKE_1C", "KEEP_OURS"];
     default:
@@ -136,6 +140,7 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
   const needsAccount = actions.includes("MAP_ACCOUNT") || actions.includes("PICK_ACCOUNT");
   const ourAccounts = useOneCOurAccounts(needsAccount);
   const branches = useBankBranches(actions.includes("PICK_BANK"));
+  const units = useUnits(actions.includes("PICK_UNIT"));
   const resolve = useResolveOneCPreflight();
   const [chosenValue, setValue] = useState<string | undefined>();
   const value = chosenValue ?? (actions.includes("MAP_ACCOUNT") ? nearestAccount(item.subject, ourAccounts.data ?? []) : undefined);
@@ -153,8 +158,8 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
     );
 
   const picker = actions.find((action) => action !== "EXCLUDE" && action !== "TAKE_AS_IS");
-  // what «as it is» takes: the base as this organization's, or a bank under its 1C name
-  const asIs = item.category === "ORGANIZATION" ? "orgAsIs" : "bankAsIs";
+  // what «as it is» takes: the base as this organization's, a unit or a bank under its 1C name
+  const asIs = item.category === "ORGANIZATION" ? "orgAsIs" : item.category === "UNIT" ? "unitAsIs" : "bankAsIs";
   if (actions.includes("TAKE_1C"))
     return (
       <Space wrap>
@@ -211,6 +216,17 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
           optionFilterProp="label"
           options={(branches.data ?? []).map((branch) => ({ value: String(branch.id), label: `${branch.mfo} — ${branch.name}` }))}
         />
+      ) : picker === "PICK_UNIT" ? (
+        <Select
+          showSearch
+          className="w-80"
+          placeholder={t(`${F}.chooseUnit`)}
+          loading={units.isLoading}
+          value={value}
+          onChange={setValue}
+          optionFilterProp="label"
+          options={(units.data ?? []).map((unit) => ({ value: String(unit.id), label: unit.name }))}
+        />
       ) : picker === "PICK_GROUND" ? (
         <Select
           showSearch
@@ -263,6 +279,7 @@ function Decision({ runId, item, editable }: { runId: number; item: OneCPrefligh
   const needsAccount = action === "MAP_ACCOUNT" || action === "PICK_ACCOUNT";
   const ourAccounts = useOneCOurAccounts(needsAccount);
   const branches = useBankBranches(action === "PICK_BANK");
+  const units = useUnits(action === "PICK_UNIT");
   const reopen = useReopenOneCPreflight();
   const [changing, setChanging] = useState(false);
 
@@ -295,6 +312,8 @@ function Decision({ runId, item, editable }: { runId: number; item: OneCPrefligh
         return t(`${F}.decision.pickAccount`, { account: account ? `${account.number} ${account.name}` : `#${value}` });
       case "PICK_BANK":
         return t(`${F}.decision.pickBank`, { bank: branch ? `${branch.mfo} — ${branch.name}` : `#${value}` });
+      case "PICK_UNIT":
+        return t(`${F}.decision.pickUnit`, { unit: units.data?.find((row) => String(row.id) === value)?.name ?? `#${value}` });
       case "PICK_GROUND":
         return t(`${F}.decision.pickGround`, { ground: value ? t(`${F}.grounds.${value}`) : "" });
       case "TAKE_1C":
@@ -304,14 +323,14 @@ function Decision({ runId, item, editable }: { runId: number; item: OneCPrefligh
       case "TAKE_NEGATIVE":
         return t(`${F}.decision.takeNegative`);
       case "TAKE_AS_IS":
-        return t(`${F}.decision.${item.category === "ORGANIZATION" ? "takeOrganization" : "takeAsIs"}`);
+        return t(`${F}.decision.${item.category === "ORGANIZATION" ? "takeOrganization" : item.category === "UNIT" ? "takeUnit" : "takeAsIs"}`);
       default:
         return null;
     }
   })();
 
   // an account or a bank chosen is changed by choosing another; the rest may also be taken back
-  const canUndo = action === "EXCLUDE" || action === "PICK_ACCOUNT" || action === "PICK_GROUND" || action === "TAKE_1C" || action === "KEEP_OURS" || action === "TAKE_NEGATIVE" || action === "TAKE_AS_IS";
+  const canUndo = action === "EXCLUDE" || action === "PICK_ACCOUNT" || action === "PICK_GROUND" || action === "PICK_UNIT" || action === "TAKE_1C" || action === "KEEP_OURS" || action === "TAKE_NEGATIVE" || action === "TAKE_AS_IS";
   return (
     <div className="space-y-2">
       <Alert
