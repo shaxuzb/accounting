@@ -205,7 +205,7 @@ const ProductsCreateModal = ({
             <SelectCustom
               fieldName="unitId"
               label="purchase.fields.unit"
-              path={selectListEndpoints.unitsSelectList}
+              path={selectListEndpoints.unitsSelectList} createWith="unit"
               formik={formik}
               search
             />

@@ -227,7 +227,7 @@ export default function ProductItemModal({
           <Col span={24} md={12}>
             <SelectCustom
               label="products.fields.unit"
-              path={selectListEndpoints.unitsSelectList}
+              path={selectListEndpoints.unitsSelectList} createWith="unit"
               formik={productFormik}
               fieldName="unitId"
               getFieldName="unit"

@@ -31,6 +31,7 @@ import {
 } from "./api";
 import { CompareTab, PostingsCompare } from "./OneCComparePanel";
 import { PreflightTab } from "./OneCPreflightPanel";
+import { UnitsTab } from "./UnitsTab";
 import { RunProgress } from "./OneCPage";
 
 const T = "settings.integrations.onec";
@@ -826,6 +827,11 @@ export default function OneCPreviewPage() {
                 locale={{ emptyText: <Empty description={t(`${P}.empty`)} /> }}
               />
             ),
+          },
+          {
+            key: "units",
+            label: t(`${T}.preflight.units.tab`),
+            children: <UnitsTab runId={runId} version={version} editable={editableRun} />,
           },
           {
             key: "accounts",

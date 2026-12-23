@@ -18,6 +18,8 @@ import {
   type OneCPreflightItem,
 } from "./api";
 import { EvidenceTable, verdictColor } from "./OneCComparePanel";
+import { UnitlessGoods } from "./UnitlessGoods";
+import { UnitSelect } from "./UnitSelect";
 
 const T = "settings.integrations.onec";
 const C = `${T}.compare`;
@@ -73,8 +75,7 @@ const actionsOf = (category: string, subject?: string | null): OneCPreflightActi
     case "DISMISSAL_GROUND":
       return ["PICK_GROUND"];
     case "UNIT":
-      // goods without a unit have no 1C name to add one by: one of ours only
-      return subject === "UNIT:NONE" ? ["PICK_UNIT"] : ["PICK_UNIT", "TAKE_AS_IS"];
+      return ["PICK_UNIT", "TAKE_AS_IS"];
     case "SYNC_CONFLICT":
       return ["TAKE_1C", "KEEP_OURS"];
     default:
@@ -217,14 +218,12 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
           options={(branches.data ?? []).map((branch) => ({ value: String(branch.id), label: `${branch.mfo} — ${branch.name}` }))}
         />
       ) : picker === "PICK_UNIT" ? (
-        <Select
-          showSearch
+        <UnitSelect
           className="w-80"
           placeholder={t(`${F}.chooseUnit`)}
           loading={units.isLoading}
           value={value}
           onChange={setValue}
-          optionFilterProp="label"
           options={(units.data ?? []).map((unit) => ({ value: String(unit.id), label: unit.name }))}
         />
       ) : picker === "PICK_GROUND" ? (
@@ -405,12 +404,18 @@ export function PreflightTab({ runId, version, editable, onOpen }: { runId: numb
     children: (
       <div className="space-y-3">
         {item.explanation && <p className="m-0 whitespace-pre-line text-sm">{item.explanation}</p>}
-        {item.resolvedAt ? (
-          <Decision runId={runId} item={item} editable={editable} />
+        {item.subject === "UNIT:NONE" ? (
+          <UnitlessGoods runId={runId} version={version} editable={editable} />
         ) : (
-          editable && item.blocking && <Settle runId={runId} item={item} />
+          <>
+            {item.resolvedAt ? (
+              <Decision runId={runId} item={item} editable={editable} />
+            ) : (
+              editable && item.blocking && <Settle runId={runId} item={item} />
+            )}
+            <EvidenceTable rows={item.evidence} onOpen={onOpen} excluded={item.related} />
+          </>
         )}
-        <EvidenceTable rows={item.evidence} onOpen={onOpen} excluded={item.related} />
       </div>
     ),
   };

@@ -1,4 +1,4 @@
-import { Alert, Button, Input, Modal, Popconfirm, Table, Tag } from "antd";
+import { Alert, Button, Popconfirm, Table, Tag } from "antd";
 import type { TableColumnsType } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash } from "lucide-react";
@@ -10,8 +10,8 @@ import PermissionCard from "@/components/ui/card/PermissionCard";
 import ListToolbar from "@/components/ui/filters/ListToolbar";
 import { $axiosPrivate } from "@/services/AxiosService";
 import { errorHandlers } from "@/utils/helpers/errorHandlers";
+import UnitFormModal, { unitEditPermission } from "./UnitFormModal";
 
-const editPermission = "PRODUCT_UPDATE";
 const endpoint = "units";
 const queryKey = ["units"] as const;
 
@@ -23,12 +23,6 @@ interface UnitRow {
   productCount: number;
 }
 
-interface Draft {
-  id: number | null;
-  code: string;
-  name: string;
-}
-
 /**
  * Units of measure (1C «Классификатор единиц измерения»): the platform's shared units, which
  * no organization changes, and the organization's own — a bag, a block, a pallet. A unit
@@ -37,7 +31,7 @@ interface Draft {
 export default function UnitsPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [form, setForm] = useState<{ unit: UnitRow | null } | null>(null);
 
   const { data = [], isLoading, isFetching, refetch } = useQuery({
     queryKey,
@@ -50,20 +44,6 @@ export default function UnitsPage() {
     void queryClient.invalidateQueries({ queryKey: ["selectlist"] });
   };
 
-  const save = useMutation({
-    mutationFn: async (value: Draft) => {
-      const body = { code: value.code.trim(), name: value.name.trim() };
-      if (value.id) await $axiosPrivate.put(`${endpoint}/${value.id}`, body);
-      else await $axiosPrivate.post(endpoint, body);
-    },
-    onError: errorHandlers,
-    onSuccess: () => {
-      toast.success(t("units.saved"));
-      setDraft(null);
-      onSaved();
-    },
-  });
-
   const remove = useMutation({
     mutationFn: (id: number) => $axiosPrivate.delete(`${endpoint}/${id}`),
     onError: errorHandlers,
@@ -72,15 +52,6 @@ export default function UnitsPage() {
       onSaved();
     },
   });
-
-  const submit = () => {
-    if (!draft) return;
-    if (!draft.code.trim() || !draft.name.trim()) {
-      toast.error(t("units.required"));
-      return;
-    }
-    save.mutate(draft);
-  };
 
   const columns: TableColumnsType<UnitRow> = [
     { dataIndex: "code", title: t("units.code"), width: 160, render: (value: string) => <b>{value}</b> },
@@ -99,7 +70,7 @@ export default function UnitsPage() {
       align: "center",
       render: (_, row) =>
         !row.isShared && row.productCount === 0 ? (
-          <PermissionCard permission={editPermission}>
+          <PermissionCard permission={unitEditPermission}>
             <Popconfirm
               title={t("units.deleteConfirm")}
               onConfirm={(event) => {
@@ -119,8 +90,8 @@ export default function UnitsPage() {
     <div className="w-full space-y-3">
       <ListToolbar
         actions={
-          <PermissionCard permission={editPermission}>
-            <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setDraft({ id: null, code: "", name: "" })}>
+          <PermissionCard permission={unitEditPermission}>
+            <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setForm({ unit: null })}>
               {t("units.new")}
             </Button>
           </PermissionCard>
@@ -140,44 +111,13 @@ export default function UnitsPage() {
           onRow={(record) => ({
             className: record.isShared ? undefined : "cursor-pointer",
             onClick: () => {
-              if (!record.isShared) setDraft({ id: record.id, code: record.code, name: record.name });
+              if (!record.isShared) setForm({ unit: record });
             },
           })}
         />
       </Card>
 
-      <Modal
-        open={!!draft}
-        title={draft?.id ? t("units.edit") : t("units.new")}
-        okText={t("units.save")}
-        confirmLoading={save.isPending}
-        onOk={submit}
-        onCancel={() => setDraft(null)}
-        destroyOnHidden
-      >
-        {draft && (
-          <div className="space-y-3">
-            <label className="block">
-              <span className="mb-1 block text-sm">{t("units.code")} *</span>
-              <Input
-                value={draft.code}
-                maxLength={20}
-                placeholder={t("units.codePlaceholder")}
-                onChange={(event) => setDraft({ ...draft, code: event.target.value })}
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-sm">{t("units.name")} *</span>
-              <Input
-                value={draft.name}
-                maxLength={100}
-                placeholder={t("units.namePlaceholder")}
-                onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-              />
-            </label>
-          </div>
-        )}
-      </Modal>
+      {form && <UnitFormModal open unit={form.unit} onClose={() => setForm(null)} />}
     </div>
   );
 }

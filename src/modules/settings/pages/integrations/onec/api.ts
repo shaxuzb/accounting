@@ -319,6 +319,7 @@ export type OneCPreflightAction =
   | "PICK_ACCOUNT"
   | "PICK_GROUND"
   | "PICK_UNIT"
+  | "PICK_UNITS"
   | "TAKE_1C"
   | "KEEP_OURS"
   | "TAKE_NEGATIVE"
@@ -501,6 +502,60 @@ export const useReopenOneCPreflight = () => {
   return useMutation({
     mutationFn: ({ runId, findingId }: { runId: number; findingId: number }) =>
       $axiosPrivate.post(`/onec/runs/${runId}/preflight/${findingId}/reopen`),
+    onSuccess: invalidate,
+  });
+};
+
+/** A 1C unit of measure and ours it becomes; asIs — a unit of the 1C name is added. */
+export interface OneCUnitMatch {
+  ref: string;
+  name: string;
+  fullName: string | null;
+  products: number;
+  samples: string[];
+  unitId: number | null;
+  asIs: boolean;
+  status: "AUTO" | "CHOSEN" | "NEEDED" | "UNUSED" | "LINKED";
+}
+
+export const useOneCUnitMatches = (runId: number, version: string) =>
+  useQuery({
+    queryKey: [...keys.all, "unit-matches", runId, version],
+    queryFn: () => $axiosPrivate.get<OneCUnitMatch[]>(`/onec/runs/${runId}/preflight/units`).then((response) => response.data),
+    placeholderData: (previous) => previous,
+  });
+
+export const useSaveOneCUnitMatches = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ runId, items }: { runId: number; items: { ref: string; unitId: number | null }[] }) =>
+      $axiosPrivate.put(`/onec/runs/${runId}/preflight/units`, { items }),
+    onSuccess: invalidate,
+  });
+};
+
+/** Goods 1C keeps without a unit, and the unit chosen for them here. */
+export interface OneCUnitlessGood {
+  objectId: number;
+  code: string | null;
+  name: string;
+  group: string | null;
+  unitId: number | null;
+}
+
+export const useUnitlessGoods = (runId: number, version: string) =>
+  useQuery({
+    queryKey: [...keys.all, "unitless-goods", runId, version],
+    placeholderData: (previous: OneCUnitlessGood[] | undefined) => previous,
+    queryFn: () =>
+      $axiosPrivate.get<OneCUnitlessGood[]>(`/onec/runs/${runId}/preflight/unitless-goods`).then((response) => response.data),
+  });
+
+export const useSaveUnitlessGoods = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ runId, items }: { runId: number; items: { objectId: number; unitId: number }[] }) =>
+      $axiosPrivate.put(`/onec/runs/${runId}/preflight/unitless-goods`, { items }),
     onSuccess: invalidate,
   });
 };

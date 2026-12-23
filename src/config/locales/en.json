@@ -1838,6 +1838,8 @@
           "notesList": "For information: carried over as in 1C ({{count}})",
           "chooseAccount": "Choose our account",
           "chooseUnit": "Choose our unit",
+          "units": {"tab": "Units", "title": "Matching units of measure", "hint": "Check which of our units each 1C unit becomes. One found automatically can be changed too. Quantities are not recalculated.", "name": "Unit in 1C", "products": "Goods", "ours": "Our unit", "status": "Status", "asIs": "Add a new unit with the 1C name", "unsaved": "Not saved", "goodsTitle": "Goods without a unit in 1C", "goodsHint": "Choose a unit for each of the goods. Those of the same unit can be marked and given it at once.", "statuses": {"AUTO": "Found automatically", "CHOSEN": "Chosen by you", "NEEDED": "To be chosen", "UNUSED": "Not used, not brought over", "LINKED": "Imported before"}},
+          "goods": {"code": "Code", "name": "Goods", "group": "Group in 1C", "unit": "Unit", "choose": "Choose", "search": "Goods, code or group", "forMarked": "Unit for the marked", "applyMarked": "Set for the marked ({{count}})", "progress": "{{chosen}} of {{total}} chosen", "save": "Save ({{count}})", "saved": "Units saved", "markAll": "Mark all found", "markNone": "Clear the marks"},
           "unitAsIs": { "take": "Add a new unit with the 1C name", "takeConfirm": "A new unit of measure is added with its 1C name. If the unit is already here under another name, choose it from the list instead. Continue?" },
           "chooseBank": "Choose the bank branch (MFO)",
           "chooseGround": "Choose the dismissal ground",

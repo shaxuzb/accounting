@@ -371,7 +371,7 @@ const SelectCustom: React.FC<SelectCustomProps> = (props) => {
   const InlineForm = inlineForm?.Form;
   // the chosen record's card in place: the field's own (see inlineCreate) or the caller's
   const openKind = createWith ? inlineCreateForms[createWith] : openFormsByPath[props.openWithPath ?? path];
-  const openAction = props.openOption ?? (openKind
+  const openAction = props.openOption ?? (openKind?.openPermission
     ? { permissionCode: openKind.openPermission, onOpen: (id: number) => setOpenedId(id) }
     : undefined);
   const chosenId =

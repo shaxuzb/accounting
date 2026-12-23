@@ -483,7 +483,7 @@ function MasterDataSection({ jobId }: { jobId: number }) {
                   </div>
                 </div>
                 <SelectCustom
-                  path={selectListEndpoints.unitsSelectList}
+                  path={selectListEndpoints.unitsSelectList} createWith="unit"
                   value={getSelectedUnitId(packageName)}
                   onChange={(value) =>
                     setUnitMappings((current) => ({

@@ -233,7 +233,7 @@ export default function ProductCardModal({ open, id, onClose }: ProductCardModal
         <Col span={24} md={12}>
           <SelectCustom
             label="products.fields.unit"
-            path={selectListEndpoints.unitsSelectList}
+            path={selectListEndpoints.unitsSelectList} createWith="unit"
             formik={formik}
             fieldName="unitId"
             getFieldName="unitName"

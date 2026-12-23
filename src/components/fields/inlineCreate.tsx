@@ -18,7 +18,7 @@ import { selectListEndpoints } from "@/shared/constants/selectLists";
  * The records a select field can make on the spot, in their own modal form (1C: «Создать»
  * beside the field), without leaving the document. Each form is loaded when first opened.
  */
-export type InlineCreateKind = "warehouse" | "department" | "position";
+export type InlineCreateKind = "warehouse" | "department" | "position" | "unit";
 
 interface InlineCreateFormProps {
   open: boolean;
@@ -32,8 +32,8 @@ export const inlineCreateForms: Record<
   InlineCreateKind,
   {
     permission: string;
-    /** Who may open the chosen record's card from the field. */
-    openPermission: string;
+    /** Who may open the chosen record's card from the field; none — it has no card. */
+    openPermission?: string;
     Form: LazyExoticComponent<ComponentType<InlineCreateFormProps>>;
   }
 > = {
@@ -51,6 +51,11 @@ export const inlineCreateForms: Record<
     permission: positionsPermissions.create,
     openPermission: positionsPermissions.detail,
     Form: lazy(() => import("@/modules/settings/pages/positions/screens/PositionAddEditPage")),
+  },
+  // a shared unit is nobody's to change, so a field only adds one
+  unit: {
+    permission: productPermissions.update,
+    Form: lazy(() => import("@/modules/settings/pages/units/UnitFormModal")),
   },
 };
 

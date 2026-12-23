@@ -1840,6 +1840,8 @@
           "notesList": "Ma'lumot uchun: 1C dagidek ko'chiriladi ({{count}})",
           "chooseAccount": "Bizdagi schyotni tanlang",
           "chooseUnit": "Bizdagi birlikni tanlang",
+          "units": {"tab": "Birliklar", "title": "O'lchov birliklarini moslashtirish", "hint": "1C dagi har bir birlik bizda qaysi birlik bo'lishini tekshiring. Avtomatik topilganini ham o'zgartirish mumkin. Miqdorlar qayta hisoblanmaydi.", "name": "1C dagi birlik", "products": "Tovarlar", "ours": "Bizdagi birlik", "status": "Holat", "asIs": "1C nomi bilan yangi birlik ochish", "unsaved": "Saqlanmagan", "goodsTitle": "1C da birligi ko'rsatilmagan tovarlar", "goodsHint": "Har bir tovarga o'z birligini tanlang. Birligi bir xillarini belgilab, birdaniga qo'yish mumkin.", "statuses": {"AUTO": "Avtomatik topildi", "CHOSEN": "Siz tanladingiz", "NEEDED": "Tanlash kerak", "UNUSED": "Ishlatilmaydi, ko'chmaydi", "LINKED": "Import qilingan"}},
+          "goods": {"code": "Kod", "name": "Tovar", "group": "1C dagi guruh", "unit": "Birlik", "choose": "Tanlang", "search": "Tovar, kod yoki guruh", "forMarked": "Belgilanganlar uchun birlik", "applyMarked": "Belgilanganlarga qo'yish ({{count}})", "progress": "{{total}} tadan {{chosen}} tasiga tanlandi", "save": "Saqlash ({{count}})", "saved": "Birliklar saqlandi", "markAll": "Topilganlarning hammasini belgilash", "markNone": "Belgilarni olib tashlash"},
           "unitAsIs": { "take": "1C nomi bilan yangi birlik ochish", "takeConfirm": "1C dagi nomi bilan yangi o'lchov birligi ochiladi. Bizda shu birlik boshqa nom bilan bo'lsa, uni ro'yxatdan tanlagan ma'qul. Davom etilsinmi?" },
           "chooseBank": "Bank filialini tanlang (MFO)",
           "chooseGround": "Bo'shatish asosini tanlang",
