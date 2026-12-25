@@ -103,7 +103,7 @@ const DistrictSelect: React.FC<SelectCustomProps> = (props) => {
         className={`${disabled ? "disabled" : ""} mono`}
         style={{
           backgroundColor: "transparent",
-          height: "38px",
+          height: "30px",
         }}
       />
     </Form.Item>

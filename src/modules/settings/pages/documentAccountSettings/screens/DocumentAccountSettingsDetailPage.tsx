@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button, Card, Checkbox, Empty, Select, Spin, Tag } from "antd";
@@ -130,7 +131,7 @@ function AccountRoleCard({
             // Without this antd filters on `value`, which here is the account id, so
             // typing an account number or name matched nothing at all. The label is
             // "9420 - Ma'muriy xarajatlar", so filtering on it covers both.
-            optionFilterProp="label"
+            filterOption={filterByLabel}
             className="w-full"
             loading={chartAccountsLoading}
             placeholder={t("settings.documentAccounts.selectFromManual")}

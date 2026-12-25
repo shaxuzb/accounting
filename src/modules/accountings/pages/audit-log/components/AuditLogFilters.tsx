@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Button, DatePicker, Form, Input, Select, Space } from "antd";
 import type { Dayjs } from "dayjs";
 import { useQuery } from "@tanstack/react-query";
@@ -64,7 +65,7 @@ export default function AuditLogFilters({ loading = false, onSubmit }: Props) {
             <Select
               allowClear
               showSearch
-              optionFilterProp="label"
+              filterOption={filterByLabel}
               placeholder={t("accountings.audit.allUsers")}
               options={users.map((user) => ({
                 value: user.id,
@@ -76,7 +77,7 @@ export default function AuditLogFilters({ loading = false, onSubmit }: Props) {
             <Select
               allowClear
               showSearch
-              optionFilterProp="label"
+              filterOption={filterByLabel}
               placeholder={t("accountings.audit.allObjects")}
               options={tables.map((table) => ({ value: table, label: auditTableLabel(t, table) }))}
             />

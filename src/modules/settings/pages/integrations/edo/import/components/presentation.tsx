@@ -131,13 +131,13 @@ export const safeErrorLabel = (code?: string | null) =>
         AUTHENTICATION_REQUIRED: "Provider autentifikatsiyasi kerak",
         MARKING_COUNT_MISMATCH: "Marking soni hujjat miqdoriga mos emas",
         DRAFT_IMPORT_MARKING_ALREADY_USED:
-          "Marking boshqa Purchase’da ishlatilgan",
-        DRAFT_IMPORT_LINE_INVALID: "Hujjat qatori tekshiruvdan o‘tmadi",
+          "Marking boşqa Purchase’da işlatilgan",
+        DRAFT_IMPORT_LINE_INVALID: "Hujjat qatori tekşiruvdan ötmadi",
         STALE_MASTER_DATA_PLAN: "Asosiy ma’lumotlar rejasi eskirgan",
         STALE_PRODUCT_CONFLICT_PLAN: "Mahsulot konflikt rejasi eskirgan",
         STALE_MARKING_CONFLICT_PLAN: "Marking rejasi eskirgan",
         STALE_IMPORT_PLAN: "Import rejasi eskirgan",
-        STALE_DRAFT_IMPORT_FAILURE_PLAN: "Xatolar ro‘yxati eskirgan",
+        STALE_DRAFT_IMPORT_FAILURE_PLAN: "Xatolar röyxati eskirgan",
         STALE_PIECE_TRACKING_PLAN: "Dona hisobi rejasi eskirgan",
       }[code.replaceAll(".", "_").toUpperCase()] ??
         code.replaceAll("_", " ").replaceAll(".", " ").toLowerCase())
@@ -161,7 +161,7 @@ export const getImportErrorMessage = (error: unknown) => {
   if (!isAxiosError(error)) {
     return error instanceof Error
       ? error.message
-      : "So'rovni bajarib bo'lmadi.";
+      : "Sörovni bajarib bölmadi.";
   }
 
   const data = error.response?.data as
@@ -177,23 +177,23 @@ export const getImportErrorMessage = (error: unknown) => {
 
   const knownMessages: Record<string, string> = {
     EDOIMPORT_ACTIVEJOBEXISTS:
-      "Bu tashkilot uchun faol import job allaqachon mavjud. Uni davom ettiring yoki bekor qiling.",
+      "Bu taşkilot uçun faol import job allaqaçon mavjud. Uni davom ettiring yoki bekor qiling.",
     ACTIVE_JOB_EXISTS:
-      "Bu tashkilot uchun faol import job allaqachon mavjud. Uni davom ettiring yoki bekor qiling.",
+      "Bu taşkilot uçun faol import job allaqaçon mavjud. Uni davom ettiring yoki bekor qiling.",
     STALE_MASTER_DATA_PLAN:
-      "Asosiy ma’lumotlar rejasi yangilangan. Ma’lumotlarni qayta tekshiring.",
+      "Asosiy ma’lumotlar rejasi yangilangan. Ma’lumotlarni qayta tekşiring.",
     STALE_PRODUCT_CONFLICT_PLAN:
-      "Mahsulot konfliktlari yangilangan. Qarorlarni qayta ko‘rib chiqing.",
+      "Mahsulot konfliktlari yangilangan. Qarorlarni qayta körib çiqing.",
     STALE_MARKING_CONFLICT_PLAN:
-      "Marking muammolari yangilangan. Qarorlarni qayta ko‘rib chiqing.",
+      "Marking muammolari yangilangan. Qarorlarni qayta körib çiqing.",
     STALE_IMPORT_PLAN:
-      "Import rejasi yangilangan. Importdan oldin ma’lumotlarni qayta tekshiring.",
+      "Import rejasi yangilangan. Importdan oldin ma’lumotlarni qayta tekşiring.",
     STALE_DRAFT_IMPORT_FAILURE_PLAN:
-      "Xatolar ro‘yxati yangilangan. Qarorlarni qayta tanlang.",
+      "Xatolar röyxati yangilangan. Qarorlarni qayta tanlang.",
     STALE_PIECE_TRACKING_PLAN:
-      "Dona hisobi rejasi yangilangan. Qarorlarni qayta ko‘rib chiqing.",
+      "Dona hisobi rejasi yangilangan. Qarorlarni qayta körib çiqing.",
     ACTIVE_BULK_IMPORT:
-      "Bu job uchun fon importi allaqachon ishlayapti.",
+      "Bu job uçun fon importi allaqaçon işlayapti.",
   };
 
   if (normalizedCode && knownMessages[normalizedCode]) {
@@ -201,13 +201,13 @@ export const getImportErrorMessage = (error: unknown) => {
   }
 
   if (error.response?.status === 409) {
-    return `Ma’lumotlar o‘zgargan. Eng so‘nggi ma’lumotlarni qayta yuklang${correlation}.`;
+    return `Ma’lumotlar özgargan. Eng sönggi ma’lumotlarni qayta yuklang${correlation}.`;
   }
   if (error.response?.status === 401) {
     return "EDO provider autentifikatsiyasi talab qilinadi.";
   }
   if (error.response?.status === 403) {
-    return "Bu amal uchun ruxsat yetarli emas.";
+    return "Bu amal uçun ruxsat yetarli emas.";
   }
   if (error.response?.status === 404) {
     return "Import job yoki hujjat topilmadi.";
@@ -217,5 +217,5 @@ export const getImportErrorMessage = (error: unknown) => {
     return `${safeErrorLabel(code) ?? "Bu amalni bajarib bo‘lmaydi"}${correlation}.`;
   }
 
-  return `${code ? `Xato: ${safeErrorLabel(code)}` : "So‘rovni bajarib bo‘lmadi"}${correlation}.`;
+  return `${code ? `Xato: ${safeErrorLabel(code)}` : "Sörovni bajarib bölmadi"}${correlation}.`;
 };

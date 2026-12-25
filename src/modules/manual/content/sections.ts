@@ -7,15 +7,15 @@ import type { ManualSection } from "../types";
 export const manualSections: ManualSection[] = [
   {
     id: "start",
-    title: "Asosiy boshlanish",
+    title: "Asosiy boşlaniş",
     icon: "rocket",
     articles: [
-      { id: "start/interface", title: "Tizimga kirish va interfeys" },
-      { id: "start/organization", title: "Tashkilot ma'lumotlari" },
+      { id: "start/interface", title: "Tizimga kiriş va interfeys" },
+      { id: "start/organization", title: "Taşkilot ma'lumotlari" },
       { id: "start/accounting-policy", title: "Hisob siyosati" },
       { id: "start/chart-of-accounts", title: "Hisoblar rejasi" },
       { id: "start/document-accounts", title: "Hujjat hisoblari sozlamasi" },
-      { id: "start/opening-balances", title: "Boshlang'ich qoldiqlar" },
+      { id: "start/opening-balances", title: "Boşlanğiç qoldiqlar" },
     ],
   },
   {
@@ -23,11 +23,11 @@ export const manualSections: ManualSection[] = [
     title: "Xaridlar",
     icon: "cart",
     articles: [
-      { id: "purchases/purchase", title: "Sotib olish (tovar va xizmat kirimi)" },
-      { id: "purchases/supplier-return", title: "Yetkazib beruvchiga qaytarish" },
-      { id: "purchases/extra-costs", title: "Qo'shimcha xarajatlar" },
+      { id: "purchases/purchase", title: "Sotib oliş (tovar va xizmat kirimi)" },
+      { id: "purchases/supplier-return", title: "Yetkazib beruvçiga qaytariş" },
+      { id: "purchases/extra-costs", title: "Qöşimça xarajatlar" },
       { id: "purchases/customs", title: "Bojxona deklaratsiyasi" },
-      { id: "purchases/contracts", title: "Shartnomalar" },
+      { id: "purchases/contracts", title: "Şartnomalar" },
     ],
   },
   {
@@ -37,9 +37,9 @@ export const manualSections: ManualSection[] = [
     articles: [
       { id: "warehouse/products", title: "Tovarlar va xizmatlar" },
       { id: "warehouse/stock", title: "Ombordagi qoldiqlar" },
-      { id: "warehouse/transfers", title: "Omborlararo ko'chirish" },
+      { id: "warehouse/transfers", title: "Omborlararo köçiriş" },
       { id: "warehouse/inventory", title: "Inventarizatsiya" },
-      { id: "warehouse/adjustment", title: "Ortiqcha va kamomadni rasmiylashtirish" },
+      { id: "warehouse/adjustment", title: "Ortiqça va kamomadni rasmiylaştiriş" },
     ],
   },
   {
@@ -48,9 +48,9 @@ export const manualSections: ManualSection[] = [
     icon: "bag",
     articles: [
       { id: "sales/sale", title: "Sotuv" },
-      { id: "sales/retail", title: "Chakana sotuv" },
-      { id: "sales/customer-return", title: "Xaridordan qaytarish" },
-      { id: "sales/retail-return", title: "Chakana xaridordan qaytarish" },
+      { id: "sales/retail", title: "Çakana sotuv" },
+      { id: "sales/customer-return", title: "Xaridordan qaytariş" },
+      { id: "sales/retail-return", title: "Çakana xaridordan qaytariş" },
     ],
   },
   {
@@ -59,8 +59,8 @@ export const manualSections: ManualSection[] = [
     icon: "bank",
     articles: [
       { id: "bank/operations", title: "Bank operatsiyalari" },
-      { id: "bank/statement-import", title: "Bank ko'chirmasini import qilish" },
-      { id: "bank/currency", title: "Valyutadagi to'lovlar va kurs farqi" },
+      { id: "bank/statement-import", title: "Bank köçirmasini import qiliş" },
+      { id: "bank/currency", title: "Valyutadagi tölovlar va kurs farqi" },
     ],
   },
   {
@@ -69,11 +69,11 @@ export const manualSections: ManualSection[] = [
     icon: "cash",
     articles: [
       { id: "cash/income", title: "Kirim orderi" },
-      { id: "cash/expense", title: "Chiqim orderi" },
+      { id: "cash/expense", title: "Çiqim orderi" },
       { id: "cash/book", title: "Kassa kitobi" },
       { id: "cash/collection", title: "Inkassatsiya" },
-      { id: "cash/expense-report", title: "Bo'nak hisoboti" },
-      { id: "cash/acceptance-points", title: "To'lov qabul qilish nuqtalari" },
+      { id: "cash/expense-report", title: "Bönak hisoboti" },
+      { id: "cash/acceptance-points", title: "Tölov qabul qiliş nuqtalari" },
     ],
   },
   {
@@ -82,13 +82,13 @@ export const manualSections: ManualSection[] = [
     icon: "book",
     articles: [
       { id: "accounting/journal", title: "Provodkalar jurnali" },
-      { id: "accounting/ledger", title: "Bosh kitob va hisob kartochkasi" },
+      { id: "accounting/ledger", title: "Boş kitob va hisob kartoçkasi" },
       { id: "accounting/trial-balance", title: "Aylanma-saldo vedomosti" },
-      { id: "accounting/manual-entry", title: "Qo'lda provodka" },
+      { id: "accounting/manual-entry", title: "Qölda provodka" },
       { id: "accounting/deferred-expenses", title: "Kelgusi davr xarajatlari" },
-      { id: "accounting/period-close", title: "Oyni yopish" },
-      { id: "accounting/revaluation", title: "Valyuta qayta baholash" },
-      { id: "accounting/repost", title: "Hujjatlarni qayta o'tkazish" },
+      { id: "accounting/period-close", title: "Oyni yopiş" },
+      { id: "accounting/revaluation", title: "Valyuta qayta baholaş" },
+      { id: "accounting/repost", title: "Hujjatlarni qayta ötkaziş" },
     ],
   },
   {
@@ -109,21 +109,21 @@ export const manualSections: ManualSection[] = [
     icon: "building",
     articles: [
       { id: "fixed-assets/receipt", title: "Asosiy vosita kirimi" },
-      { id: "fixed-assets/commissioning", title: "Foydalanishga topshirish" },
+      { id: "fixed-assets/commissioning", title: "Foydalanişga topşiriş" },
       { id: "fixed-assets/depreciation", title: "Amortizatsiya" },
-      { id: "fixed-assets/revaluation", title: "Qayta baholash" },
-      { id: "fixed-assets/disposal", title: "Hisobdan chiqarish va sotish" },
+      { id: "fixed-assets/revaluation", title: "Qayta baholaş" },
+      { id: "fixed-assets/disposal", title: "Hisobdan çiqariş va sotiş" },
     ],
   },
   {
     id: "payroll",
-    title: "Kadrlar va ish haqi",
+    title: "Kadrlar va iş haqi",
     icon: "users",
     articles: [
       { id: "payroll/employees", title: "Xodimlar va buyruqlar" },
       { id: "payroll/timesheet", title: "Tabel" },
-      { id: "payroll/calculation", title: "Ish haqi hisoblash" },
-      { id: "payroll/payment", title: "Ish haqi to'lash" },
+      { id: "payroll/calculation", title: "Iş haqi hisoblaş" },
+      { id: "payroll/payment", title: "Iş haqi tölaş" },
       { id: "payroll/taxes", title: "Soliqlar va komponentlar" },
     ],
   },
@@ -132,13 +132,13 @@ export const manualSections: ManualSection[] = [
     title: "Ijara",
     icon: "key",
     articles: [
-      { id: "rental/contracts", title: "Ijara shartnomalari" },
-      { id: "rental/accruals", title: "Ijara hisoblash" },
+      { id: "rental/contracts", title: "Ijara şartnomalari" },
+      { id: "rental/accruals", title: "Ijara hisoblaş" },
     ],
   },
   {
     id: "faq",
-    title: "Tez-tez so'raladigan savollar",
+    title: "Tez-tez söraladigan savollar",
     icon: "help",
     articles: [{ id: "faq/general", title: "Umumiy savollar" }],
   },

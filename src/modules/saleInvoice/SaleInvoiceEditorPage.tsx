@@ -1,3 +1,5 @@
+import OpenRecordArea from "@/components/fields/OpenRecordArea";
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { useMemo, useState } from "react";
 import { Button, DatePicker, Form, Input, InputNumber, Popconfirm, Select, Space, Table } from "antd";
 import type { TableColumnsType } from "antd";
@@ -146,19 +148,21 @@ function SaleInvoiceEditor({ id, data }: { id: number | null; data?: SaleInvoice
       key: "product",
       title: t("saleInvoice.product"),
       render: (_, line, index) => (
-        <Select
-          showSearch
-          className="w-full min-w-64"
-          disabled={!canEdit}
-          value={line.productId ?? undefined}
-          placeholder={t("saleInvoice.productPlaceholder")}
-          optionFilterProp="label"
-          options={products.map((product) => ({
-            value: product.id,
-            label: product.code ? `${product.name} (${product.code})` : product.name,
-          }))}
-          onChange={(value: number) => patchLine(index, { productId: value, unitId: null })}
-        />
+        <OpenRecordArea path={selectListEndpoints.productsSelectList} id={line.productId}>
+          <Select
+            showSearch
+            className="w-full min-w-64"
+            disabled={!canEdit}
+            value={line.productId ?? undefined}
+            placeholder={t("saleInvoice.productPlaceholder")}
+            filterOption={filterByLabel}
+            options={products.map((product) => ({
+              value: product.id,
+              label: product.code ? `${product.name} (${product.code})` : product.name,
+            }))}
+            onChange={(value: number) => patchLine(index, { productId: value, unitId: null })}
+          />
+        </OpenRecordArea>
       ),
     },
     {
@@ -188,7 +192,7 @@ function SaleInvoiceEditor({ id, data }: { id: number | null; data?: SaleInvoice
                 <Select
                   allowClear
                   showSearch
-                  optionFilterProp="label"
+                  filterOption={filterByLabel}
                   className="w-full"
                   disabled={!canEdit}
                   value={lineRate(line) ?? undefined}

@@ -46,7 +46,7 @@ const money = (value?: number | null) =>
   (value ?? 0).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // every field of the form as tall as the shared select
-const fieldHeight = { height: 38 };
+const fieldHeight = { height: 30 };
 const labelClass = "mb-2 block h-5 text-sm leading-5 font-medium";
 // the shared select in the form row: its label and height the same as the fields beside it
 const formSelectClass =

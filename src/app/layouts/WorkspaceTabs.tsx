@@ -85,7 +85,7 @@ const WorkspaceTabs = () => {
   const menuItems = [
     {
       key: "clear-all-tabs",
-      label: "Barcha tablarni yopish",
+      label: "Barça tablarni yopiş",
       danger: true,
       onClick: clearAllTabs,
     },
@@ -144,7 +144,7 @@ const WorkspaceTabs = () => {
 
                 <button
                   type="button"
-                  aria-label="Tabni yopish"
+                  aria-label="Tabni yopiş"
                   onClick={() => closeTab(tab.key)}
                   className="mr-1 rounded p-1 text-secondary-text outline-none hover:bg-surface-hover hover:text-text focus-visible:ring-2 focus-visible:ring-brand"
                 >
@@ -160,14 +160,14 @@ const WorkspaceTabs = () => {
         <Button
           type="text"
           size="small"
-          aria-label="Tablarni chapga surish"
+          aria-label="Tablarni çapga suriş"
           icon={<ChevronLeft className="size-4" />}
           onClick={() => scrollTabs(-1)}
         />
         <Button
           type="text"
           size="small"
-          aria-label="Tablarni o‘ngga surish"
+          aria-label="Tablarni öngga suriş"
           icon={<ChevronRight className="size-4" />}
           onClick={() => scrollTabs(1)}
         />

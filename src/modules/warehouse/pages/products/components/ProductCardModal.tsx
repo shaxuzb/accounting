@@ -1,8 +1,8 @@
-import OpenRecordLink from "@/components/fields/OpenRecordLink";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, Col, Descriptions, Empty, Form, Modal, Row, Select, Spin, Switch, Table, Tabs, Tag } from "antd";
+import { Button, Descriptions, Empty, Form, Modal, Spin, Table, Tabs, Tag } from "antd";
 import { useFormik } from "formik";
 import toast from "react-hot-toast";
 import dayjs from "dayjs";
@@ -11,42 +11,16 @@ import { $axiosPrivate } from "@/services/AxiosService";
 import { useAppSelector } from "@/store/hooks";
 import { numberSpacing } from "@/utils/utils";
 import { errorHandlers } from "@/utils/helpers/errorHandlers";
-import InputText from "@/components/fields/InputText";
-import SelectCustom from "@/components/fields/SelectCustom";
-import { selectListEndpoints } from "@/shared/constants/selectLists";
-import MxikField from "@/shared/mxik/MxikField";
-import { mxikProductPatch, useMxikUnits, type MxikItem } from "@/shared/mxik/mxik";
+import { filterIds } from "@/shared/constants/selectLists";
 import { accountLabel, resolveProductAccounts, useProductKinds } from "@/shared/productAccounts";
-import TaxBenefitCodeSelect from "@/shared/taxBenefits/TaxBenefitCodeSelect";
 import { NO_VAT_RATE_ID } from "../types/form";
+import { productKeys } from "../constants/queryKeys";
+import { warehousePermissions } from "../../warehouse/constants/permissions";
 import { productPermissions } from "../constants/permissions";
-
-/** GET/PUT api/products/{id}: one product of a group, edited on its own. */
-interface ProductRecord {
-  id: number;
-  productGroupId?: number | null;
-  productGroupName?: string | null;
-  unitId: number | null;
-  unitName?: string;
-  code?: string | null;
-  sku?: string | null;
-  article?: string | null;
-  barcode?: string | null;
-  name: string;
-  description?: string | null;
-  isPieceTracked: boolean;
-  isService: boolean;
-  productKindId?: number | null;
-  isSold: boolean;
-  isPurchased: boolean;
-  mxik?: string | null;
-  packageCode?: string | null;
-  packageName?: string | null;
-  defaultVatRateId?: number | null;
-  vatBenefitCodeId?: number | null;
-  minStock?: number | null;
-  stateId: number;
-}
+import { productItemSchema } from "../types/schema";
+import type { ProductRecord } from "../types/type";
+import ProductFields from "./ProductFields";
+import ProductHistoryTab from "./ProductHistoryTab";
 
 interface WarehouseStock {
   warehouseId: number;
@@ -78,23 +52,46 @@ const productQueryKey = (id: number) => ["product-card", id] as const;
 
 interface ProductCardModalProps {
   open: boolean;
-  id: number;
+  /** None — a new product is entered. */
+  id?: number | null;
   onClose: () => void;
+  /** A new one: a service rather than goods. */
+  newService?: boolean;
+  onCreated?: (id: number) => void;
 }
+
+const newProduct = (isService: boolean): ProductRecord => ({
+  id: 0,
+  name: "",
+  productGroupId: null,
+  unitId: null,
+  isPieceTracked: !isService,
+  isService,
+  isSold: true,
+  isPurchased: true,
+  stateId: 1,
+});
 
 /**
  * The product's card, opened in place from a document line or a field (1C: the «Номенклатура» element
  * with «Классификация», «По умолчанию», «Цены», «Счета учета»): its own fields, edited and saved
- * here, the prices of every price type on today's date, the stock by warehouse at cost, and the
- * accounts its kind posts to.
+ * here, the prices of every price type on today's date, the stock by warehouse at cost, every
+ * document that moved it, and the accounts its kind posts to.
  */
-export default function ProductCardModal({ open, id, onClose }: ProductCardModalProps) {
+export default function ProductCardModal({
+  open,
+  id: recordId,
+  onClose,
+  newService = false,
+  onCreated,
+}: ProductCardModalProps) {
+  const id = recordId ?? 0;
+  const isNew = id === 0;
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const permissions = useAppSelector((state) => state.auth?.user?.user?.permissions) ?? [];
-  const canEdit = permissions.includes(productPermissions.update);
-  const { data: kinds = [], isLoading: kindsLoading } = useProductKinds();
-  const { data: mxikUnits = [] } = useMxikUnits();
+  const canEdit = permissions.includes(isNew ? productPermissions.create : productPermissions.update);
+  const { data: kinds = [] } = useProductKinds();
   const [saving, setSaving] = useState(false);
 
   const productQuery = useQuery({
@@ -138,27 +135,39 @@ export default function ProductCardModal({ open, id, onClose }: ProductCardModal
   const resolved = accountsQuery.data;
 
   const formik = useFormik<ProductRecord>({
-    initialValues: {
-      id,
-      name: "",
-      unitId: null,
-      isPieceTracked: false,
-      isService: false,
-      isSold: true,
-      isPurchased: true,
-      stateId: 1,
-    },
-    onSubmit: async (values) => {
+    initialValues: newProduct(newService),
+    validationSchema: productItemSchema(),
+    onSubmit: async (form) => {
+      // an emptied field is no value, not an empty one (the server checks a code's length)
+      const values: ProductRecord = {
+        ...form,
+        mxik: form.mxik?.trim() || null,
+        barcode: form.barcode?.trim() || null,
+        article: form.article?.trim() || null,
+        minStock: Number(form.minStock) || null,
+        // as in 1C, the benefit is for a product sold without VAT
+        vatBenefitCodeId: form.defaultVatRateId === NO_VAT_RATE_ID ? (form.vatBenefitCodeId ?? null) : null,
+      };
       if (!values.isSold && !values.isPurchased) {
         toast.error(t("products.validation.soldOrPurchased"));
         return;
       }
       setSaving(true);
       try {
-        await $axiosPrivate.put(`products/${id}`, values);
+        const createdId = isNew
+          ? await $axiosPrivate.post<number>("products", values).then((res) => res.data)
+          : null;
+        if (!isNew) await $axiosPrivate.put(`products/${id}`, values);
         toast.success(t("productCard.saved"));
         formik.resetForm({ values });
-        await queryClient.invalidateQueries({ queryKey: productQueryKey(id) });
+        void queryClient.invalidateQueries({ queryKey: productKeys.all });
+        void queryClient.invalidateQueries({ queryKey: ["product-groups"] });
+        if (createdId) {
+          onCreated?.(createdId);
+          onClose();
+        } else {
+          await queryClient.invalidateQueries({ queryKey: productQueryKey(id) });
+        }
       } catch (error) {
         errorHandlers(error);
       } finally {
@@ -168,19 +177,13 @@ export default function ProductCardModal({ open, id, onClose }: ProductCardModal
   });
 
   useEffect(() => {
-    if (product) formik.resetForm({ values: { ...product } });
+    // read again while something is being typed (the group was renamed from its field): that stays
+    if (product && !formik.dirty) formik.resetForm({ values: { ...product } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product]);
 
   const isService = formik.values.isService;
   const kind = kinds.find((item) => item.id === (formik.values.productKindId ?? (isService ? SERVICE_KIND_ID : GOODS_KIND_ID)));
-  const kindOptions = kinds
-    .filter((item) => item.isService === isService)
-    .map((item) => ({ value: item.id, label: item.name }));
-
-  const applyMxik = (item: MxikItem) =>
-    void formik.setValues((current) => ({ ...current, ...mxikProductPatch(item, current, mxikUnits) }));
-
   const close = () => {
     if (!formik.dirty) {
       onClose();
@@ -207,106 +210,7 @@ export default function ProductCardModal({ open, id, onClose }: ProductCardModal
 
   const general = (
     <Form layout="vertical" onFinish={() => formik.handleSubmit()} disabled={!canEdit}>
-      <Row gutter={12}>
-        <Col span={24} md={12}>
-          <InputText label="products.fields.name" formik={formik} fieldName="name" />
-        </Col>
-        <Col span={24} md={12}>
-          <SelectCustom
-            label="productCard.group"
-            path={selectListEndpoints.productGroupsSelectList}
-            formik={formik}
-            fieldName="productGroupId"
-            getFieldName="productGroupName"
-            search
-          />
-        </Col>
-        <Col span={24} md={12}>
-          <MxikField label="products.fields.mxik" formik={formik} onResolved={applyMxik} />
-        </Col>
-        <Col span={24} md={6}>
-          <InputText label="products.fields.packageCode" formik={formik} fieldName="packageCode" />
-        </Col>
-        <Col span={24} md={6}>
-          <InputText label="products.fields.packageName" formik={formik} fieldName="packageName" />
-        </Col>
-        <Col span={24} md={12}>
-          <SelectCustom
-            label="products.fields.unit"
-            path={selectListEndpoints.unitsSelectList} createWith="unit"
-            formik={formik}
-            fieldName="unitId"
-            getFieldName="unitName"
-          />
-        </Col>
-        <Col span={24} md={12}>
-          <Form.Item label={t("products.fields.productKind")} tooltip={t("products.fields.productKindHint")}>
-            <Select
-              loading={kindsLoading}
-              value={formik.values.productKindId ?? (isService ? SERVICE_KIND_ID : GOODS_KIND_ID)}
-              onChange={(value: number) => formik.setFieldValue("productKindId", value)}
-              options={kindOptions}
-            />
-          </Form.Item>
-        </Col>
-        <Col span={24} md={12}>
-          <SelectCustom
-            label="products.fields.defaultVatRate"
-            path={selectListEndpoints.vatRatesSelectList}
-            formik={formik}
-            fieldName="defaultVatRateId"
-            search
-            clearable
-          />
-        </Col>
-        {formik.values.defaultVatRateId === NO_VAT_RATE_ID && (
-          <Col span={24} md={12}>
-            <Form.Item label={t("taxBenefitCodes.productField")} tooltip={t("taxBenefitCodes.productHint")}>
-              <TaxBenefitCodeSelect
-                value={formik.values.vatBenefitCodeId ?? null}
-                onChange={(value) => formik.setFieldValue("vatBenefitCodeId", value)}
-              />
-            </Form.Item>
-          </Col>
-        )}
-        <Col span={24}>
-          <InputText label="products.fields.description" formik={formik} fieldName="description" />
-        </Col>
-        <Col span={24} md={12}>
-          <div className="mb-3 flex flex-wrap gap-2">
-            <Button
-              type={formik.values.isSold ? "primary" : "default"}
-              onClick={() => formik.setFieldValue("isSold", !formik.values.isSold)}
-            >
-              {formik.values.isSold ? t("products.fields.sold") : t("products.fields.notSold")}
-            </Button>
-            <Button
-              type={formik.values.isPurchased ? "primary" : "default"}
-              onClick={() => formik.setFieldValue("isPurchased", !formik.values.isPurchased)}
-            >
-              {formik.values.isPurchased ? t("products.fields.purchased") : t("products.fields.notPurchased")}
-            </Button>
-          </div>
-        </Col>
-        {!isService && (
-          <Col span={24} md={12}>
-            <Form.Item label={t("products.fields.pieceTracked")}>
-              <Switch
-                checked={Boolean(formik.values.isPieceTracked)}
-                onChange={(checked) => formik.setFieldValue("isPieceTracked", checked)}
-              />
-            </Form.Item>
-          </Col>
-        )}
-        <Col span={24} md={12}>
-          <SelectCustom
-            label="products.fields.status"
-            path={selectListEndpoints.statesSelectList}
-            formik={formik}
-            fieldName="stateId"
-          />
-        </Col>
-      </Row>
+      <ProductFields formik={formik} isService={isService} isNew={isNew} />
       {canEdit && (
         <div className="flex justify-end">
           <Button type="primary" htmlType="submit" loading={saving} disabled={!formik.dirty}>
@@ -364,11 +268,19 @@ export default function ProductCardModal({ open, id, onClose }: ProductCardModal
         {
           title: t("counterpartyCard.warehouse"),
           dataIndex: "warehouseName",
-          render: (value: string, row) => (
-            <OpenRecordLink path={selectListEndpoints.warehousesSelectList} id={row.warehouseId}>
-              {value}
-            </OpenRecordLink>
-          ),
+          // the warehouse's own page: what it holds
+          render: (value: string, row) =>
+            permissions.includes(warehousePermissions.products) ? (
+              <Link
+                to={`/main/warehouses/warehouse?${filterIds.warehouse}=${row.warehouseId}`}
+                onClick={close}
+                className="text-blue-600 hover:underline"
+              >
+                {value}
+              </Link>
+            ) : (
+              value
+            ),
         },
         {
           title: t("productCard.quantity"),
@@ -418,20 +330,25 @@ export default function ProductCardModal({ open, id, onClose }: ProductCardModal
     { key: "general", label: t("productCard.tabs.general"), children: general },
     { key: "prices", label: t("productCard.tabs.prices"), children: prices },
     ...(isService ? [] : [{ key: "stock", label: t("productCard.tabs.stock"), children: stock }]),
+    ...(permissions.includes(productPermissions.view)
+      ? [{ key: "history", label: t("productCard.tabs.history"), children: <ProductHistoryTab productId={id} onLeave={close} /> }]
+      : []),
     { key: "accounts", label: t("productCard.tabs.accounts"), children: accounts },
   ].map((item) => ({ ...item, children: <div className="min-h-[420px] overflow-x-hidden">{item.children}</div> }));
 
   return (
     <Modal
       open={open}
-      width={860}
+      width={1040}
       footer={null}
       maskClosable={false}
       onCancel={close}
-      title={product ? `${t("productCard.title")}: ${product.name}${product.code ? ` (${product.code})` : ""}` : t("productCard.title")}
+      title={isNew ? t(newService ? "products.modal.createService" : "products.modal.createProduct") : product ? `${t("productCard.title")}: ${product.name}${product.code ? ` (${product.code})` : ""}` : t("productCard.title")}
       destroyOnHidden
     >
-      {productQuery.isLoading || !product ? (
+      {isNew ? (
+        general
+      ) : productQuery.isLoading || !product ? (
         <div className="flex justify-center p-10">
           <Spin />
         </div>

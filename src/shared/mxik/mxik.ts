@@ -93,7 +93,9 @@ const unitCodeOf = (unitName?: string | null) => {
 };
 
 export const unitIdOfPackage = (pack: MxikPackage | null | undefined, units: UnitOption[]) => {
-  const code = unitCodeOf(pack?.unitName);
+  // a single bottle is «dona (pet butilka) 1.75 litr» counted in «litr»: its own first word says
+  // what is counted
+  const code = (pack?.isUnitPackage && unitCodeOf(pack.name.trim().split(/\s/)[0])) || unitCodeOf(pack?.unitName);
   return code ? (units.find((unit) => unit.code === code)?.id ?? null) : null;
 };
 
@@ -106,19 +108,45 @@ export const chooseMxikPackage = (packages: MxikPackage[], unitId: number | null
 
 interface ProductFields {
   name?: string | null;
+  barcode?: string | null;
   unitId?: number | null;
 }
 
+/** What the last chosen code filled in by itself: it goes when another code is chosen. */
+export type MxikFilled = Pick<ProductFields, "name" | "unitId" | "barcode">;
+
 /**
- * What a chosen code fills in. What the user already wrote stays: the name and the unit are only
- * filled when empty, while the package belongs to the code and always follows it.
+ * What a chosen code fills in. What the user already wrote stays: the name, the unit and the
+ * barcode are only filled when empty or when an earlier code filled them, while the package
+ * belongs to the code and always follows it.
  */
-export const mxikProductPatch = (item: MxikItem, current: ProductFields, units: UnitOption[]) => {
-  const pack = chooseMxikPackage(item.packages, current.unitId, units);
+export const mxikProductPatch = (
+  item: MxikItem,
+  current: ProductFields,
+  units: UnitOption[],
+  barcode: string | null,
+  filled: MxikFilled | null,
+) => {
+  const typedName = current.name?.trim() && current.name !== filled?.name ? current.name : null;
+  const typedBarcode = current.barcode?.trim() && current.barcode !== filled?.barcode ? current.barcode : null;
+  const chosenUnit = current.unitId != null && current.unitId !== filled?.unitId ? current.unitId : null;
+  const pack = chooseMxikPackage(item.packages, chosenUnit, units);
   return {
-    name: current.name?.trim() ? current.name : item.name,
+    name: typedName ?? item.name,
+    barcode: typedBarcode ?? barcode ?? "",
     packageCode: pack?.code ?? "",
     packageName: pack?.name ?? "",
-    unitId: current.unitId ?? unitIdOfPackage(pack, units),
+    unitId: chosenUnit ?? unitIdOfPackage(pack, units) ?? current.unitId ?? null,
   };
 };
+
+/** The part of a patch the code gave, not the user. */
+export const filledByMxik = (
+  patch: ReturnType<typeof mxikProductPatch>,
+  current: ProductFields,
+  filled: MxikFilled | null,
+): MxikFilled => ({
+  name: patch.name !== current.name || current.name === filled?.name ? patch.name : null,
+  barcode: patch.barcode !== current.barcode || current.barcode === filled?.barcode ? patch.barcode : null,
+  unitId: patch.unitId !== current.unitId || current.unitId === filled?.unitId ? patch.unitId : null,
+});

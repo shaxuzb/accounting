@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Button, Modal, Radio, Select, Space } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -191,7 +192,7 @@ export default function PurchaseLineAccountsModal({
             <Select
               className="w-full"
               showSearch
-              optionFilterProp="label"
+              filterOption={filterByLabel}
               loading={deferredExpenses.isLoading}
               status={deferredTouched && !formik.values.deferredExpenseItemId ? "error" : undefined}
               value={formik.values.deferredExpenseItemId ?? undefined}

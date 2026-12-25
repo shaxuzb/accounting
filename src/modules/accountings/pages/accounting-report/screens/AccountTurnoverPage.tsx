@@ -1,3 +1,4 @@
+import { foldUz } from "@/shared/utils/foldUz";
 import { useFormik } from "formik";
 import { useTranslation } from "react-i18next";
 import { BookOpenText, Repeat2, Scale } from "lucide-react";
@@ -33,15 +34,13 @@ export default function AccountTurnoverPage() {
   });
 
   const data = query.data;
-  const search = (searchParams.get("search") ?? "").trim().toLocaleLowerCase();
+  const search = foldUz(searchParams.get("search"));
 
   const filteredItems = !search
     ? (data?.items ?? [])
     : (data?.items ?? []).filter((item) =>
         [item.accountNumber, item.accountCode, item.accountName].some((value) =>
-          String(value ?? "")
-            .toLocaleLowerCase()
-            .includes(search),
+          foldUz(value).includes(search),
         ),
       );
 

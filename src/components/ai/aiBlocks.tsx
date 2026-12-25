@@ -66,7 +66,7 @@ function KpiCard({ data }: { data: Record<string, unknown> }) {
   // a list with a placeholder 0 on top («Marja % — 0 %»): the list is the answer, the 0 is not shown
   const raw = num(data.value);
   const value = raw === 0 && items.length > 0 ? null : raw;
-  const unit = typeof data.unit === "string" ? data.unit : "so'm";
+  const unit = typeof data.unit === "string" ? data.unit : "söm";
   const warning = typeof data.warning === "string" && data.warning.trim() ? data.warning : null;
   const negative = value !== null && value < 0;
   return (

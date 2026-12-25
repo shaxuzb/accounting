@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Button, DatePicker, Form, Select, Space } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
@@ -77,7 +78,7 @@ export default function RepostForm({ loading = false, onSubmit }: Props) {
             <Select
               allowClear
               showSearch
-              optionFilterProp="label"
+              filterOption={filterByLabel}
               placeholder={t("repost.allTypes")}
               options={documentTypes.map((type) => ({ value: type.id, label: t(type.key) }))}
             />

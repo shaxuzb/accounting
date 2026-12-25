@@ -9,13 +9,15 @@ import { selectListEndpoints } from "@/shared/constants/selectLists";
 import InputText from "@/components/fields/InputText";
 import type { ProductGroupsForm } from "../types/form";
 import { productGroupsSchema } from "../types/schema";
+import { buildProductGroupCode } from "@/modules/warehouse/pages/products/utils/groupCode";
 import { useUpdateProductGroups } from "../hooks";
 import { useCreateProductGroups } from "../hooks";
 import { useGetDetailProductGroups } from "../hooks";
 
 const defaultValues: ProductGroupsForm = {
-  organizationId: null,
   parentId: null,
+  isAssignable: true,
+  sortOrder: 0,
   code: "",
   name: "",
   stateId: null,
@@ -54,7 +56,8 @@ export default function ProductGroupAddEditPage({
           await updateMutation.mutateAsync({ id: editId, payload: values });
           toast.success(t("settings.messages.updated"));
         } else {
-          await createMutation.mutateAsync(values);
+          // a code left empty is given by itself
+          await createMutation.mutateAsync({ ...values, code: values.code.trim() || buildProductGroupCode() });
           toast.success(t("settings.messages.created"));
         }
         helpers.resetForm();
@@ -68,8 +71,9 @@ export default function ProductGroupAddEditPage({
   useEffect(() => {
     if (ProductGroups && isEdit) {
       formik.setValues({
-        organizationId: ProductGroups.organizationId ?? null,
         parentId: ProductGroups.parentId ?? null,
+        isAssignable: ProductGroups.isAssignable ?? true,
+        sortOrder: ProductGroups.sortOrder ?? 0,
         code: ProductGroups.code ?? "",
         name: ProductGroups.name ?? "",
         stateId: ProductGroups.stateId ?? null,
@@ -97,12 +101,6 @@ export default function ProductGroupAddEditPage({
     >
       <Spin spinning={isOrgonizationsLoading}>
         <Form layout="vertical" onFinish={formik.handleSubmit}>
-          <SelectCustom
-            formik={formik}
-            fieldName="organizationId"
-            label="settings.fields.organization"
-            path={selectListEndpoints.organizationsSelectList}
-          />
           <InputText
             formik={formik}
             fieldName="name"

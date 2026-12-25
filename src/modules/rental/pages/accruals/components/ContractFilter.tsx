@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Select } from "antd";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,7 +22,7 @@ export default function ContractFilter() {
     <Select
       allowClear
       showSearch
-      optionFilterProp="label"
+      filterOption={filterByLabel}
       loading={isFetching}
       value={searchParams.get("contractId") ?? undefined}
       placeholder={t("rental.fields.contractNumber")}

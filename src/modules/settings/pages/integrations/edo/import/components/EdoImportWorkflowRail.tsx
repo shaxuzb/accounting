@@ -39,8 +39,8 @@ const steps = [
   },
   {
     id: "RESOLUTION" as const,
-    eyebrow: "03 · Tayyorlash",
-    title: "Moslashtirish va ziddiyatlar",
+    eyebrow: "03 · Tayyorlaş",
+    title: "Moslaştiriş va ziddiyatlar",
     description: "Master data va marking",
     icon: GitMerge,
   },

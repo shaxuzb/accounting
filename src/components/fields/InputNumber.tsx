@@ -48,7 +48,7 @@ const InputNumberFormat: React.FC<InputNumberFormaterProps> = (props) => {
     precision = 5,
     placeholder,
     standalone = false,
-    height = 38,
+    height = 30,
     emptyZero = false,
     required = false,
   } = props;

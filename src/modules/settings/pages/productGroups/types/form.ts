@@ -1,7 +1,8 @@
 export interface ProductGroupsForm {
-  organizationId: number;
   parentId: number | null;
+  isAssignable: boolean;
+  sortOrder: number;
   code: string;
   name: string;
-  stateId?: number;
+  stateId?: number | null;
 }

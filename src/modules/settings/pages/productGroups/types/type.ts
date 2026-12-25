@@ -1,9 +1,8 @@
 export interface ProductGroups {
   id: number;
-  organizationId: number;
-  organizationName: string;
   parentId: number | null;
-  parentName: string | null;
+  isAssignable: boolean;
+  sortOrder: number;
   code: string;
   name: string;
   stateId: number;

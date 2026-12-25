@@ -142,9 +142,9 @@ export default function PayrollEmployeeListPage() {
                 deleteCode: payrollEmployeePermissions.delete,
                 editCode: payrollEmployeePermissions.update,
               }}
-              deleteLabel={t("payroll.employees.deactivate", { defaultValue: "Faolsizlantirish" })}
+              deleteLabel={t("payroll.employees.deactivate", { defaultValue: "Faolsizlantiriş" })}
               deleteConfirmTitle={t("payroll.employees.deactivateTitle", { defaultValue: "Xodimni faolsizlantirasizmi?" })}
-              deleteConfirmContent={t("payroll.employees.deactivateText", { defaultValue: "Xodim o'chirilmaydi, faqat passiv holatga o'tkaziladi." })}
+              deleteConfirmContent={t("payroll.employees.deactivateText", { defaultValue: "Xodim öçirilmaydi, faqat passiv holatga ötkaziladi." })}
               refetch={() => void refetch()}
               onDeleteSuccess={() =>
                 queryClient.invalidateQueries({

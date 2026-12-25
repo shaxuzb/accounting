@@ -459,9 +459,28 @@ export const estimateStockCostPrice = ({
     quantity: pieces - scanned.length,
     layers: unmarkedLayers,
   });
+  // Pieces whose codes are still to be scanned: they will leave the coded units, whose cost is known
+  // already. Without them a fully marked product showed no cost until its first code.
+  const covered = scanned.length + rest.reduce((sum, layer) => sum + layer.writeOffQuantity, 0);
+  const toScan =
+    knowsUnmarked && pieces > covered
+      ? allocateSaleLayers({
+          costingMethodId,
+          quantity: pieces - covered,
+          layers: usable
+            .map((layer) => ({
+              ...layer,
+              availableQuantity:
+                layer.availableQuantity -
+                (layer.unmarkedQuantity ?? 0) -
+                scanned.filter((item) => item.batchId === layer.batchId).length,
+            }))
+            .filter((layer) => layer.availableQuantity > 0),
+        })
+      : [];
 
   return weightedAverage(
-    [...scanned.map((layer) => ({ ...layer, writeOffQuantity: 1 })), ...rest],
+    [...scanned.map((layer) => ({ ...layer, writeOffQuantity: 1 })), ...rest, ...toScan],
     (layer) => layer.costPrice,
   );
 };

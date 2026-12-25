@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import InputNumber from "@/components/fields/InputNumber";
 import InputTextArea from "@/components/fields/InputTextArea";
 import SelectDate from "@/components/fields/SelectDate";
@@ -235,7 +236,7 @@ export default function PayrollCalculateModal({
                     value: document.id,
                     label: document.docNumber ?? String(document.id),
                   }))}
-                  style={{ height: 38, width: "100%" }}
+                  style={{ height: 30, width: "100%" }}
                 />
               </Form.Item>
             </Col>
@@ -352,7 +353,7 @@ export default function PayrollCalculateModal({
                       mode="multiple"
                       allowClear
                       showSearch
-                      optionFilterProp="label"
+                      filterOption={filterByLabel}
                       value={values.bonus.employeeIds ?? []}
                       onChange={(ids: number[]) => setFieldValue("bonus.employeeIds", ids, false)}
                       options={(employeeLookup ?? []).map((employee) => ({ value: employee.id, label: employee.label }))}

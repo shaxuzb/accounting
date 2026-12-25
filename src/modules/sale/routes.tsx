@@ -18,6 +18,9 @@ const RetailSaleEditorPage = lazy(() => import("./pages/retail-sale").then((m) =
 const RetailSaleListPage = lazy(() => import("./pages/retail-sale").then((m) => ({ default: m.RetailSaleListPage })));
 import { retailSalePermissions } from "./pages/retail-sale/constants/permissions";
 const SaleInvoiceListPage = lazy(() => import("../saleInvoice/SaleInvoiceListPage"));
+const SaleServiceListPage = lazy(() => import("../saleService/SaleServiceListPage"));
+const SaleServiceEditorPage = lazy(() => import("../saleService/SaleServiceEditorPage"));
+const SaleServiceDocumentPage = lazy(() => import("../saleService/SaleServiceDocumentPage"));
 const SaleInvoiceEditorPage = lazy(() => import("../saleInvoice/SaleInvoiceEditorPage"));
 const SaleInvoicePrintPage = lazy(() => import("../saleInvoice/SaleInvoicePrintPage"));
 import { saleInvoicePermissions } from "../saleInvoice/api";
@@ -85,6 +88,24 @@ export const saleRoutes: RouteObject = {
           path: ":id/print",
           handle: { title: "saleInvoice.print", showBack: true, backTo: ".." },
           element: withPermission(<SaleInvoicePrintPage />, saleInvoicePermissions.view),
+        },
+      ],
+    },
+    // one service to many counterparties, a sale for each (1C «Оказание услуг»)
+    {
+      path: "services",
+      handle: { title: "saleService.title" },
+      children: [
+        { index: true, element: withPermission(<SaleServiceListPage />, salePermissions.view) },
+        {
+          path: "new",
+          handle: { title: "saleService.new", showBack: true, backTo: ".." },
+          element: withPermission(<SaleServiceEditorPage />, salePermissions.create),
+        },
+        {
+          path: ":id",
+          handle: { title: "saleService.document", showBack: true, backTo: ".." },
+          element: withPermission(<SaleServiceDocumentPage />, salePermissions.detail),
         },
       ],
     },

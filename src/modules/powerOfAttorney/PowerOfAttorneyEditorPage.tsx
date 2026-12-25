@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { useState } from "react";
 import { Alert, Button, DatePicker, Form, Input, InputNumber, Popconfirm, Select, Space, Table } from "antd";
 import type { TableColumnsType } from "antd";
@@ -147,7 +148,7 @@ function PowerOfAttorneyEditor({ id, data }: { id: number | null; data?: PowerOf
             disabled={!canEdit}
             value={line.productId ?? undefined}
             placeholder={t("powerOfAttorney.productPlaceholder")}
-            optionFilterProp="label"
+            filterOption={filterByLabel}
             options={products.map((product) => ({ value: product.id, label: product.name }))}
             onChange={(value?: number) => {
               const product = products.find((item) => item.id === value);
@@ -177,7 +178,7 @@ function PowerOfAttorneyEditor({ id, data }: { id: number | null; data?: PowerOf
           className="w-full"
           disabled={!canEdit}
           value={line.unitId ?? undefined}
-          optionFilterProp="label"
+          filterOption={filterByLabel}
           options={units.map((unit) => ({ value: unit.id, label: unit.name }))}
           onChange={(value: number) => patchLine(index, { unitId: value })}
         />
@@ -229,7 +230,7 @@ function PowerOfAttorneyEditor({ id, data }: { id: number | null; data?: PowerOf
                 disabled={!canEdit}
                 value={employeeId ?? undefined}
                 placeholder={t("powerOfAttorney.agentPlaceholder")}
-                optionFilterProp="label"
+                filterOption={filterByLabel}
                 style={{ backgroundColor: "transparent" }}
                 options={agents.map((agent) => ({ value: agent.employeeId, label: agent.name }))}
                 onChange={(value: number) => pickAgent(value)}

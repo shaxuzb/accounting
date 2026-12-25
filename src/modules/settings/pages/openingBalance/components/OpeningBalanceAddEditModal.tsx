@@ -85,7 +85,7 @@ export default function OpeningBalanceAddEditModal({
             <div className="mb-2 text-sm text-secondary-text">
               {t("settings.fields.organization")}
             </div>
-            <div className="flex h-9.5 items-center rounded-lg border border-border px-3 text-text">
+            <div className="flex h-[30px] items-center rounded-lg border border-border px-3 text-text">
               {record?.organizationName || organization.name || "-"}
             </div>
           </Col>

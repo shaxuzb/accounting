@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import OpenRecordLink from "@/components/fields/OpenRecordLink";
 import { Button, Modal, Select, Table, Tag, Tooltip } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -288,7 +289,7 @@ function BankStatementCard({
           }
           allowClear
           showSearch
-          optionFilterProp="label"
+          filterOption={filterByLabel}
           placeholder={t("bank.placeholders.selectClassification")}
           className="w-full"
           disabled={isExistingBankOperation(record)}
@@ -549,7 +550,7 @@ function BankStatementCard({
               getSelectedLabel(props.value, bankAccountOptions) ?? props.label
             }
             showSearch
-            optionFilterProp="label"
+            filterOption={filterByLabel}
             allowClear
             onChange={(value) =>
               onBankChartAccountChange(value ? Number(value) : null)

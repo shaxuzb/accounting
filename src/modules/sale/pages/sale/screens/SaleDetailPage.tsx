@@ -1,8 +1,10 @@
 import { Button, Spin } from "antd";
+import { Copy } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import type { ReactNode } from "react";
 import { useAppSelector } from "@/store/hooks";
 import DocumentContractButton from "@/modules/settings/pages/contractTemplates/components/DocumentContractButton";
+import DocumentFilesButton from "@/modules/documentFiles/DocumentFilesButton";
 import TradePrintButton from "@/modules/documentPrint/TradePrintButton";
 import CreateReturnButton from "@/modules/returns/CreateReturnButton";
 import CreateCorrectionButton from "@/modules/corrections/CreateCorrectionButton";
@@ -83,6 +85,12 @@ export default function SaleDetailPage() {
         {document.statusId === 2 && (
           <DocumentEsfButton kind="sale" documentId={Number(document.id)} />
         )}
+        {permissions.includes(salePermissions.create) && (
+          <Button icon={<Copy className="size-4" />} onClick={() => navigate(`/main/sales/sale/add?copy=${document.id}`)}>
+            {t("sale.copy")}
+          </Button>
+        )}
+        <DocumentFilesButton source="sale" documentId={Number(document.id)} canEdit={permissions.includes(salePermissions.update)} />
         <TradePrintButton source="sale" documentId={Number(document.id)} />
         <DocumentContractButton
           kind="sale"

@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Form, Select } from "antd";
 import { useTranslation } from "react-i18next";
 import { useMoneyOperationKinds, type MoneyChannel, type MoneyOperationKind } from "./index";
@@ -22,7 +23,7 @@ export function MoneyOperationKindSelect({ channel, direction, value, disabled, 
     <Form.Item label={t("moneyOperationKinds.field")} tooltip={t("moneyOperationKinds.hint")} required>
       <Select
         showSearch
-        optionFilterProp="label"
+        filterOption={filterByLabel}
         loading={isLoading}
         disabled={disabled}
         value={value ?? undefined}

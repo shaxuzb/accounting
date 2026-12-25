@@ -1,3 +1,4 @@
+import { foldUz } from "@/shared/utils/foldUz";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/utils/utils";
@@ -63,11 +64,9 @@ const normalizeCode = (
     return STATUS_CODE_BY_ID[statusId];
   }
 
-  const normalizedName = String(statusName ?? "")
-    .trim()
-    .toLowerCase();
+  const normalizedName = foldUz(statusName);
   if (["qoralama", "draft"].includes(normalizedName)) return "draft";
-  if (["o'tkazilgan", "otkazilgan", "posted"].includes(normalizedName)) {
+  if (["otkazilgan", "posted"].includes(normalizedName)) {
     return "posted";
   }
   if (["bekor qilingan", "cancelled", "canceled"].includes(normalizedName)) {

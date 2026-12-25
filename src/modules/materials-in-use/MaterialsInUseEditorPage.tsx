@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Alert, Button, DatePicker, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table } from "antd";
 import type { TableColumnsType } from "antd";
 import { Ban, Plus, Save, Send, Trash2, X } from "lucide-react";
@@ -191,7 +192,7 @@ function MaterialsInUseEditor({ kind, id, data }: { kind: MaterialsInUseKind; id
       dataIndex: "productId",
       render: (value: number, row) =>
         readOnly ? (row.productName ?? "-") : (
-          <Select className="w-full" showSearch optionFilterProp="label" loading={stockLoading} value={value || null} options={stockOptions}
+          <Select className="w-full" showSearch filterOption={filterByLabel} loading={stockLoading} value={value || null} options={stockOptions}
             placeholder={t(warehouseId ? "materialsInUse.productPlaceholder" : "materialsInUse.warehouseFirst")}
             onChange={(next: number) => updateRow(row.key, { productId: next })} />
         ),
@@ -258,7 +259,7 @@ function MaterialsInUseEditor({ kind, id, data }: { kind: MaterialsInUseKind; id
             .join(" · ");
         const value = row.productId ? balanceKey(row) : null;
         return (
-          <Select className="w-full" showSearch optionFilterProp="label" loading={balanceLoading} value={value}
+          <Select className="w-full" showSearch filterOption={filterByLabel} loading={balanceLoading} value={value}
             options={value && !balanceByKey.has(value) ? [...balanceOptions, { value, label: row.productName ?? String(row.productId) }] : balanceOptions}
             placeholder={t("materialsInUse.inUsePlaceholder")}
             onChange={(next: string) => {

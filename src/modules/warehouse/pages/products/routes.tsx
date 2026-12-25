@@ -1,9 +1,8 @@
 import { lazy } from "react";
-import type { RouteObject } from "react-router";
+import { Navigate, type RouteObject } from "react-router";
 import PermissionCard from "@/components/ui/card/PermissionCard";
 const ProductListPage = lazy(() => import("./screens/ProductListPage"));
 import { productPermissions } from "./constants/permissions";
-const ProductAddEditPage = lazy(() => import("./screens/ProductAddEditPage"));
 
 
 const withPermission = (element: React.ReactElement, permission: string) => (
@@ -20,15 +19,8 @@ export const productsRoutes: RouteObject = {
       index: true,
       element: withPermission(<ProductListPage />, productPermissions.view),
     },
-    {
-      path: "add",
-      element: withPermission(<ProductAddEditPage />, productPermissions.create),
-      handle: { title: "products.createTitle", showBack: true, backTo: ".." },
-    },
-    {
-      path: "edit/:id",
-      element: withPermission(<ProductAddEditPage />, productPermissions.update),
-      handle: { title: "products.editTitle", showBack: true, backTo: ".." },
-    },
+    // the group's own page is gone (groups are kept in the settings): a remembered tab lands on the list
+    { path: "add", element: <Navigate to="/main/warehouses/products" replace /> },
+    { path: "edit/:id", element: <Navigate to="/main/warehouses/products" replace /> },
   ],
 };

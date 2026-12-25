@@ -73,12 +73,12 @@ export default function EdoImportDiscoveryPanel({
       return;
     }
     if (!dateTo) {
-      toast.error("Tugash sanasini tanlang.");
+      toast.error("Tugaş sanasini tanlang.");
       return;
     }
     if (dateFrom && dateFrom.isAfter(dateTo, "day")) {
       toast.error(
-        "Boshlanish sanasi tugash sanasidan katta bo‘lishi mumkin emas.",
+        "Boşlaniş sanasi tugaş sanasidan katta bölişi mumkin emas.",
       );
       return;
     }
@@ -109,16 +109,16 @@ export default function EdoImportDiscoveryPanel({
 
   const confirmCancel = () => {
     Modal.confirm({
-      title: "Import qidiruvini to‘xtatish",
+      title: "Import qidiruvini töxtatiş",
       content: "Joriy scan yakunlanmasdan bekor qilinadi.",
-      okText: "To‘xtatish",
+      okText: "Töxtatiş",
       okButtonProps: { danger: true },
-      cancelText: "Davom ettirish",
+      cancelText: "Davom ettiriş",
       onOk: async () => {
         try {
           const cancelled = await cancelJob.mutateAsync();
           onJobCreated(cancelled);
-          toast.success("Bekor qilish so‘rovi yuborildi.");
+          toast.success("Bekor qiliş sörovi yuborildi.");
         } catch (error) {
           toast.error(getImportErrorMessage(error));
         }
@@ -147,14 +147,14 @@ export default function EdoImportDiscoveryPanel({
             <div>
               <h2 className="font-semibold text-heading">Qidiruv davri</h2>
               <p className="mt-1 text-sm text-secondary-text">
-                DIDOX va EDOCS xarid hujjatlari shu oraliqda tekshiriladi.
+                DIDOX va EDOCS xarid hujjatlari şu oraliqda tekşiriladi.
               </p>
             </div>
           </div>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
             <label className="space-y-2 text-sm font-medium text-heading">
-              <span>Boshlanish sanasi</span>
+              <span>Boşlaniş sanasi</span>
               <DatePicker
                 value={dateFrom}
                 onChange={setDateFrom}
@@ -183,14 +183,14 @@ export default function EdoImportDiscoveryPanel({
             onClick={() => void startPreflight()}
             className="mt-5 mb-5 w-full"
           >
-            Preflight boshlash
+            Preflight boşlaş
           </Button>
           {activeJobLocked && job && (
             <Alert
               className="mt-4"
               type="warning"
               showIcon
-              description={`Yangi preflight boshlashdan oldin o‘ng tomondagi To‘xtatish tugmasini bosing va status ${importStatusLabel("CANCELLED")} bo‘lishini kuting.`}
+              description={`Yangi preflight boşlaşdan oldin öng tomondagi Töxtatiş tugmasini bosing va status ${importStatusLabel("CANCELLED")} bölişini kuting.`}
             />
           )}
           {job && isPreflightReady(job.status) && (
@@ -201,11 +201,11 @@ export default function EdoImportDiscoveryPanel({
                 </span>
                 <div>
                   <h2 className="font-semibold text-success">
-                    Tekshiruv yakunlandi
+                    Tekşiruv yakunlandi
                   </h2>
                   <p className="mt-1 text-sm text-secondary-text">
-                    Tanlangan davr uchun barcha provayderlar yuzasidan preflight
-                    tekshiruvi muvaffaqiyatli yakunlandi.
+                    Tanlangan davr uçun barça provayderlar yuzasidan preflight
+                    tekşiruvi muvaffaqiyatli yakunlandi.
                   </p>
                 </div>
               </div>
@@ -230,11 +230,11 @@ export default function EdoImportDiscoveryPanel({
             <div>
               <ScanSearchArtwork />
               <h2 className="mt-4 font-semibold text-heading">
-                Hali import job yo‘q
+                Hali import job yöq
               </h2>
               <p className="mt-1 max-w-md text-sm text-secondary-text">
-                Sana oralig‘ini tanlab preflight boshlang. Topilgan hujjatlar
-                keyingi bosqichlarda moslashtirish bajarilib, qoralama importga
+                Sana oraliğini tanlab preflight boşlang. Topilgan hujjatlar
+                keyingi bosqiçlarda moslaştiriş bajarilib, qoralama importga
                 tayyorlanadi.
               </p>
             </div>
@@ -267,7 +267,7 @@ export default function EdoImportDiscoveryPanel({
                   loading={jobLoading}
                   onClick={onRefresh}
                 >
-                  Yangilash
+                  Yangilaş
                 </Button>
                 {isActiveImportJob(job.status) && (
                   <Button
@@ -276,7 +276,7 @@ export default function EdoImportDiscoveryPanel({
                     loading={cancelJob.isPending}
                     onClick={confirmCancel}
                   >
-                    To'xtatish
+                    Töxtatiş
                   </Button>
                 )}
               </div>
@@ -312,7 +312,7 @@ export default function EdoImportDiscoveryPanel({
                   iconClass: "bg-success/10 text-success",
                 },
                 {
-                  label: "Moslashtirish kerak",
+                  label: "Moslaştiriş kerak",
                   value: job.mappingRequiredCount,
                   icon: SlidersHorizontal,
                   iconClass: "bg-warning/10 text-warning",
@@ -324,7 +324,7 @@ export default function EdoImportDiscoveryPanel({
                   iconClass: "bg-violet-500/10 text-violet-600",
                 },
                 {
-                  label: "O‘tkazib yuborilgan",
+                  label: "Ötkazib yuborilgan",
                   value: job.skippedCount,
                   icon: SkipForward,
                   iconClass: "bg-surface-muted text-secondary-text",
@@ -363,7 +363,7 @@ export default function EdoImportDiscoveryPanel({
                 <div>
                   <h3 className="font-semibold text-heading">Providerlar</h3>
                   <p className="mt-0.5 text-xs text-secondary-text">
-                    Har bir manbaning qidiruv natijasi va tekshiruv jarayoni
+                    Har bir manbaning qidiruv natijasi va tekşiruv jarayoni
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-secondary-text">
@@ -449,7 +449,7 @@ export default function EdoImportDiscoveryPanel({
                                 className="mt-2 px-0"
                                 onClick={onOpenAuthentication}
                               >
-                                Providerga autentifikatsiya qilish
+                                Providerga autentifikatsiya qiliş
                               </Button>
                             )}
 
@@ -466,7 +466,7 @@ export default function EdoImportDiscoveryPanel({
                               value={provider.providerTotal}
                             />
                             <ProviderMetric
-                              label="Tekshirilgan"
+                              label="Tekşirilgan"
                               value={provider.scannedCount}
                             />
                             <ProviderMetric

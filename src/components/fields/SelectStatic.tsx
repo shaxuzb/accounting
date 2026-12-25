@@ -73,7 +73,7 @@ const SelectStatic: React.FC<SelectStaticProps> = ({
       allowClear={clearable}
       disabled={disabled}
       placeholder={placeholder ? t(placeholder) : t(label)}
-      style={{ backgroundColor: "transparent", height: "38px", width: "100%" }}
+      style={{ backgroundColor: "transparent", height: "30px", width: "100%" }}
       options={options.map((option) => ({
         value: option.value,
         disabled: option.disabled,

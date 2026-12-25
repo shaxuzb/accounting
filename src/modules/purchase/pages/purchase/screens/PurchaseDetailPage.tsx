@@ -49,6 +49,7 @@ import { selectListEndpoints } from "@/shared/constants/selectLists";
 import PurchaseEditor from "./PurchaseEditorPage";
 import { useAppSelector } from "@/store/hooks";
 import DocumentContractButton from "@/modules/settings/pages/contractTemplates/components/DocumentContractButton";
+import DocumentFilesButton from "@/modules/documentFiles/DocumentFilesButton";
 import TradePrintButton from "@/modules/documentPrint/TradePrintButton";
 import {
   DocumentSummary,
@@ -271,7 +272,7 @@ const PurchaseDetailPage = () => {
   return (
     <div className="">
       {markingGateModal}
-      <div className="mt-2 space-y-4">
+      <div className="mt-2 space-y-2.5">
         <DocumentSummary>
           <DocumentSummaryItem
             icon={<Building2 size={24} strokeWidth={1.8} />}
@@ -345,6 +346,7 @@ const PurchaseDetailPage = () => {
               {t("documentContext.entries")}
             </AccountingEntriesButton>}
               {data && <PurchaseEsfButton purchaseId={data.id} />}
+              {data && <DocumentFilesButton source="purchase" documentId={Number(data.id)} canEdit={canUpdate} />}
               {data && <TradePrintButton source="purchase" documentId={Number(data.id)} />}
               {data && (
                 <DocumentContractButton
@@ -460,7 +462,7 @@ const PurchaseDetailPage = () => {
             }}
             loading={isLoading || isFetching}
             columns={tableColumnLabels}
-            size="large"
+            size="small"
             summary={
               hasProductLines
                 ? () => (
@@ -636,7 +638,7 @@ const PurchaseDetailPage = () => {
               scroll={{ x: "max-content" }}
               loading={isLoading || isFetching}
               columns={serviceLineColumns}
-              size="large"
+              size="small"
               summary={() => (
                 <Table.Summary>
                   <Table.Summary.Row className="bg-primary-bg [&>td]:font-semibold">

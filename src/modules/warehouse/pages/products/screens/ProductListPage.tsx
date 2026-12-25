@@ -1,26 +1,31 @@
 import UrlPagination from "@/components/ui/table/UrlPagination";
 import { Button, Segmented, Space, Table } from "antd";
-import type { TableColumnType, TableColumnsType } from "antd";
+import type { TableColumnsType } from "antd";
 import { Plus, RefreshCw } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMemo, useState } from "react";
-import ActionColumn from "@/components/ui/table/actions/ActionColumns";
+import { useQuery } from "@tanstack/react-query";
 import Card from "@/components/ui/card/Card";
 import PermissionCard from "@/components/ui/card/PermissionCard";
 import SearchFilter from "@/components/ui/filters/SearchFilter";
-import { useAppSelector } from "@/store/hooks";
 import { customDate, generateKeyTable } from "@/utils/utils";
 import { stateStatus } from "@/utils/helpers/statusHelper";
 import { useGetListProducts } from "../hooks";
 import { productPermissions } from "../constants/permissions";
 import type { ProductType } from "../types/type";
+import ProductCardModal from "../components/ProductCardModal";
 import ProductGroupProductsRow from "../components/ProductGroupProductsRow";
+import { fetchGroupProducts, NO_GROUP_ID } from "../utils/groupProducts";
 
+/**
+ * The catalog by group: the groups only show what they hold (they are made in the settings), and a
+ * product opens in its card.
+ */
 export default function ProductListPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { user } = useAppSelector((state) => state.auth);
+  // the open card: a product's id, 0 — a new one
+  const [cardId, setCardId] = useState<number | null>(null);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const isService = searchParams.get("isService") === "true";
@@ -34,13 +39,23 @@ export default function ProductListPage() {
 
   const { data, isLoading, isFetching, refetch } =
     useGetListProducts(queryParams);
-  const items = data?.items ?? data?.results ?? [];
-  const permissions = user?.user.permissions ?? [];
 
   // Every group row opens onto its products. While searching, the groups the search
   // found open by themselves and show only the products that match; with no search
   // they all start closed.
   const search = searchParams.get("search")?.trim() || undefined;
+  // products put in no group stand under a row of their own, first on the first page
+  const firstPage = Number(searchParams.get("page") ?? 1) <= 1;
+  const ungrouped = useQuery({
+    queryKey: ["product-groups", NO_GROUP_ID, "products", isService, search ?? "", 1],
+    queryFn: () => fetchGroupProducts(NO_GROUP_ID, isService, 1, search),
+    enabled: firstPage,
+  });
+  const groups = data?.items ?? data?.results ?? [];
+  const items =
+    firstPage && (ungrouped.data?.items?.length ?? 0) > 0
+      ? [{ id: NO_GROUP_ID, name: t("products.noGroup") } as ProductType, ...groups]
+      : groups;
   // rows the user opened or closed by hand, until the search changes
   const [manualExpand, setManualExpand] = useState<{
     search?: string;
@@ -72,9 +87,6 @@ export default function ProductListPage() {
       title: isService
         ? t("products.fields.serviceType")
         : t("products.fields.productType"),
-      render: (value, record) => (
-        <Link to={`edit/${record.id}?isService=${isService}`}>{value}</Link>
-      ),
     },
     {
       dataIndex: "description",
@@ -84,47 +96,17 @@ export default function ProductListPage() {
       dataIndex: "createdDate",
       title: t("settings.fields.createdDate"),
       align: "center",
-      render: (value) => customDate(value)
+      render: (value) => (value ? customDate(value) : "")
     },
     {
       dataIndex: "stateId",
       title: t("products.fields.status"),
       align: "center",
       render: (_, record) =>
-        stateStatus(record.stateId, record.stateName),
+        record.stateId ? stateStatus(record.stateId, record.stateName) : null,
     },
    
   ];
-
-  const hasActions =
-    permissions.includes(productPermissions.update) ||
-    permissions.includes(productPermissions.delete);
-
-  const columns: TableColumnType<ProductType>[] = hasActions
-    ? [
-        ...tableColumns,
-        {
-          dataIndex: "actions",
-          title: t("common.actions"),
-          align: "center",
-          width: 100,
-          fixed: "right",
-          render: (_, record) => (
-            <ActionColumn
-              deletePath="product-groups"
-              customPath={`/main/warehouses/products/edit/${record.id}?isService=${isService}`}
-              record={record}
-              permissions={permissions}
-              permissionsCode={{
-                deleteCode: productPermissions.delete,
-                editCode: productPermissions.update,
-              }}
-              refetch={refetch}
-            />
-          ),
-        },
-      ]
-    : tableColumns;
 
   return (
     <div className="w-full">
@@ -149,11 +131,11 @@ export default function ProductListPage() {
             <Button
               type="primary"
               icon={<Plus className="size-4" />}
-              onClick={() => navigate(`add?isService=${isService}`)}
+              onClick={() => setCardId(0)}
             >
               {isService
                 ? t("products.actions.addService")
-                : t("common.add")}
+                : t("products.actions.addProduct")}
             </Button>
           </PermissionCard>
         </Space>
@@ -161,10 +143,11 @@ export default function ProductListPage() {
       <Card className="overflow-hidden border border-border">
         <Table<ProductType>
           loading={isLoading || isFetching}
-          columns={columns}
+          columns={tableColumns}
           dataSource={generateKeyTable(items, "id")}
           rowKey="id"
           expandable={{
+            expandRowByClick: true,
             expandedRowKeys: expandedKeys,
             onExpandedRowsChange: (keys) =>
               setManualExpand({ search, keys: [...keys] }),
@@ -173,6 +156,7 @@ export default function ProductListPage() {
                 groupId={record.id}
                 isService={isService}
                 search={search}
+                onOpen={setCardId}
               />
             ),
           }}
@@ -181,6 +165,9 @@ export default function ProductListPage() {
         />
         <UrlPagination data={data} />
       </Card>
+      {cardId !== null && (
+        <ProductCardModal open id={cardId} newService={isService} onClose={() => setCardId(null)} />
+      )}
     </div>
   );
 }

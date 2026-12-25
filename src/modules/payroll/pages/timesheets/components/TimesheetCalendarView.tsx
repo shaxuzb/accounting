@@ -227,7 +227,7 @@ const AttendanceCell = ({
       {attendance.isOverridden && (
         <span
           className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-violet-500"
-          title="HR shablonidan o'zgartirilgan"
+          title="HR şablonidan özgartirilgan"
         />
       )}
     </div>

@@ -113,7 +113,7 @@ export class HujjatEimzoClient {
     if (!installationPromise) {
       installationPromise = withTimeout(
         Promise.resolve().then(() => this.runtime!.install()),
-        "Hujjat E-IMZO tunnelidan javob kelmadi. E-IMZO ishga tushgan bo'lsa ham, bu domen tunnel whitelistida bo'lmasligi yoki brauzer xavfsizlik siyosati so'rovni bloklagan bo'lishi mumkin.",
+        "Hujjat E-IMZO tunnelidan javob kelmadi. E-IMZO işga tuşgan bölsa ham, bu domen tunnel whitelistida bölmasligi yoki brauzer xavfsizlik siyosati sörovni bloklagan bölişi mumkin.",
         TUNNEL_CALL_TIMEOUT_MS,
       )
         .then(() => this.runtime!)
@@ -156,7 +156,7 @@ export class HujjatEimzoClient {
     const runtime = await this.install();
     return withTimeout(
       runtime.createPkcs7(keyId, data),
-      "E-IMZO imzolash javobi olinmadi",
+      "E-IMZO imzolaş javobi olinmadi",
       TUNNEL_CALL_TIMEOUT_MS,
     );
   }
@@ -172,7 +172,7 @@ export class HujjatEimzoClient {
 
     const raw = (await withTimeout(
       runtime._call("createPkcs7", { id: keyId, data }),
-      "E-IMZO imzolash javobi olinmadi",
+      "E-IMZO imzolaş javobi olinmadi",
       TUNNEL_CALL_TIMEOUT_MS,
     )) as RawPkcs7Response;
     const preparedPkcs7 = raw.pkcs7;

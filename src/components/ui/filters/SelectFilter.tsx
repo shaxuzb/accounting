@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { $axiosPrivate } from "@/services/AxiosService";
 import { getLocalizedLabel } from "@/shared/utils/localizedLabel";
 import { useAppSelector } from "@/store/hooks";
@@ -120,7 +121,7 @@ const SelectFilter: React.FC<SelectFilterProps> = ({
       disabled={disabled}
       loading={isFetching}
       showSearch={search}
-      optionFilterProp="label"
+      filterOption={filterByLabel}
       placeholder={placeholder ? t(placeholder) : undefined}
       options={selectOptions.map((option) => ({
         ...option,

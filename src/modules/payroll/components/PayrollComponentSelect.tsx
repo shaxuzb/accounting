@@ -1,3 +1,4 @@
+import { foldUz } from "@/shared/utils/foldUz";
 import { Form, Select, Tag } from "antd";
 import { getIn, type FormikProps } from "formik";
 import React from "react";
@@ -73,9 +74,7 @@ const PayrollComponentSelect: React.FC<Props> = ({
       showSearch
       optionFilterProp="label"
       filterOption={(input, option) =>
-        String((option as { searchText?: string })?.searchText ?? "").includes(
-          input.toLowerCase(),
-        )
+        foldUz((option as { searchText?: string })?.searchText).includes(foldUz(input))
       }
       placeholder={t("payroll.placeholders.selectComponent")}
       options={options}
@@ -102,7 +101,7 @@ const PayrollComponentSelect: React.FC<Props> = ({
           </div>
         );
       }}
-      style={{ width: "100%", height: 38, backgroundColor: "transparent" }}
+      style={{ width: "100%", height: 30, backgroundColor: "transparent" }}
     />
   );
 

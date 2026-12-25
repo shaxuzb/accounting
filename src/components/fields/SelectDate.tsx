@@ -238,7 +238,7 @@ const SelectDate: React.FC<SelectDateProps> = ({
         placeholder={placeholder ? t(placeholder) : ""}
         disabled={disabled}
         className={`${disabled ? "disabled" : ""} w-full!`}
-        style={{ backgroundColor: "transparent", height: "38px" }}
+        style={{ backgroundColor: "transparent", height: "30px" }}
       />
     </Form.Item>
   );

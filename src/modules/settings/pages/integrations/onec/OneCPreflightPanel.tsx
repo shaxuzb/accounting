@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Alert, Button, Collapse, Empty, Popconfirm, Select, Space, Tag } from "antd";
 import { CheckCircle2, RefreshCw } from "lucide-react";
 import { useState } from "react";
@@ -200,7 +201,7 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
           loading={ourAccounts.isLoading}
           value={value}
           onChange={setValue}
-          optionFilterProp="label"
+          filterOption={filterByLabel}
           options={(ourAccounts.data ?? [])
             // a service never goes on a stock account: the import would refuse it
             .filter((account) => item.category !== "SERVICE_ON_STOCK" || !/^(10|28|29)/.test(account.number))
@@ -214,7 +215,7 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
           loading={branches.isLoading}
           value={value}
           onChange={setValue}
-          optionFilterProp="label"
+          filterOption={filterByLabel}
           options={(branches.data ?? []).map((branch) => ({ value: String(branch.id), label: `${branch.mfo} — ${branch.name}` }))}
         />
       ) : picker === "PICK_UNIT" ? (
@@ -233,7 +234,7 @@ function Settle({ runId, item, onDone }: { runId: number; item: OneCPreflightIte
           placeholder={t(`${F}.chooseGround`)}
           value={value}
           onChange={setValue}
-          optionFilterProp="label"
+          filterOption={filterByLabel}
           options={GROUNDS.map((code) => ({ value: code, label: t(`${F}.grounds.${code}`) }))}
         />
       ) : null}

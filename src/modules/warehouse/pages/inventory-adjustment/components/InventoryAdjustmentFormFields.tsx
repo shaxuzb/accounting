@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import type { FormikProps } from "formik";
 import { useMemo } from "react";
 import { Select } from "antd";
@@ -66,7 +67,7 @@ export default function InventoryAdjustmentFormFields({
             loading={typesQuery.isFetching}
             disabled={disabled}
             showSearch
-            optionFilterProp="label"
+            filterOption={filterByLabel}
             placeholder={t("warehouse.fields.adjustmentType")}
             onChange={(value) =>
               formik.setFieldValue("adjustmentType", value, true)

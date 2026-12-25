@@ -62,7 +62,7 @@ interface EdoImportDraftPanelProps {
 }
 
 const failureActionLabel = (action: EdoImportDraftFailureAction) =>
-  action === "MARK_DUPLICATE" ? "Takroriy deb belgilash" : "O‘tkazib yuborish";
+  action === "MARK_DUPLICATE" ? "Takroriy deb belgilaş" : "Ötkazib yuboriş";
 
 export default function EdoImportDraftPanel({
   jobId,
@@ -100,13 +100,13 @@ export default function EdoImportDraftPanel({
 
   const importDisabledReason = plan.data
     ? isBulkPaused
-      ? "Fon importi vaqtincha to‘xtagan. Avval davom ettiring yoki bekor qiling."
+      ? "Fon importi vaqtinça töxtagan. Avval davom ettiring yoki bekor qiling."
       : isImporting
         ? "Import jarayoni davom etmoqda."
         : plan.data.readyCount === 0 && plan.data.mappingRequiredCount > 0
-          ? `${plan.data.mappingRequiredCount} ta hujjat moslashtirishni kutmoqda.`
+          ? `${plan.data.mappingRequiredCount} ta hujjat moslaştirişni kutmoqda.`
           : plan.data.readyCount === 0 && plan.data.duplicateCount > 0
-            ? "Yangi import qilinadigan hujjat yo‘q: mavjud hujjatlar takroriy."
+            ? "Yangi import qilinadigan hujjat yöq: mavjud hujjatlar takroriy."
             : plan.data.readyCount === 0
               ? "Importga tayyor hujjat topilmadi."
               : null
@@ -118,10 +118,10 @@ export default function EdoImportDraftPanel({
     }
     const batchSize = Math.min(50, plan.data.readyCount);
     Modal.confirm({
-      title: "Importni boshlash",
-      content: `${Math.min(batchSize, plan.data.readyCount)} ta tayyor hujjat Purchase qoralamasiga aylantiriladi. Posting, to‘lov yoki ombor harakati bajarilmaydi.`,
-      okText: "Importni boshlash",
-      cancelText: "Bekor qilish",
+      title: "Importni boşlaş",
+      content: `${Math.min(batchSize, plan.data.readyCount)} ta tayyor hujjat Purchase qoralamasiga aylantiriladi. Posting, tölov yoki ombor harakati bajarilmaydi.`,
+      okText: "Importni boşlaş",
+      cancelText: "Bekor qiliş",
       onOk: async () => {
         try {
           const result = await importDrafts.mutateAsync({
@@ -157,13 +157,13 @@ export default function EdoImportDraftPanel({
     const isResuming = bulk.data?.status === "PAUSED";
     Modal.confirm({
       title: isResuming
-        ? "Fon importini davom ettirish"
-        : "Fon rejimidagi importni boshlash",
+        ? "Fon importini davom ettiriş"
+        : "Fon rejimidagi importni boşlaş",
       content: isResuming
-        ? "Import to‘xtagan joyidan davom etadi. Oldin yaratilgan Draft’lar takrorlanmaydi."
-        : "Tayyor hujjatlar 50 tadan avtomatik qayta ishlanadi. Noto‘g‘ri qatorlar o‘tkazib yuboriladi.",
-      okText: isResuming ? "Davom ettirish" : "Fon importini boshlash",
-      cancelText: "Bekor qilish",
+        ? "Import töxtagan joyidan davom etadi. Oldin yaratilgan Draft’lar takrorlanmaydi."
+        : "Tayyor hujjatlar 50 tadan avtomatik qayta işlanadi. Notöğri qatorlar ötkazib yuboriladi.",
+      okText: isResuming ? "Davom ettiriş" : "Fon importini boşlaş",
+      cancelText: "Bekor qiliş",
       onOk: async () => {
         try {
           await startBulk.mutateAsync({
@@ -175,7 +175,7 @@ export default function EdoImportDraftPanel({
               "MARK_DUPLICATE_IF_ALL_SAME_PURCHASE_ELSE_SKIP",
           });
           setBulkEnabled(true);
-          toast.success("Fon importi boshlandi.");
+          toast.success("Fon importi boşlandi.");
         } catch (error) {
           toast.error(getImportErrorMessage(error));
         }
@@ -185,16 +185,16 @@ export default function EdoImportDraftPanel({
 
   const stopBulkImport = () => {
     Modal.confirm({
-      title: "Bulk importni to‘xtatish",
+      title: "Bulk importni töxtatiş",
       content:
-        "Fon importi to‘xtatiladi. Allaqachon yaratilgan Draft’lar saqlanadi, qolgan hujjatlar import qilinmaydi.",
-      okText: "To‘xtatish",
+        "Fon importi töxtatiladi. Allaqaçon yaratilgan Draft’lar saqlanadi, qolgan hujjatlar import qilinmaydi.",
+      okText: "Töxtatiş",
       okButtonProps: { danger: true },
-      cancelText: "Davom ettirish",
+      cancelText: "Davom ettiriş",
       onOk: async () => {
         try {
           await cancelBulk.mutateAsync();
-          toast.success("Bulk importni bekor qilish so‘rovi yuborildi.");
+          toast.success("Bulk importni bekor qiliş sörovi yuborildi.");
         } catch (error) {
           toast.error(getImportErrorMessage(error));
         }
@@ -215,14 +215,14 @@ export default function EdoImportDraftPanel({
             </div>
             <p className="mt-1 text-sm text-secondary-text">
               {resultState === "paused"
-                ? "Import vaqtincha to‘xtagan. Davom ettirish yoki bekor qilishni tanlang."
+                ? "Import vaqtinça töxtagan. Davom ettiriş yoki bekor qilişni tanlang."
                 : resultState === "processing"
-                  ? "Hujjatlar import qilinmoqda. Jarayon tugaguncha sahifani yopmang."
+                  ? "Hujjatlar import qilinmoqda. Jarayon tugagunça sahifani yopmang."
                   : resultState === "error"
                     ? `Import tugadi. ${formatImportNumber(Math.max(plan.data?.failedCount ?? 0, bulk.data?.failedCount ?? 0))} ta hujjat import qilinmadi.`
                     : resultState === "ready"
-                      ? "Tekshiruv yakunlandi. Tayyor hujjatlar Purchase qoralamasiga aylantiriladi."
-                      : "Tekshiruvdan o‘tgan hujjatlar Purchase qoralamasiga aylantiriladi. Bu hali posting emas."}
+                      ? "Tekşiruv yakunlandi. Tayyor hujjatlar Purchase qoralamasiga aylantiriladi."
+                      : "Tekşiruvdan ötgan hujjatlar Purchase qoralamasiga aylantiriladi. Bu hali posting emas."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -232,7 +232,7 @@ export default function EdoImportDraftPanel({
               loading={plan.isFetching}
               onClick={() => void plan.refetch()}
             >
-              Yangilash
+              Yangilaş
             </Button>
           </div>
         </div>
@@ -263,7 +263,7 @@ export default function EdoImportDraftPanel({
                   tone: "success",
                 },
                 {
-                  label: "Moslashtirish kerak",
+                  label: "Moslaştiriş kerak",
                   value: plan.data.mappingRequiredCount,
                   icon: SlidersHorizontal,
                   tone: "warning",
@@ -291,7 +291,7 @@ export default function EdoImportDraftPanel({
                   tone: "danger",
                 },
                 {
-                  label: "O‘tkazib yuborilgan",
+                  label: "Ötkazib yuborilgan",
                   value: Math.max(
                     plan.data.skippedCount,
                     bulk.data?.skippedCount ?? 0,
@@ -308,11 +308,11 @@ export default function EdoImportDraftPanel({
               <Alert
                 type="warning"
                 showIcon
-                message="Hozircha importni boshlash mumkin emas"
+                message="Hozirça importni boşlaş mumkin emas"
                 description={
                   plan.data.mappingRequiredCount > 0
-                    ? `${plan.data.mappingRequiredCount} ta hujjat moslashtirishni kutmoqda. Avval moslashtirish bo‘limidagi muammolarni hal qiling.`
-                    : "Importga tayyor hujjatlar topilmadi. Rejani yangilang yoki tekshiruv natijasini qayta ko‘ring."
+                    ? `${plan.data.mappingRequiredCount} ta hujjat moslaştirişni kutmoqda. Avval moslaştiriş bölimidagi muammolarni hal qiling.`
+                    : "Importga tayyor hujjatlar topilmadi. Rejani yangilang yoki tekşiruv natijasini qayta köring."
                 }
               />
             ) : null}
@@ -322,7 +322,7 @@ export default function EdoImportDraftPanel({
                 type="error"
                 showIcon
                 message={`${formatImportNumber(Math.max(plan.data.failedCount, bulk.data?.failedCount ?? 0))} ta hujjat import qilinmadi`}
-                description="Import xatolari quyidagi ro‘yxatda ko‘rsatiladi. Qarorni tanlang yoki qayta urinishni bosing."
+                description="Import xatolari quyidagi röyxatda körsatiladi. Qarorni tanlang yoki qayta urinişni bosing."
               />
             )}
 
@@ -374,7 +374,7 @@ export default function EdoImportDraftPanel({
                     ))
                   ) : (
                     <div className="text-sm text-secondary-text">
-                      Provider ma’lumoti hali yo‘q.
+                      Provider ma’lumoti hali yöq.
                     </div>
                   )}
                 </div>
@@ -391,7 +391,7 @@ export default function EdoImportDraftPanel({
                     </div>
                     <p className="mt-1 text-sm text-secondary-text">
                       {isBulkPaused
-                        ? "Import vaqtincha to‘xtagan. Davom ettirish yoki bekor qilishni tanlang."
+                        ? "Import vaqtinça töxtagan. Davom ettiriş yoki bekor qilişni tanlang."
                         : isImporting
                           ? "Import davom etmoqda. Jarayon tugashini kuting."
                           : "Tayyor hujjatlar Purchase qoralamasiga import qilinadi."}
@@ -402,13 +402,13 @@ export default function EdoImportDraftPanel({
                   icon={<Play className="size-4" />}
                   disabled={plan.data.readyCount <= 0 || isImportLocked}
                   loading={importDrafts.isPending || startBulk.isPending}
-                  title={importDisabledReason ?? "Tayyor hujjatlarni import qilish"}
+                  title={importDisabledReason ?? "Tayyor hujjatlarni import qiliş"}
                   aria-describedby={
                     importDisabledReason ? "edo-import-disabled-reason" : undefined
                   }
                   onClick={runImport}
                   >
-                    Importni boshlash
+                    Importni boşlaş
                 </Button>
               </div>
               {importDisabledReason && (
@@ -422,8 +422,8 @@ export default function EdoImportDraftPanel({
               )}
               <p className="mt-3 text-xs text-secondary-text">
                   {plan.data.readyCount > 50
-                    ? "Ko‘p hujjat bo‘lgani uchun import fon rejimida avtomatik davom etadi."
-                    : "Import tugagach hujjatlar Purchase qoralamasi sifatida saqlanadi."}
+                    ? "Köp hujjat bölgani uçun import fon rejimida avtomatik davom etadi."
+                    : "Import tugagaç hujjatlar Purchase qoralamasi sifatida saqlanadi."}
                 </p>
               </div>
               <div className="rounded-xl border border-border p-4">
@@ -437,8 +437,8 @@ export default function EdoImportDraftPanel({
                 </div>
                 <p className="mt-2 text-sm text-secondary-text">
                   {hasImportErrors
-                    ? "Xato chiqqan hujjatlar pastdagi ro‘yxatda ko‘rsatiladi."
-                    : "Hozirgacha xato aniqlanmadi. Hujjatlar importga tayyor."}
+                    ? "Xato çiqqan hujjatlar pastdagi röyxatda körsatiladi."
+                    : "Hozirgaça xato aniqlanmadi. Hujjatlar importga tayyor."}
                 </p>
                 {hasImportErrors && (
                   <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-danger/10 px-3 py-2 text-sm font-medium text-danger">
@@ -477,7 +477,7 @@ export default function EdoImportDraftPanel({
                 loading={bulk.isFetching}
                 onClick={() => void bulk.refetch()}
               >
-                Yangilash
+                Yangilaş
               </Button>
               {bulk.data?.status === "PAUSED" && (
                 <Button
@@ -486,7 +486,7 @@ export default function EdoImportDraftPanel({
                   loading={startBulk.isPending}
                   onClick={runBulkImport}
                 >
-                  Davom ettirish
+                  Davom ettiriş
                 </Button>
               )}
               {(isActiveBulkImport(bulk.data?.status) ||
@@ -497,7 +497,7 @@ export default function EdoImportDraftPanel({
                   loading={cancelBulk.isPending}
                   onClick={stopBulkImport}
                 >
-                  To‘xtatish
+                  Töxtatiş
                 </Button>
               )}
             </div>
@@ -522,11 +522,11 @@ export default function EdoImportDraftPanel({
               />
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
                 {[
-                  ["Qayta ishlangan", bulk.data.processedCount],
+                  ["Qayta işlangan", bulk.data.processedCount],
                   ["Yaratilgan draft", bulk.data.createdDraftCount],
                   ["Mavjud draft", bulk.data.reusedDraftCount],
                   ["Takroriy", bulk.data.duplicateCount],
-                  ["O‘tkazib yuborilgan", bulk.data.skippedCount],
+                  ["Ötkazib yuborilgan", bulk.data.skippedCount],
                   ["Xato", bulk.data.failedCount],
                   ["Qolgan", bulk.data.remainingReadyCount],
                 ].map(([label, value]) => (
@@ -748,7 +748,7 @@ function FailureSection({ jobId }: { jobId: number }) {
         ),
       },
       {
-        title: "Qayta urinish",
+        title: "Qayta uriniş",
         key: "retry",
         width: 135,
         render: (_, record) => (
@@ -766,14 +766,14 @@ function FailureSection({ jobId }: { jobId: number }) {
       action,
     }));
     if (!items.length) {
-      toast.error("Kamida bitta failure uchun qaror tanlang.");
+      toast.error("Kamida bitta failure uçun qaror tanlang.");
       return;
     }
     Modal.confirm({
-      title: "Failure qarorlarini qo‘llash",
-      content: `${items.length} ta candidate holati o‘zgartiriladi.`,
-      okText: "Qo‘llash",
-      cancelText: "Bekor qilish",
+      title: "Failure qarorlarini qöllaş",
+      content: `${items.length} ta candidate holati özgartiriladi.`,
+      okText: "Qöllaş",
+      cancelText: "Bekor qiliş",
       onOk: async () => {
         try {
           await apply.mutateAsync({
@@ -782,7 +782,7 @@ function FailureSection({ jobId }: { jobId: number }) {
             items,
           });
           setActions({});
-          toast.success("Failure qarorlari qo‘llandi.");
+          toast.success("Failure qarorlari qöllandi.");
         } catch (error) {
           toast.error(getImportErrorMessage(error));
         }
@@ -796,8 +796,8 @@ function FailureSection({ jobId }: { jobId: number }) {
         <div>
           <h2 className="font-semibold text-heading">Import xatolari</h2>
           <p className="mt-1 text-sm text-secondary-text">
-            Import paytida xato chiqqan hujjatlar shu yerda ko‘rsatiladi. Ularni
-            qayta navbatga qo‘yish yoki o‘tkazib yuborish mumkin.
+            Import paytida xato çiqqan hujjatlar şu yerda körsatiladi. Ularni
+            qayta navbatga qöyiş yoki ötkazib yuboriş mumkin.
           </p>
         </div>
         <Button
@@ -805,7 +805,7 @@ function FailureSection({ jobId }: { jobId: number }) {
           loading={failures.isFetching}
           onClick={() => void failures.refetch()}
         >
-          Yangilash
+          Yangilaş
         </Button>
       </div>
       {failures.isLoading ? (
@@ -837,7 +837,7 @@ function FailureSection({ jobId }: { jobId: number }) {
                 loading={apply.isPending}
                 onClick={submit}
               >
-                Tanlangan qarorlarni qo‘llash
+                Tanlangan qarorlarni qöllaş
               </Button>
             </div>
           )}
@@ -860,8 +860,8 @@ function RequeueButton({
       const result = await requeue.mutateAsync({ confirm: true });
       toast.success(
         result.requeued
-          ? `Candidate #${candidateId} qayta navbatga qo‘yildi.`
-          : `Candidate #${candidateId} holati o‘zgarmadi.`,
+          ? `Candidate #${candidateId} qayta navbatga qöyildi.`
+          : `Candidate #${candidateId} holati özgarmadi.`,
       );
     } catch (error) {
       toast.error(getImportErrorMessage(error));
@@ -870,12 +870,12 @@ function RequeueButton({
   return (
     <Button
       size="small"
-      aria-label="Qayta navbatga qo‘yish"
+      aria-label="Qayta navbatga qöyiş"
       icon={<RotateCcw className="size-3.5" />}
       loading={requeue.isPending}
       onClick={() => void run()}
     >
-      Qayta urinish
+      Qayta uriniş
     </Button>
   );
 }

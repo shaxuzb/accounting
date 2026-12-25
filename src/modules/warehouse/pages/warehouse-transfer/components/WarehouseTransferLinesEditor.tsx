@@ -1,3 +1,5 @@
+import OpenRecordArea from "@/components/fields/OpenRecordArea";
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { useMemo, useState } from "react";
 import { Button, Col, Empty, Form, Row, Select, Tag, Tooltip } from "antd";
 import type { FormikProps } from "formik";
@@ -224,54 +226,56 @@ export default function WarehouseTransferLinesEditor({
                     <div className="mb-1 text-sm text-secondary-text pb-2">
                       {t("warehouse.fields.productName")}
                     </div>
-                    <Select
-                      value={line.productId}
-                      placeholder={t("warehouse.lines.selectProduct")}
-                      loading={
-                        manualProductsQuery.isLoading ||
-                        manualProductsQuery.isFetching
-                      }
-                      disabled={disabled || !sourceWarehouseId}
-                      showSearch
-                      optionFilterProp="label"
-                      options={manualProductOptions}
-                      style={{ width: "100%" }}
-                      onChange={(value) => {
-                        const selectedProductId = Number(value);
-                        const selectedStock = stockMap.get(selectedProductId);
-                        const selectedManual =
-                          manualProductMap.get(selectedProductId);
-
-                        // The product brings its own unit; goods kept by
-                        // quantity have no codes to pick, so only marked goods
-                        // open the marking list.
-                        setLine(index, {
-                          productId: Number.isNaN(selectedProductId)
-                            ? null
-                            : selectedProductId,
-                          productName:
-                            selectedStock?.productName ??
-                            selectedStock?.name ??
-                            selectedManual?.name ??
-                            "",
-                          unitId: selectedManual?.unitId ?? line.unitId,
-                          unitName:
-                            selectedManual?.unitName?.trim() ||
-                            line.unitName ||
-                            null,
-                          quantity:
-                            (selectedStock?.availableQuantity ??
-                              selectedStock?.quantity)
-                              ? 1
-                              : null,
-                          items: [createDefaultTransferItem()],
-                        });
-                        setSelectedRowKeys([]);
-                        setActiveLineIndex(
-                          selectedManual?.isPieceTracked ? index : null,
-                        );
-                      }}
-                    />
+                    <OpenRecordArea path={selectListEndpoints.productsSelectList} id={line.productId}>
+                      <Select
+                        value={line.productId}
+                        placeholder={t("warehouse.lines.selectProduct")}
+                        loading={
+                          manualProductsQuery.isLoading ||
+                          manualProductsQuery.isFetching
+                        }
+                        disabled={disabled || !sourceWarehouseId}
+                        showSearch
+                        filterOption={filterByLabel}
+                        options={manualProductOptions}
+                        style={{ width: "100%" }}
+                        onChange={(value) => {
+                          const selectedProductId = Number(value);
+                          const selectedStock = stockMap.get(selectedProductId);
+                          const selectedManual =
+                            manualProductMap.get(selectedProductId);
+  
+                          // The product brings its own unit; goods kept by
+                          // quantity have no codes to pick, so only marked goods
+                          // open the marking list.
+                          setLine(index, {
+                            productId: Number.isNaN(selectedProductId)
+                              ? null
+                              : selectedProductId,
+                            productName:
+                              selectedStock?.productName ??
+                              selectedStock?.name ??
+                              selectedManual?.name ??
+                              "",
+                            unitId: selectedManual?.unitId ?? line.unitId,
+                            unitName:
+                              selectedManual?.unitName?.trim() ||
+                              line.unitName ||
+                              null,
+                            quantity:
+                              (selectedStock?.availableQuantity ??
+                                selectedStock?.quantity)
+                                ? 1
+                                : null,
+                            items: [createDefaultTransferItem()],
+                          });
+                          setSelectedRowKeys([]);
+                          setActiveLineIndex(
+                            selectedManual?.isPieceTracked ? index : null,
+                          );
+                        }}
+                      />
+                    </OpenRecordArea>
                   </Col>
                   <Col span={6}>
                     <InputNumber

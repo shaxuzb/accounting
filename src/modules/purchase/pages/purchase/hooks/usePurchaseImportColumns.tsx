@@ -1,3 +1,6 @@
+import { selectListEndpoints } from "@/shared/constants/selectLists";
+import OpenRecordArea from "@/components/fields/OpenRecordArea";
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Button, Select, Tooltip, type TableColumnType } from "antd";
 import { Pencil, QrCode, Trash2 } from "lucide-react";
 import { useMemo } from "react";
@@ -174,27 +177,29 @@ export const usePurchaseImportColumns = ({
           ...baseColumn,
           width: 280,
           render: (_: unknown, record: PurchaseImportRow, rowIndex: number) => (
-            <Select
-              showSearch
-              optionFilterProp="label"
-              className="w-full"
-              placeholder={
-                record.product
-                  ? String(record.product)
-                  : purchaseMode === "services"
-                    ? t("purchase.fields.service")
-                    : t("purchase.fields.goods")
-              }
-              value={record.productId ?? undefined}
-              loading={isLoading}
-              options={itemOptions.map((item) => ({
-                value: item.id,
-                label: item.name,
-              }))}
-              onChange={(value) => handleItemSelect(rowIndex, Number(value))}
-              disabled={disabled}
-              size="medium"
-            />
+            <OpenRecordArea path={selectListEndpoints.productsSelectList} id={record.productId}>
+              <Select
+                showSearch
+                filterOption={filterByLabel}
+                className="w-full"
+                placeholder={
+                  record.product
+                    ? String(record.product)
+                    : purchaseMode === "services"
+                      ? t("purchase.fields.service")
+                      : t("purchase.fields.goods")
+                }
+                value={record.productId ?? undefined}
+                loading={isLoading}
+                options={itemOptions.map((item) => ({
+                  value: item.id,
+                  label: item.name,
+                }))}
+                onChange={(value) => handleItemSelect(rowIndex, Number(value))}
+                disabled={disabled}
+                size="medium"
+              />
+            </OpenRecordArea>
           ),
         };
       }
@@ -288,7 +293,7 @@ export const usePurchaseImportColumns = ({
           ) : (
             <Select
               showSearch
-              optionFilterProp="label"
+              filterOption={filterByLabel}
               className="w-full"
               placeholder={t("purchase.fields.uom")}
               value={(record.unitId as number | null) ?? undefined}
@@ -363,7 +368,7 @@ export const usePurchaseImportColumns = ({
             <div className="flex items-center">
               <Select
                 showSearch
-                optionFilterProp="label"
+                filterOption={filterByLabel}
                 allowClear
                 className="min-w-28"
                 placeholder={t("settings.fields.vatRate")}

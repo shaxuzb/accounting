@@ -56,7 +56,7 @@ export default function ConfirmedSaleDocument({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2.5">
       {document.statusId === CANCELLED_STATUS_ID && (
         <Alert showIcon type="warning" message={t("sale.messages.documentCancelledInfo")} />
       )}

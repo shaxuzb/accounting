@@ -15,11 +15,14 @@ import { useVatPayer } from "@/shared/hooks/useVatPayer";
 import { useInventoryValuation } from "@/shared/hooks/useInventoryValuation";
 import { COSTING_METHOD } from "../utils/salePricingDetails";
 import { SaleDocumentFormFields, SaleProductSelection } from "../components";
+import SaleExtraFields from "../components/SaleExtraFields";
 import SaleServiceLines from "../components/SaleServiceLines";
 import { useVatBenefitLines } from "../hooks/useVatBenefitLines";
 import {
+  newServiceLine,
   savedServiceLines,
   serviceLinesError,
+  serviceTotals,
   serviceToSaleLine,
   useSaleServiceOptions,
   type SaleServiceLine,
@@ -33,7 +36,7 @@ import type {
 } from "../types/form";
 import { ValidationError } from "yup";
 import { saleDocLinesSchema, saleDocSchema } from "../types/schema";
-import type { SaleSelectedProduct } from "../types/type";
+import type { SaleDoc, SaleDocProduct, SaleDocTable, SaleSelectedProduct } from "../types/type";
 import {
   clearSaleDraft,
   getSaleDraft,
@@ -69,6 +72,68 @@ const createDefaultValues = (): SaleDocForm => ({
   stateId: 1,
 });
 
+/**
+ * The form's prices are net of VAT: a document whose prices contain it gives each line's net amount per
+ * unit instead, otherwise VAT would be put on it a second time.
+ */
+const withNetPrices = <T extends { quantity: number; amount?: number; unitPrice?: number }>(
+  lines: T[],
+  priceIncludesVat?: boolean,
+): T[] =>
+  priceIncludesVat
+    ? lines.map((line) => (line.quantity > 0 && line.amount ? { ...line, unitPrice: line.amount / line.quantity } : line))
+    : lines;
+
+/** The goods lines of a saved sale as the form edits them. */
+const toSelectedProducts = (document?: SaleDoc): SaleSelectedProduct[] => {
+  const products = withNetPrices(document?.products ?? [], document?.priceIncludesVat).filter((product) => !product.isService);
+  if (products.length) {
+    return products.map((product) => ({
+      id: product.id,
+      rowKey: `saved-product-${product.id}`,
+      productId: product.productId,
+      productName: product.productName,
+      quantity: product.quantity,
+      availableQuantity: product.quantity,
+      costPrice: product.costPrice || product.unitPrice || product.amount || 0,
+      unitId: product.unitId ?? 0,
+      unitPrice: product.unitPrice || product.amount || 0,
+      unitName: product.unitName,
+      vatRateId: product.vatRateId,
+      inventoryAccountId: product.inventoryAccountId ?? null,
+      incomeAccountId: product.incomeAccountId ?? null,
+      costAccountId: product.costAccountId ?? null,
+      inventoryAccountName: product.inventoryAccountName,
+      incomeAccountName: product.incomeAccountName,
+      costAccountName: product.costAccountName,
+    }));
+  }
+
+  return withNetPrices(document?.lines ?? [], document?.priceIncludesVat).filter((line) => !line.isService).map((line) => ({
+    id: line.id,
+    rowKey: `saved-line-${line.id}`,
+    productId: line.productId,
+    productName: line.productName,
+    quantity: line.quantity,
+    availableQuantity: line.quantity,
+    costPrice: line.costPrice || 0,
+    unitId: line.unitId ?? 0,
+    // amount is the line's net total; the price of one unit is unitPrice
+    unitPrice:
+      line.unitPrice ||
+      line.price ||
+      (line.quantity ? (line.amount || 0) / line.quantity : 0),
+    unitName: line.unitName,
+    vatRateId: line.vatRateId,
+    inventoryAccountId: line.inventoryAccountId ?? null,
+    incomeAccountId: line.incomeAccountId ?? null,
+    costAccountId: line.costAccountId ?? null,
+    inventoryAccountName: line.inventoryAccountName,
+    incomeAccountName: line.incomeAccountName,
+    costAccountName: line.costAccountName,
+  }));
+};
+
 export default function SaleAddEditPage() {
   // Taken once when the form opens; the factory reads the clock.
   const [openedDefaults] = useState(createDefaultValues);
@@ -80,6 +145,9 @@ export default function SaleAddEditPage() {
   const [searchParams] = useSearchParams();
   const invoiceId = isEdit ? null : Number(searchParams.get("invoice")) || null;
   const { data: invoice } = useSaleInvoice(invoiceId);
+  // 1C «Скопировать»: a new sale with another one's header and lines
+  const copyId = isEdit ? "" : (searchParams.get("copy") ?? "");
+  const { data: copied } = useGetDetailSale(copyId);
   const organizationId = useAppSelector((state) => state.organization.id);
   const [initialDraft] = useState(() =>
     isEdit ? null : getSaleDraft(organizationId),
@@ -106,54 +174,7 @@ export default function SaleAddEditPage() {
   const createSale = useCreateSale();
   const updateSale = useUpdateSale();
 
-  const savedProducts = useMemo<SaleSelectedProduct[]>(() => {
-    const products = (document?.products ?? []).filter((product) => !product.isService);
-    if (products.length) {
-      return products.map((product) => ({
-        id: product.id,
-        rowKey: `saved-product-${product.id}`,
-        productId: product.productId,
-        productName: product.productName,
-        quantity: product.quantity,
-        availableQuantity: product.quantity,
-        costPrice: product.costPrice || product.unitPrice || product.amount || 0,
-        unitId: product.unitId ?? 0,
-        unitPrice: product.unitPrice || product.amount || 0,
-        unitName: product.unitName,
-        vatRateId: product.vatRateId,
-        inventoryAccountId: product.inventoryAccountId ?? null,
-        incomeAccountId: product.incomeAccountId ?? null,
-        costAccountId: product.costAccountId ?? null,
-        inventoryAccountName: product.inventoryAccountName,
-        incomeAccountName: product.incomeAccountName,
-        costAccountName: product.costAccountName,
-      }));
-    }
-
-    return (document?.lines ?? []).filter((line) => !line.isService).map((line) => ({
-      id: line.id,
-      rowKey: `saved-line-${line.id}`,
-      productId: line.productId,
-      productName: line.productName,
-      quantity: line.quantity,
-      availableQuantity: line.quantity,
-      costPrice: line.costPrice || 0,
-      unitId: line.unitId ?? 0,
-      // amount is the line's net total; the price of one unit is unitPrice
-      unitPrice:
-        line.unitPrice ||
-        line.price ||
-        (line.quantity ? (line.amount || 0) / line.quantity : 0),
-      unitName: line.unitName,
-      vatRateId: line.vatRateId,
-      inventoryAccountId: line.inventoryAccountId ?? null,
-      incomeAccountId: line.incomeAccountId ?? null,
-      costAccountId: line.costAccountId ?? null,
-      inventoryAccountName: line.inventoryAccountName,
-      incomeAccountName: line.incomeAccountName,
-      costAccountName: line.costAccountName,
-    }));
-  }, [document?.lines, document?.products]);
+  const savedProducts = useMemo(() => toSelectedProducts(document), [document]);
 
   const products = useMemo(
     () => selectedProducts ?? (isEdit ? savedProducts : []),
@@ -164,7 +185,7 @@ export default function SaleAddEditPage() {
     () => initialDraft?.services ?? null,
   );
   const savedServices = useMemo(
-    () => (document ? savedServiceLines(document.products?.length ? document.products : (document.lines ?? [])) : []),
+    () => (document ? savedServiceLines(withNetPrices<SaleDocProduct | SaleDocTable>(document.products?.length ? document.products : (document.lines ?? []), document.priceIncludesVat)) : []),
     [document],
   );
   const services = selectedServices ?? savedServices;
@@ -207,6 +228,12 @@ export default function SaleAddEditPage() {
           exportDeclarationDate: document.exportDeclarationDate ?? null,
           facturaNumber: document.facturaNumber ?? "",
           facturaDate: document.facturaDate ?? null,
+          consignorId: document.consignorId ?? null,
+          consigneeId: document.consigneeId ?? null,
+          deliveryAddress: document.deliveryAddress ?? "",
+          orgBankAccountId: document.orgBankAccountId ?? null,
+          lotNumber: document.lotNumber ?? "",
+          responsibleName: document.responsibleName ?? null,
           advanceOffsetMode: document.advanceOffsetMode ?? 1,
           advanceDocumentId: document.advanceDocumentId ?? null,
           warehouseId: document.warehouseId,
@@ -223,12 +250,6 @@ export default function SaleAddEditPage() {
       const serviceError = serviceLinesError(services);
       if (serviceError) {
         toast.error(t(serviceError));
-        return;
-      }
-      // a sale kept as a draft goes through the warehouse and pricing steps, which take
-      // goods; services are sold on a sale posted at once
-      if (services.length > 0 && (isEdit || processingMode !== 2)) {
-        toast.error(t("saleServices.errors.postAtOnce"));
         return;
       }
       try {
@@ -262,8 +283,10 @@ export default function SaleAddEditPage() {
       // A marked line whose units are not all scanned or stated code-less cannot
       // leave the warehouse, so the document may only be kept as a draft: no stock
       // is reserved or moved and nothing is posted until the codes are entered.
-      let mode = processingMode;
-      if (!isEdit && processingMode === 2) {
+      // services have nothing to assemble at the warehouse: sold alone they are posted at once
+      const chosenMode = products.length === 0 ? 2 : processingMode;
+      let mode = chosenMode;
+      if (!isEdit && chosenMode === 2) {
         const incomplete = getIncompleteSaleMarkingLines(validProducts);
         if (incomplete.length) {
           const keepAsDraft = await modal.confirm({
@@ -286,12 +309,6 @@ export default function SaleAddEditPage() {
             cancelText: t("common.cancel"),
           });
           if (!keepAsDraft) return;
-          // a draft goes through the warehouse step, which takes goods only: a sale with
-          // services is assembled at once, so its codes must all be entered first
-          if (services.length > 0) {
-            toast.error(t("saleServices.errors.markingsRequired"));
-            return;
-          }
           mode = 1;
         }
       }
@@ -300,7 +317,7 @@ export default function SaleAddEditPage() {
         if (isEdit && document) {
           const payload: SaleDocUpdateForm = toSaleUpdatePayload(
             values,
-            validProducts,
+            allLines,
           );
           await updateSale.mutateAsync({ id: document.id, payload });
         } else {
@@ -310,7 +327,7 @@ export default function SaleAddEditPage() {
           };
           await createSale.mutateAsync(payload);
           clearSaleDraft(organizationId);
-          if (mode !== processingMode) toast.success(t("sale.messages.savedAsDraft"));
+          if (mode !== chosenMode) toast.success(t("sale.messages.savedAsDraft"));
         }
         navigate(isEdit && document?.statusId === 2 ? `/main/sales/sale/${document.id}` : "/main/sales/sale");
       } catch (error) {
@@ -445,6 +462,47 @@ export default function SaleAddEditPage() {
 
     previousWarehouseId.current = warehouseId;
   }, [isEdit, setSelectedProducts, warehouseId]);
+
+  // the copied sale's header and lines, put on the new sale once; its date, factura, power of attorney,
+  // declaration, advance and codes are its own
+  const copyApplied = useRef(false);
+  useEffect(() => {
+    if (!copied || copyApplied.current || !isDraftSynced) return;
+    copyApplied.current = true;
+    // the lines are the copied customer's and warehouse's: they are not cleared by the change
+    previousCounterpartyId.current = copied.counterpartyId;
+    previousWarehouseId.current = copied.warehouseId;
+    void formik.setValues({
+      ...createDefaultValues(),
+      counterpartyId: copied.counterpartyId,
+      contractId: copied.contractId ?? null,
+      priceTypeId: copied.priceTypeId ?? null,
+      warehouseId: copied.warehouseId,
+      currencyId: copied.currencyId,
+      consignorId: copied.consignorId ?? null,
+      consigneeId: copied.consigneeId ?? null,
+      deliveryAddress: copied.deliveryAddress ?? "",
+      orgBankAccountId: copied.orgBankAccountId ?? null,
+      lotNumber: copied.lotNumber ?? "",
+      customerAccountId: copied.customerAccountId ?? null,
+      vatAccountId: copied.vatAccountId ?? null,
+      comment: copied.comment ?? "",
+    });
+    queueMicrotask(() => {
+      setSelectedProducts(
+        toSelectedProducts(copied).map((line, index) => ({ ...line, id: undefined, rowKey: `copy-${index}` })),
+      );
+      setSelectedServices(
+        savedServiceLines(withNetPrices<SaleDocProduct | SaleDocTable>(copied.products?.length ? copied.products : (copied.lines ?? []), copied.priceIncludesVat)).map((line, index) => ({
+          ...line,
+          id: undefined,
+          rowKey: `copy-service-${index}`,
+        })),
+      );
+    });
+    // formik is a new object every render: applied once per copied sale
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [copied, isDraftSynced]);
 
   const saleConditionDraftKey = useMemo(
     () => getSaleConditionDraftKey(saleCondition),
@@ -602,17 +660,23 @@ export default function SaleAddEditPage() {
           onCancel={() => navigate(-1)}
           submitting={createSale.isPending || updateSale.isPending}
           disabled={createSale.isPending || updateSale.isPending}
+          services={{
+            count: services.length,
+            ...serviceTotals(services, serviceVatRates, vatPayerFlag),
+            onAdd: () => setSelectedServices([...services, newServiceLine(activeSaleCondition.vatRateId)]),
+            content: (
+              <SaleServiceLines
+                withDetails
+                lines={services}
+                onChange={setSelectedServices}
+                vatPayer={vatPayer.isVatPayer}
+                vatBenefits={vatBenefits}
+                disabled={createSale.isPending || updateSale.isPending}
+              />
+            ),
+          }}
+          extra={<SaleExtraFields formik={formik} />}
         />
-        {/* services are sold on a new sale only: a draft is edited goods by goods */}
-        {!isEdit && (
-          <SaleServiceLines
-            lines={services}
-            onChange={setSelectedServices}
-            vatPayer={vatPayer.isVatPayer}
-            vatBenefits={vatBenefits}
-            disabled={createSale.isPending || updateSale.isPending}
-          />
-        )}
       </div>
     </Form>
   );

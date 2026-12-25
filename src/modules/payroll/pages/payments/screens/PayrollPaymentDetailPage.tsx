@@ -332,7 +332,7 @@ export default function PayrollPaymentDetailPage() {
                             .filter(Boolean)
                             .join(" · "),
                         }))}
-                        style={{ height: 38, width: "100%" }}
+                        style={{ height: 30, width: "100%" }}
                       />
                     </Form.Item>
                   </Col>

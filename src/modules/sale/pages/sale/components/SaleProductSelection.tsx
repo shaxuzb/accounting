@@ -1,8 +1,13 @@
-import { Button, Input, Select, Switch, Table, Tag, Tooltip } from "antd";
+import { filterByLabel } from "@/shared/utils/foldUz";
+import { ConfigProvider, Button, Dropdown, Input, Select, Switch, Table, Tabs, Tag, Tooltip } from "antd";
+import OpenRecordArea from "@/components/fields/OpenRecordArea";
 import OpenRecordLink from "@/components/fields/OpenRecordLink";
+import { purchasePermissions } from "@/modules/purchase/pages/purchase/constants/permissions";
+import { purchaseService } from "@/modules/purchase/pages/purchase/services/purchaseService";
+import { useAppSelector } from "@/store/hooks";
 import type { TableColumnsType } from "antd";
-import { Pencil, Plus, QrCode, Save, Trash2, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Pencil, Plus, QrCode, Save, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { resolveProductAccounts } from "@/shared/productAccounts";
 import toast from "react-hot-toast";
@@ -52,6 +57,12 @@ import {
   getVatPercent,
   type VatRateOption,
 } from "../utils/lineVat";
+import { compactTable, tableControlHeight } from "../utils/compactTable";
+import { moveLine } from "../utils/moveLine";
+import LineActions from "./LineActions";
+import SaleChangeLinesModal from "./SaleChangeLinesModal";
+import SaleFromPurchaseModal from "./SaleFromPurchaseModal";
+import { changedPrice, type LineChange } from "../utils/changeLines";
 import SaleWarehouseProductsModal from "./SaleWarehouseProductsModal";
 import SaleLineAccountsDrawer, {
   type SaleLineAccountValues,
@@ -101,7 +112,13 @@ interface Props {
   typePrices?: Map<number, { price: number; priceIncludesVat: boolean }>;
   /** Raised to refill the lines' prices from {@link typePrices} (1C «Перезаполнить цены»). */
   refillToken?: number;
+  /** The services sold with the goods, on a tab of their own (1C «Товары» | «Услуги»). */
+  services: { count: number; amount: number; vatAmount: number; onAdd: () => void; content: ReactNode };
+  /** The header's less used fields, on a last tab (1C «Дополнительно»). */
+  extra?: ReactNode;
 }
+
+type LinesTab = "goods" | "services" | "extra";
 
 /** Code-less units of the product left in stock, from the batches kept on the line. */
 const getAvailableUnmarked = (line: SaleSelectedProduct) =>
@@ -111,7 +128,6 @@ const getAvailableUnmarked = (line: SaleSelectedProduct) =>
   );
 
 const newRowKey = "__new__";
-const tableControlHeight = 32;
 const EMPTY_STOCK_PRODUCTS: SaleProductStock[] = [];
 const EMPTY_VAT_RATE_OPTIONS: VatRateOption[] = [];
 const EMPTY_MARKING_PRODUCTS: SaleAvailableProduct[] = [];
@@ -245,9 +261,12 @@ const recalculateLine = ({
       ? line.costPrice
       : prices.costPrice || line.costPrice;
   const shouldKeepManualPrice = keepManualPrice && line.priceType === "manual";
+  const followsMargin = Boolean(line.marginTyped) && unitPrice === undefined;
   const nextUnitPrice =
     unitPrice ??
-    (shouldKeepManualPrice
+    (followsMargin
+      ? roundMoney(getSalePriceByMarkup(costRate > 1 ? roundMoney(nextCostPrice / costRate) : nextCostPrice, markupPercent))
+      : shouldKeepManualPrice
       ? line.unitPrice
       : costRate > 1
         ? getSalePriceByMarkup(nextCostPrice / costRate, markupPercent)
@@ -271,6 +290,7 @@ const recalculateLine = ({
     costPrice: nextCostPrice,
     unitPrice: nextUnitPrice,
     markupPercent,
+    marginTyped: followsMargin,
     layers: allocatedLayers.map((layer) => ({
       ...layer,
       salePrice: shouldKeepManualPrice ? nextUnitPrice : layer.salePrice,
@@ -301,7 +321,12 @@ export default function SaleProductSelection({
   allowDiscount = false,
   typePrices,
   refillToken = 0,
+  services,
+  extra,
 }: Props) {
+  // a document of services only opens on them; after that the tab is the user's
+  const [pickedTab, setPickedTab] = useState<LinesTab | null>(null);
+  const tab = pickedTab ?? (services.count > 0 && products.length === 0 ? "services" : "goods");
   const { t } = useTranslation();
   const costRate = Number(exchangeRate) > 1 ? Number(exchangeRate) : 1;
   // the stock cost (UZS) in the document currency, where prices and markups are counted
@@ -309,6 +334,13 @@ export default function SaleProductSelection({
     costRate > 1 ? roundMoney((costPrice || 0) / costRate) : costPrice;
   const [search, setSearch] = useState("");
   const [warehouseOpen, setWarehouseOpen] = useState(false);
+  // 1C «Заполнить по поступлению» (replace) and «Добавить из поступления» (add)
+  const [purchaseFill, setPurchaseFill] = useState<"replace" | "add" | null>(null);
+  const [filling, setFilling] = useState(false);
+  const [changeOpen, setChangeOpen] = useState(false);
+  const canSeePurchases = useAppSelector((state) =>
+    (state.auth.user?.user.permissions ?? []).includes(purchasePermissions.view),
+  );
   const [accountLine, setAccountLine] = useState<SaleSelectedProduct | null>(
     null,
   );
@@ -643,9 +675,9 @@ export default function SaleProductSelection({
       const detail = normalizeProductPriceDetails(response, product);
       const existingLine =
         rowKey && !isNewRow(rowKey)
-          ? products.find((item) => item.rowKey === rowKey)
+          ? productsRef.current.find((item) => item.rowKey === rowKey)
           : !rowKey
-            ? products.find((item) => item.productId === productId)
+            ? productsRef.current.find((item) => item.productId === productId)
             : undefined;
       const salePriceBySelection =
         overrideSalePrice === undefined ? undefined : Number(overrideSalePrice);
@@ -784,21 +816,23 @@ export default function SaleProductSelection({
         stockLayers: aggregateStockMode ? detail.layers : undefined,
       };
 
-      const currentExistingLine = products.find((item) =>
+      // several products may be added in a row, faster than the page renders: each is put on what
+      // the one before it left
+      const currentProducts = productsRef.current;
+      const currentExistingLine = currentProducts.find((item) =>
         existingLine
           ? item.rowKey === existingLine.rowKey
           : !rowKey && item.productId === productId,
       );
       const calculatedNextLine = syncLineAmounts(nextLine);
-      onChange(
-        currentExistingLine
-          ? products.map((item) =>
-              item.rowKey === currentExistingLine.rowKey
-                ? calculatedNextLine
-                : item,
-            )
-          : [...products, calculatedNextLine],
-      );
+      productsRef.current = currentExistingLine
+        ? currentProducts.map((item) =>
+            item.rowKey === currentExistingLine.rowKey
+              ? calculatedNextLine
+              : item,
+          )
+        : [...currentProducts, calculatedNextLine];
+      onChange(productsRef.current);
 
       if (!existingLine) {
         if (isNewRow(rowKey)) {
@@ -813,6 +847,84 @@ export default function SaleProductSelection({
     } finally {
       setLoadingProductId(null);
     }
+  };
+
+  const fillFromPurchase = async (purchaseId: number) => {
+    setFilling(true);
+    try {
+      const { items } = await purchaseService.lines({ docId: purchaseId, pageSize: 1000 });
+      const quantities = new Map<number, number>();
+      const names = new Map<number, string>();
+      items.forEach((line) => {
+        quantities.set(line.productId, (quantities.get(line.productId) ?? 0) + Number(line.quantity));
+        names.set(line.productId, line.productName);
+      });
+      // what is not in the warehouse now is not taken, and what is left of it is taken as it is
+      const missing: string[] = [];
+      const reduced: string[] = [];
+      const taken: { productId: number; quantity: number }[] = [];
+      const adding = purchaseFill === "add";
+      quantities.forEach((quantity, productId) => {
+        const product = productById.get(productId);
+        const stock = product ? getAvailableQuantity(product) : 0;
+        const already = adding
+          ? (productsRef.current.find((line) => line.productId === productId)?.quantity ?? 0)
+          : 0;
+        const wanted = already + quantity;
+        if (!(stock - already > 0)) {
+          missing.push(names.get(productId) ?? "");
+          return;
+        }
+        if (wanted > stock) reduced.push(names.get(productId) ?? "");
+        taken.push({ productId, quantity: Math.min(wanted, stock) });
+      });
+      if (taken.length && !adding) {
+        productsRef.current = [];
+        onChange([]);
+      }
+      for (const { productId, quantity } of taken)
+        await handleSelectProduct(productId, undefined, undefined, undefined, quantity);
+      if (taken.length) toast.success(t("sale.fill.done", { count: taken.length }));
+      if (missing.length) toast.error(t("sale.fill.missing", { names: missing.join(", ") }), { duration: 8000 });
+      if (reduced.length) toast(t("sale.fill.reduced", { names: reduced.join(", ") }), { duration: 8000 });
+      if (taken.length) setPurchaseFill(null);
+    } catch (error) {
+      errorHandlers(error);
+    } finally {
+      setFilling(false);
+    }
+  };
+
+  const applyChange = (keys: string[], change: LineChange) => {
+    const chosen = new Set(keys);
+    let changed = 0;
+    const nextProducts = products.map((line) => {
+      if (!line.productId || !chosen.has(line.rowKey ?? "")) return line;
+      if (change.kind === "vatRate") {
+        changed += 1;
+        return syncLineAmounts({ ...line, vatRateId: change.vatRateId });
+      }
+      const unitPrice = changedPrice(change, line.unitPrice, docCost(line.costPrice));
+      if (unitPrice === null) return line;
+      changed += 1;
+      return syncLineAmounts(
+        recalculateLine({
+          line: { ...line, priceType: "manual" },
+          markupPercent: getMarkupPercent(docCost(line.costPrice), unitPrice),
+          unitPrice,
+          costingMethodId: saleCondition.costingMethodId,
+          costRate,
+        }),
+      );
+    });
+    // the fields show what was typed in them until it is cleared
+    keys.forEach((key) => {
+      clearManualTotal(key);
+      clearManualSalePrice(key);
+    });
+    onChange(nextProducts);
+    setChangeOpen(false);
+    toast.success(t("sale.change.done", { count: changed }));
   };
 
   const updateLine = (
@@ -954,7 +1066,7 @@ export default function SaleProductSelection({
       const unitPrice =
         line.priceType === "manual"
           ? line.unitPrice
-          : getSalePriceByMarkup(docCost(costPrice), line.markupPercent ?? 0);
+          : roundMoney(getSalePriceByMarkup(docCost(costPrice), line.markupPercent ?? 0));
 
       return {
         ...line,
@@ -1228,20 +1340,22 @@ export default function SaleProductSelection({
       dataIndex: "indexId",
       title: t("common.rowNumber"),
       align: "center",
+      width: 44,
       className: "whitespace-nowrap",
     },
     {
       dataIndex: "productName",
       title: t("sale.fields.product"),
-      width: 450,
+      width: 400,
       render: (_, record) => (
         // the chosen product's card opens in place beside it (1C: the line's «Номенклатура» opened)
         <div className="flex items-center gap-1">
+        <OpenRecordArea path={selectListEndpoints.productsSelectList} id={record.productId}>
         <Select
           showSearch
-          optionFilterProp="label"
+          filterOption={filterByLabel}
           size="middle"
-          className="min-w-0 flex-1"
+          className="w-full"
           popupMatchSelectWidth={false}
           placeholder={t("purchase.fields.product")}
           value={record.productId || undefined}
@@ -1263,6 +1377,7 @@ export default function SaleProductSelection({
             handleSelectProduct(Number(value), record.rowKey)
           }
         />
+        </OpenRecordArea>
         <OpenRecordLink path={selectListEndpoints.productsSelectList} id={record.productId} />
         </div>
       ),
@@ -1317,13 +1432,13 @@ export default function SaleProductSelection({
     {
       dataIndex: "unitName",
       title: t("purchase.fields.unit"),
-      width: 120,
+      width: 70,
       render: (value) => value || t("sale.fields.piece"),
     },
     {
       dataIndex: "availableQuantity",
       title: t("warehouse.lines.stock"),
-      width: 120,
+      width: 80,
       align: "center",
       render: (_, record) => {
         const stock = Number(getLineStock(record) ?? 0);
@@ -1339,7 +1454,7 @@ export default function SaleProductSelection({
     {
       dataIndex: "quantity",
       title: t("openingInventory.fields.quantity"),
-      width: 120,
+      width: 90,
       render: (value, record) =>
         isNewRow(record.rowKey) ? (
           <InputNumberFormat
@@ -1368,8 +1483,9 @@ export default function SaleProductSelection({
                 recalculateLine({
                   line,
                   quantity: Number(quantity ?? 0),
+                  // a typed margin holds instead: the price follows the cost of the new quantity
                   unitPrice:
-                    line.priceType === "manual" || line.id
+                    !line.marginTyped && (line.priceType === "manual" || line.id)
                       ? line.unitPrice
                       : undefined,
                   costingMethodId: saleCondition.costingMethodId,
@@ -1385,7 +1501,7 @@ export default function SaleProductSelection({
       dataIndex: "costPrice",
       title: t("sale.fields.estimatedCost"),
       align: "center",
-      width: 160,
+      width: 120,
       // Shown, not typed: the server writes off the batches and the cost of goods
       // sold follows from what they gave up, so a hand-entered figure would only
       // disagree with the ledger.
@@ -1398,6 +1514,51 @@ export default function SaleProductSelection({
       ),
     },
     {
+      // the margin over the cost and the price work each other out
+      dataIndex: "markupPercent",
+      title: (
+        <Tooltip title={t("sale.fields.marginHint")}>
+          <span>{t("sale.fields.margin")}</span>
+        </Tooltip>
+      ),
+      width: 90,
+      render: (_, record) => {
+        const cost = docCost(record.costPrice);
+        const inputKey = record.rowKey ?? `product-${record.productId}`;
+        const typedPrice = manualSalePriceValues[inputKey];
+        const price = typedPrice === undefined ? roundMoney(record.unitPrice) : Number(typedPrice ?? 0);
+        return (
+          <InputNumberFormat
+            standalone
+            height={tableControlHeight}
+            min={-100}
+            precision={2}
+            value={
+              cost > 0 && !isNewRow(record.rowKey)
+                ? record.marginTyped && typedPrice === undefined
+                  ? record.markupPercent
+                  : roundMoney(getMarkupPercent(cost, price))
+                : null
+            }
+            // without a cost there is nothing to count the margin from
+            disabled={isNewRow(record.rowKey) || disabled || !(cost > 0)}
+            onValueChange={(margin) => {
+              clearManualTotal(record.rowKey);
+              clearManualSalePrice(record.rowKey);
+              updateLine(record.rowKey, (line) =>
+                recalculateLine({
+                  line: { ...line, priceType: "costPlusPercent", marginTyped: true },
+                  markupPercent: Number(margin ?? 0),
+                  costingMethodId: saleCondition.costingMethodId,
+                  costRate,
+                }),
+              );
+            }}
+          />
+        );
+      },
+    },
+    {
       dataIndex: "unitPrice",
       // The sale price is net: VAT is added on top of it. A shelf price that already
       // holds VAT goes into "Total (with VAT)", which works the net price back out.
@@ -1408,7 +1569,7 @@ export default function SaleProductSelection({
       ) : (
         t("sale.fields.price")
       ),
-      width: 170,
+      width: 130,
       render: (_, record) => {
         const priceInputKey = record.rowKey ?? `product-${record.productId}`;
         const hasManualSalePrice = Object.prototype.hasOwnProperty.call(
@@ -1530,12 +1691,12 @@ export default function SaleProductSelection({
     {
       dataIndex: "vatRateId",
       title: t("sale.fields.vatRateAndAmount"),
-      width: 270,
+      width: 230,
       render: (_, record) => (
         <div className="flex h-8 items-center gap-2">
           <Select
             showSearch
-            optionFilterProp="label"
+            filterOption={filterByLabel}
             size="middle"
             className="min-w-28"
             value={record.vatRateId ?? undefined}
@@ -1567,7 +1728,7 @@ export default function SaleProductSelection({
       dataIndex: "total",
       title: vatPayer ? t("sale.fields.totalWithVat") : t("common.total"),
       align: "center",
-      width: 190,
+      width: 140,
       render: (_, record) => {
         const totalInputKey = record.rowKey ?? `product-${record.productId}`;
         const hasManualTotal = Object.prototype.hasOwnProperty.call(
@@ -1635,7 +1796,7 @@ export default function SaleProductSelection({
     {
       dataIndex: "accounts",
       title: t("openingInventory.fields.accounts"),
-      width: 280,
+      width: 210,
       render: (_, record) => (
         <div className="flex min-w-30 items-center">
           <span
@@ -1657,16 +1818,20 @@ export default function SaleProductSelection({
     },
     {
       dataIndex: "actions",
-      width: 70,
+      width: 90,
       // title: "Amallar",
       align: "center",
       render: (_, record) => (
-        <Button
-          danger
-          type="text"
-          icon={<Trash2 className="size-4" />}
+        <LineActions
           disabled={disabled}
-          onClick={() =>
+          first={products[0]?.rowKey === record.rowKey}
+          last={products[products.length - 1]?.rowKey === record.rowKey}
+          onMove={
+            isNewRow(record.rowKey)
+              ? undefined
+              : (step) => onChange(moveLine(products, record.rowKey, step))
+          }
+          onRemove={() =>
             isNewRow(record.rowKey)
               ? removeEmptyRow(record.rowKey)
               : onChange(
@@ -1799,10 +1964,26 @@ export default function SaleProductSelection({
 
   return (
     <Card className="overflow-hidden border border-border">
+      <Tabs
+        size="small"
+        className="px-3! [&_.ant-tabs-nav]:mb-0!"
+        activeKey={tab}
+        onChange={(key) => setPickedTab(key as LinesTab)}
+        items={[
+          { key: "goods", label: `${t("sale.goodsTab")} (${products.length})` },
+          { key: "services", label: `${t("saleServices.title")} (${services.count})` },
+          ...(extra ? [{ key: "extra", label: t("sale.extra.title") }] : []),
+        ]}
+      />
       <div className="flex w-full flex-nowrap items-center justify-between gap-3 overflow-x-auto border-b border-border p-3">
         <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-          {/* the block's heading (services are in their own block below), not a button */}
-          <span className="px-2 font-semibold">{t("purchase.fields.goods")}</span>
+          {tab === "services" && (
+            <Button icon={<Plus className="size-4" />} disabled={disabled} onClick={services.onAdd}>
+              {t("saleServices.add")}
+            </Button>
+          )}
+          {tab === "goods" && (
+          <>
           <Button
             className="w-32"
             disabled={disabled || !warehouseId}
@@ -1817,9 +1998,33 @@ export default function SaleProductSelection({
           >
             {t("sale.actions.addGoods")}
           </Button>
-          {/* <Button>Qo'shimcha</Button> */}
+          {canSeePurchases && aggregateStockMode && (
+            <Dropdown
+              disabled={disabled || !warehouseId || filling}
+              menu={{
+                items: [
+                  { key: "replace", label: t("sale.fill.fromPurchase") },
+                  { key: "add", label: t("sale.fill.addFromPurchase") },
+                ],
+                onClick: ({ key }) => setPurchaseFill(key as "replace" | "add"),
+              }}
+            >
+              <Button icon={<ChevronDown className="size-4" />} iconPosition="end" loading={filling}>
+                {t("sale.fill.button")}
+              </Button>
+            </Dropdown>
+          )}
+          <Button
+            icon={<Pencil className="size-4" />}
+            disabled={disabled || products.length === 0}
+            onClick={() => setChangeOpen(true)}
+          >
+            {t("sale.change.button")}
+          </Button>
+          </>
+          )}
         </div>
-        {onMarkingModeChange && (
+        {tab === "goods" && onMarkingModeChange && (
           <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
             <span className="text-sm font-medium">
               {t("sale.actions.withMarking")}
@@ -1860,6 +2065,11 @@ export default function SaleProductSelection({
           </Button>
         </div>
       </div>
+      {tab === "services" && services.content}
+      {/* kept in the form while another tab is open, so nothing typed is lost */}
+      {extra && <div className={tab === "extra" ? "p-3" : "hidden"}>{extra}</div>}
+      <div className={tab === "goods" ? undefined : "hidden"}>
+      <ConfigProvider theme={compactTable}>
       <Table<SaleSelectedProduct>
         columns={
           vatPayer
@@ -1871,8 +2081,8 @@ export default function SaleProductSelection({
         }
         dataSource={tableData}
         pagination={false}
-        tableLayout="auto"
-        scroll={{ x: 2450 }}
+        tableLayout="fixed"
+        scroll={{ x: 1900 }}
         expandable={
           aggregateStockMode
             ? undefined
@@ -1906,10 +2116,12 @@ export default function SaleProductSelection({
               }
         }
       />
-      <div className="border-t border-border p-4">
-        <div className="mb-4">
+      </ConfigProvider>
+      </div>
+      <div className="border-t border-border p-3">
+        <div className="mb-3">
           <div>
-            <div className="mb-1 text-sm text-muted-second">
+            <div className="mb-1 text-xs text-muted-second">
               {t("sale.fields.comment")}
             </div>
             <Input.TextArea
@@ -1924,46 +2136,69 @@ export default function SaleProductSelection({
         >
           {vatPayer && (
             <>
-              <div className="border-b border-border px-4 py-3 text-center sm:border-b-0 sm:border-r">
+              <div className="border-b border-border px-4 py-2 text-center sm:border-b-0 sm:border-r">
                 <div className="text-xs text-secondary-text">
                   {t("sale.fields.amountWithoutVat")}
                 </div>
-                <div className="mt-1 text-base font-semibold">
-                  {numberSpacing(totals.amount, undefined, true)}
+                <div className="mt-0.5 text-sm font-semibold">
+                  {numberSpacing(totals.amount + services.amount, undefined, true)}
                 </div>
               </div>
-              <div className="border-b border-border px-4 py-3 text-center sm:border-b-0 sm:border-r">
+              <div className="border-b border-border px-4 py-2 text-center sm:border-b-0 sm:border-r">
                 <div className="text-xs text-secondary-text">
                   {t("sale.fields.vatAmount")}
                 </div>
-                <div className="mt-1 text-base font-semibold">
-                  {numberSpacing(totals.vatAmount, undefined, true)}
+                <div className="mt-0.5 text-sm font-semibold">
+                  {numberSpacing(totals.vatAmount + services.vatAmount, undefined, true)}
                 </div>
               </div>
             </>
           )}
-          <div className="bg-primary/5 px-4 py-3 text-center">
+          <div className="bg-primary/5 px-4 py-2 text-center">
             <div className="text-xs text-secondary-text">
               {vatPayer ? t("common.total") : t("sale.fields.totalNoVatPayer")}
             </div>
-            <div className="mt-1 text-base font-bold text-primary">
-              {numberSpacing(totals.totalAmount, undefined, true)}
+            <div className="mt-0.5 text-sm font-bold text-primary">
+              {numberSpacing(totals.totalAmount + services.amount + services.vatAmount, undefined, true)}
             </div>
           </div>
         </div>
-        <div className="sticky bottom-0 z-10 flex justify-center border-t border-border bg-primary-bg/95 py-2 backdrop-blur">
-          <Tooltip title={t("sale.actions.addLine")}>
+        {tab !== "extra" && <div className="sticky bottom-0 z-10 flex justify-center border-t border-border bg-primary-bg/95 py-2 backdrop-blur">
+          <Tooltip title={t(tab === "services" ? "saleServices.add" : "sale.actions.addLine")}>
             <Button
               type="primary"
               shape="circle"
               size="large"
               className="shadow-md"
               icon={<Plus className="size-5" />}
-              onClick={handleAddEmptyRow}
+              disabled={disabled}
+              onClick={tab === "services" ? services.onAdd : handleAddEmptyRow}
             />
           </Tooltip>
-        </div>
+        </div>}
       </div>
+      {purchaseFill && (
+        <SaleFromPurchaseModal
+          open
+          warehouseId={warehouseId}
+          loading={filling}
+          onPick={(purchase) => void fillFromPurchase(Number(purchase.id))}
+          onClose={() => setPurchaseFill(null)}
+        />
+      )}
+      {changeOpen && (
+        <SaleChangeLinesModal
+          lines={products}
+          vatPayer={vatPayer}
+          vatRates={vatRateOptions.map((rate) => ({
+            value: rate.id,
+            label: rate.name,
+          }))}
+          docCost={docCost}
+          onApply={applyChange}
+          onClose={() => setChangeOpen(false)}
+        />
+      )}
       <SaleWarehouseProductsModal
         open={warehouseOpen}
         products={stockProducts}

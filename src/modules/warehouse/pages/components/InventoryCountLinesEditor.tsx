@@ -1,3 +1,5 @@
+import OpenRecordArea from "@/components/fields/OpenRecordArea";
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -341,37 +343,35 @@ export default function InventoryCountLinesEditor({
       title: t("warehouse.fields.productName"),
       dataIndex: "productId",
       render: (_, line, index) => (
-        <Select
-          className="w-full"
-          showSearch
-          allowClear
-          placeholder={t("warehouse.lines.selectProduct")}
-          value={line.productId ?? undefined}
-          loading={productsQuery.isLoading || productsQuery.isFetching}
-          disabled={isReadOnly}
-          options={(productsQuery.data ?? []).map((item) => ({
-            value: item.id,
-            label: item.name ?? item.id,
-          }))}
-          filterOption={(input, option) =>
-            String(option?.label ?? "")
-              .toLowerCase()
-              .includes(input.toLowerCase())
-          }
-          onChange={(value) => {
-            if (value === undefined || value === null) {
-              updateLine(index, (current) => ({
-                ...current,
-                productId: null,
-                unitId: null,
-                defaultCostPrice: null,
-                items: [createDefaultInventoryCountItem()],
-              }));
-              return;
-            }
-            handleProductChange(index, Number(value));
-          }}
-        />
+        <OpenRecordArea path={selectListEndpoints.productsSelectList} id={line.productId}>
+          <Select
+            className="w-full"
+            showSearch
+            allowClear
+            placeholder={t("warehouse.lines.selectProduct")}
+            value={line.productId ?? undefined}
+            loading={productsQuery.isLoading || productsQuery.isFetching}
+            disabled={isReadOnly}
+            options={(productsQuery.data ?? []).map((item) => ({
+              value: item.id,
+              label: item.name ?? item.id,
+            }))}
+            filterOption={filterByLabel}
+            onChange={(value) => {
+              if (value === undefined || value === null) {
+                updateLine(index, (current) => ({
+                  ...current,
+                  productId: null,
+                  unitId: null,
+                  defaultCostPrice: null,
+                  items: [createDefaultInventoryCountItem()],
+                }));
+                return;
+              }
+              handleProductChange(index, Number(value));
+            }}
+          />
+        </OpenRecordArea>
       ),
     },
     {

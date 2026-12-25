@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Select } from "antd";
 import { useEffect } from "react";
 import type { BankChartAccountOption } from "../types/type";
@@ -35,7 +36,7 @@ export default function BankTransactionOffsetAccountSelect({
       value={value || undefined}
       placeholder={t("bank.placeholders.selectAccount")}
       loading={loading}
-      optionFilterProp="label"
+      filterOption={filterByLabel}
       options={options.map((option) => ({
         value: option.id,
         label: chartAccountOptionLabel(option),

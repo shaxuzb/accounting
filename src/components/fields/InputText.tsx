@@ -55,7 +55,7 @@ const InputText = <T extends object>({
         style={{
           backgroundColor: "transparent",
           padding: "0px 10px",
-          height: "38px",
+          height: "30px",
         }}
       />
     </Form.Item>

@@ -14,13 +14,13 @@ export const stockArticle: ManualArticle = {
   sectionId: "warehouse",
   title: "Ombordagi qoldiqlar",
   summary:
-    "Omborda hozir nima va qancha borligini tannarxi bilan ko'rish: guruhlar, tovarlar, omborlar bo'yicha filtr va markirovka kodlari.",
+    "Omborda hozir nima va qança borligini tannarxi bilan köriş: guruhlar, tovarlar, omborlar böyiça filtr va markirovka kodlari.",
   routes: ["/main/warehouses/warehouse"],
   screenshots: [
     {
       src: "/manual/warehouse/stock.jpg",
       alt: "Omborxona — qoldiqlar",
-      caption: "Ombor → Omborxona. Guruh qatorini «+» bilan ochsangiz, har bir tovar qoldig'i va tannarxi ko'rinadi.",
+      caption: "Ombor → Omborxona. Guruh qatorini «+» bilan oçsangiz, har bir tovar qoldiği va tannarxi körinadi.",
       width: 1568,
       height: 430,
       markers: [
@@ -33,43 +33,43 @@ export const stockArticle: ManualArticle = {
         stock(7, 1100, 175, [1015, 195, 1115, 375]),
         stock(8, 1218, 175, [1200, 195, 1355, 375]),
         stock(9, 1382, 175, [1356, 195, 1540, 375]),
-        stock(10, 1400, 394, [283, 380, 1540, 410], { callout: "2910 hisobi qoldig'iga teng", calloutSide: "left" }),
+        stock(10, 1400, 394, [283, 380, 1540, 410], { callout: "2910 hisobi qoldiğiga teng", calloutSide: "left" }),
       ],
     },
   ],
   purpose:
-    "Har bir tovarning hozirgi qoldig'i, o'rtacha tannarxi va jami qiymatini ko'rish — barcha omborlar bo'yicha yoki bitta ombor bo'yicha.",
+    "Har bir tovarning hozirgi qoldiği, örtaça tannarxi va jami qiymatini köriş — barça omborlar böyiça yoki bitta ombor böyiça.",
   why:
-    "Sotishdan oldin tovar bormi, qayerda va qancha turibdi, ombor qiymati buxgalteriya (2910) bilan mosmi — shu sahifadan tekshiriladi.",
+    "Sotişdan oldin tovar bormi, qayerda va qança turibdi, ombor qiymati buxgalteriya (2910) bilan mosmi — şu sahifadan tekşiriladi.",
   prerequisites: [
     { title: "Tovarlar katalogda", articleId: "warehouse/products" },
-    { title: "Tovar xarid yoki boshlang'ich qoldiq bilan kirim qilingan", articleId: "purchases/purchase" },
+    { title: "Tovar xarid yoki boşlanğiç qoldiq bilan kirim qilingan", articleId: "purchases/purchase" },
   ],
   related: {
-    center: "Ombor qoldig'i",
+    center: "Ombor qoldiği",
     items: [
-      { title: "Sotib olish", articleId: "purchases/purchase" },
+      { title: "Sotib oliş", articleId: "purchases/purchase" },
       { title: "Sotuv", articleId: "sales/sale" },
-      { title: "Omborlararo ko'chirish", articleId: "warehouse/transfers" },
+      { title: "Omborlararo köçiriş", articleId: "warehouse/transfers" },
       { title: "Inventarizatsiya", articleId: "warehouse/inventory" },
     ],
   },
   steps: [
     {
       title: "Omborni tanlang",
-      text: "Barcha omborlar yig'indisi uchun maydonni bo'sh qoldiring yoki bitta omborni tanlang.",
+      text: "Barça omborlar yiğindisi uçun maydonni böş qoldiring yoki bitta omborni tanlang.",
     },
     {
-      title: "Guruhni oching",
-      text: "Guruh qatoridagi «+» ni bosing — har bir tovar qoldig'i, tannarxi va summasi chiqadi.",
+      title: "Guruhni oçing",
+      text: "Guruh qatoridagi «+» ni bosing — har bir tovar qoldiği, tannarxi va summasi çiqadi.",
     },
     {
       title: "Qidiring",
-      text: "Tovar yoki guruh nomini yozing — mos guruhlar o'zi ochiladi.",
+      text: "Tovar yoki guruh nomini yozing — mos guruhlar özi oçiladi.",
     },
     {
-      title: "Markirovkalarni ko'ring",
-      text: "Markirovkali tovarda «CH» tugmasi omborda turgan har bir kodni ko'rsatadi.",
+      title: "Markirovkalarni köring",
+      text: "Markirovkali tovarda «Ç» tugmasi omborda turgan har bir kodni körsatadi.",
     },
   ],
   fieldGroups: [
@@ -78,20 +78,20 @@ export const stockArticle: ManualArticle = {
       fields: [
         {
           n: 1,
-          name: "Qidirish",
-          enter: "Guruh yoki tovar nomi (tovar ichida MXIK kodi bo'yicha ham).",
-          onChange: "Mos kelgan guruhlar o'zi ochiladi va faqat mos tovarlar ko'rinadi.",
+          name: "Qidiriş",
+          enter: "Guruh yoki tovar nomi (tovar içida MXIK kodi böyiça ham).",
+          onChange: "Mos kelgan guruhlar özi oçiladi va faqat mos tovarlar körinadi.",
         },
         {
           n: 2,
           name: "Ombor",
-          enter: "Bitta ombor. Bo'sh — barcha omborlar qo'shib ko'rsatiladi.",
-          onChange: "Ochilgan guruhlar yopiladi, raqamlar shu ombor bo'yicha qayta hisoblanadi.",
+          enter: "Bitta ombor. Böş — barça omborlar qöşib körsatiladi.",
+          onChange: "Oçilgan guruhlar yopiladi, raqamlar şu ombor böyiça qayta hisoblanadi.",
         },
         {
           n: 3,
-          name: "Yangilash",
-          enter: "Ma'lumotni qayta yuklaydi (boshqa oynada hujjat o'tkazilgan bo'lsa).",
+          name: "Yangilaş",
+          enter: "Ma'lumotni qayta yuklaydi (boşqa oynada hujjat ötkazilgan bölsa).",
         },
       ],
     },
@@ -100,15 +100,15 @@ export const stockArticle: ManualArticle = {
       fields: [
         {
           n: 4,
-          name: "«+» (ochish)",
-          enter: "Guruh tovarlarini shu yerda ko'rsatadi. Guruh nomini bossangiz, alohida sahifada ochiladi.",
+          name: "«+» (oçiş)",
+          enter: "Guruh tovarlarini şu yerda körsatadi. Guruh nomini bossangiz, alohida sahifada oçiladi.",
         },
         {
           n: 5,
           name: "Miqdori · Tannarx · Umumiy narx",
           enter:
-            "Guruhdagi barcha tovarlar soni, bir birlikning o'rtacha tannarxi va qoldiqning tannarx bo'yicha jami qiymati.",
-          affects: "Umumiy narx guruh ichidagi tovarlar «Umumiy narx» yig'indisiga teng.",
+            "Guruhdagi barça tovarlar soni, bir birlikning örtaça tannarxi va qoldiqning tannarx böyiça jami qiymati.",
+          affects: "Umumiy narx guruh içidagi tovarlar «Umumiy narx» yiğindisiga teng.",
         },
       ],
     },
@@ -117,62 +117,62 @@ export const stockArticle: ManualArticle = {
       fields: [
         {
           n: 6,
-          name: "CH (markirovkalar)",
-          enter: "Bosilsa, shu tovarning omborda turgan markirovka kodlari ro'yxati ochiladi (nusxa olish mumkin).",
-          affects: "Markirovkasiz tovarda ro'yxat bo'sh — «Markirovkalar topilmadi».",
+          name: "Ç (markirovkalar)",
+          enter: "Bosilsa, şu tovarning omborda turgan markirovka kodlari röyxati oçiladi (nusxa oliş mumkin).",
+          affects: "Markirovkasiz tovarda röyxat böş — «Markirovkalar topilmadi».",
         },
         {
           n: 7,
           name: "Qoldiq",
-          enter: "Hozirgi miqdor (bugungi holat; o'tgan sanadagi qoldiq hujjatlar ichida ko'rinadi).",
-          affects: "Sotuv va ko'chirishda shundan ortiq chiqarib bo'lmaydi.",
+          enter: "Hozirgi miqdor (bugungi holat; ötgan sanadagi qoldiq hujjatlar içida körinadi).",
+          affects: "Sotuv va köçirişda şundan ortiq çiqarib bölmaydi.",
         },
         {
           n: 8,
           name: "Tannarx",
-          enter: "Bir birlikning o'rtacha tannarxi: qoldiq partiyalari qiymati ÷ miqdor.",
+          enter: "Bir birlikning örtaça tannarxi: qoldiq partiyalari qiymati ÷ miqdor.",
           affects:
-            "Qo'shimcha xarajat va bojxona deklaratsiyasi partiya tannarxini oshiradi; tovar hisob siyosatidagi usulda chiqadi: FIFO — eng eski partiyadan, o'rtacha — har partiyadan qoldiq ulushiga mutanosib (o'rtacha tannarxda).",
+            "Qöşimça xarajat va bojxona deklaratsiyasi partiya tannarxini oşiradi; tovar hisob siyosatidagi usulda çiqadi: FIFO — eng eski partiyadan, örtaça — har partiyadan qoldiq uluşiga mutanosib (örtaça tannarxda).",
         },
         {
           n: 9,
           name: "Umumiy narx",
-          enter: "Qoldiqning tannarx bo'yicha qiymati: har partiya miqdori × birlik tannarxi.",
-          affects: "Barcha tovarlar yig'indisi buxgalteriyadagi ombor hisobi (2910) qoldig'iga teng bo'lishi kerak.",
+          enter: "Qoldiqning tannarx böyiça qiymati: har partiya miqdori × birlik tannarxi.",
+          affects: "Barça tovarlar yiğindisi buxgalteriyadagi ombor hisobi (2910) qoldiğiga teng bölişi kerak.",
         },
         {
           n: 10,
           name: "Jami",
-          enter: "Guruh bo'yicha qoldiq qiymati.",
+          enter: "Guruh böyiça qoldiq qiymati.",
         },
       ],
     },
   ],
   errors: [
     {
-      message: "Tovar ro'yxatda yo'q",
-      cause: "Tovar hali kirim qilinmagan yoki boshqa ombor tanlangan.",
-      fix: "«Ombor» filtrini tozalang; xarid tasdiqlanganini tekshiring.",
+      message: "Tovar röyxatda yöq",
+      cause: "Tovar hali kirim qilinmagan yoki boşqa ombor tanlangan.",
+      fix: "«Ombor» filtrini tozalang; xarid tasdiqlanganini tekşiring.",
     },
     {
-      message: "Qiymat 2910 hisobi qoldig'iga teng emas",
-      cause: "Ombor hisobiga qo'lda provodka yozilgan yoki hujjat qayta o'tkazilmagan.",
-      fix: "Aylanma-saldo vedomostida 2910 ni tovarlar kesimida solishtiring, kerak bo'lsa hujjatlarni qayta o'tkazing.",
+      message: "Qiymat 2910 hisobi qoldiğiga teng emas",
+      cause: "Ombor hisobiga qölda provodka yozilgan yoki hujjat qayta ötkazilmagan.",
+      fix: "Aylanma-saldo vedomostida 2910 ni tovarlar kesimida soliştiring, kerak bölsa hujjatlarni qayta ötkazing.",
     },
     {
-      message: "Markirovka raqami '…' bo'lgan tovar topilmadi.",
-      cause: "Qidirilgan kod tizimda yo'q.",
-      fix: "Kodni to'liq va to'g'ri kiriting.",
+      message: "Markirovka raqami '…' bölgan tovar topilmadi.",
+      cause: "Qidirilgan kod tizimda yöq.",
+      fix: "Kodni töliq va töğri kiriting.",
     },
   ],
   tips: [
-    "Bitta ombor qoldig'ini tekshirish uchun avval «Ombor» filtrini tanlang, keyin guruhni oching.",
-    "Tannarx partiyalardan hisoblanadi: qo'shimcha xarajat yoki boj kiritilgandan keyin bu yerdagi tannarx o'zi oshadi.",
+    "Bitta ombor qoldiğini tekşiriş uçun avval «Ombor» filtrini tanlang, keyin guruhni oçing.",
+    "Tannarx partiyalardan hisoblanadi: qöşimça xarajat yoki boj kiritilgandan keyin bu yerdagi tannarx özi oşadi.",
   ],
   topics: [
     { title: "Tovarlar va xizmatlar", articleId: "warehouse/products" },
-    { title: "Omborlararo ko'chirish", articleId: "warehouse/transfers" },
-    { title: "Qo'shimcha xarajatlar", articleId: "purchases/extra-costs" },
+    { title: "Omborlararo köçiriş", articleId: "warehouse/transfers" },
+    { title: "Qöşimça xarajatlar", articleId: "purchases/extra-costs" },
     { title: "Aylanma-saldo vedomosti", articleId: "accounting/trial-balance" },
   ],
 };

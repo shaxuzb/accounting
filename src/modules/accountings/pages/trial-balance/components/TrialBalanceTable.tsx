@@ -1,3 +1,4 @@
+import { foldUz } from "@/shared/utils/foldUz";
 import { Button, Checkbox, Empty, Input, Popover, Table } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { FileSpreadsheet, Search, SlidersHorizontal } from "lucide-react";
@@ -166,14 +167,12 @@ export default function TrialBalanceTable({ result, filters, loading }: Props) {
 
   const rows = useMemo(() => {
     const items = result?.items ?? [];
-    const normalizedSearch = search.trim().toLocaleLowerCase();
+    const normalizedSearch = foldUz(search);
     if (!normalizedSearch) return items;
 
     return items.filter((item) =>
       [item.accountNumber, item.accountName].some((value) =>
-        String(value ?? "")
-          .toLocaleLowerCase()
-          .includes(normalizedSearch),
+        foldUz(value).includes(normalizedSearch),
       ),
     );
   }, [result?.items, search]);

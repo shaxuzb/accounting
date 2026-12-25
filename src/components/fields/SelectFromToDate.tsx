@@ -90,7 +90,7 @@ const SelectFromToDate = <T extends object,>(
         className={`${disabled ? "disabled" : ""} mono w-full!`}
         style={{
           backgroundColor: "transparent",
-          height: "38px",
+          height: "30px",
         }}
       />
     </Form.Item>

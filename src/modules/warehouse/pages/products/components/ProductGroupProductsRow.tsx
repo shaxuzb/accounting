@@ -1,77 +1,63 @@
 import { Empty, Spin, Table } from "antd";
 import type { TableColumnsType } from "antd";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
-import { $axiosPrivate } from "@/services/AxiosService";
-import type { Paginated } from "@/shared/types";
+import { useAppSelector } from "@/store/hooks";
 import { stateStatus } from "@/utils/helpers/statusHelper";
+import ActionColumn from "@/components/ui/table/actions/ActionColumns";
 import SearchHighlight from "@/components/ui/table/SearchHighlight";
-import { productEndpoints } from "../constants/endpoints";
-
-interface GroupProduct {
-  id: number;
-  name: string;
-  code?: string | null;
-  barcode?: string | null;
-  mxik?: string | null;
-  unitName?: string;
-  stateId: number;
-  stateName?: string;
-}
+import { productPermissions } from "../constants/permissions";
+import { fetchGroupProducts, GROUP_PAGE_SIZE, type GroupProduct } from "../utils/groupProducts";
 
 interface ProductGroupProductsRowProps {
   groupId: number;
   isService: boolean;
   search?: string;
+  onOpen: (productId: number) => void;
 }
 
-const fetchGroupProducts = (groupId: number, isService: boolean, search?: string) =>
-  $axiosPrivate
-    .get<Paginated<GroupProduct>>(productEndpoints.products, {
-      params: {
-        productGroupId: groupId,
-        isService,
-        search: search || undefined,
-        page: 1,
-        pageSize: 500,
-      },
-    })
-    .then((res) => res.data.items ?? []);
-
 /**
- * The products inside one group, shown when its row is expanded. While searching only the
- * products that match are listed; a group found by its own name lists all its products.
+ * The products inside one group, shown when its row is expanded; a click opens the product's card.
+ * While searching only the products that match are listed; a group found by its own name lists all
+ * its products.
  */
-export default function ProductGroupProductsRow({
-  groupId,
-  isService,
-  search,
-}: ProductGroupProductsRowProps) {
+export default function ProductGroupProductsRow({ groupId, isService, search, onOpen }: ProductGroupProductsRowProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const permissions = useAppSelector((state) => state.auth?.user?.user?.permissions) ?? [];
+  const [paging, setPaging] = useState({ search, page: 1 });
+  // a new search starts from its first page
+  const page = paging.search === search ? paging.page : 1;
 
   const matching = useQuery({
-    queryKey: ["product-groups", groupId, "products", isService, search ?? ""],
-    queryFn: () => fetchGroupProducts(groupId, isService, search),
+    queryKey: ["product-groups", groupId, "products", isService, search ?? "", page],
+    queryFn: () => fetchGroupProducts(groupId, isService, page, search),
+    placeholderData: keepPreviousData,
   });
   // the group matched by its name, not by a product: show what it holds
-  const needsAll = Boolean(search) && matching.isSuccess && matching.data.length === 0;
+  const needsAll = Boolean(search) && matching.isSuccess && page === 1 && matching.data.items.length === 0;
   const all = useQuery({
-    queryKey: ["product-groups", groupId, "products", isService, ""],
-    queryFn: () => fetchGroupProducts(groupId, isService),
+    queryKey: ["product-groups", groupId, "products", isService, "", page],
+    queryFn: () => fetchGroupProducts(groupId, isService, page),
     enabled: needsAll,
+    placeholderData: keepPreviousData,
   });
 
-  const items = needsAll ? (all.data ?? []) : (matching.data ?? []);
-  const loading = matching.isLoading || (needsAll && all.isLoading);
+  const shown = needsAll ? all : matching;
+  const items = shown.data?.items ?? [];
   const highlight = needsAll ? undefined : search;
+  const canAct = permissions.includes(productPermissions.update) || permissions.includes(productPermissions.delete);
 
   const columns: TableColumnsType<GroupProduct> = [
     {
       dataIndex: "name",
       title: isService ? t("products.fields.serviceType") : t("warehouse.fields.productName"),
-      render: (value) => <SearchHighlight text={value} search={highlight} />,
+      render: (value) => (
+        <span className="text-primary">
+          <SearchHighlight text={value} search={highlight} />
+        </span>
+      ),
     },
     {
       dataIndex: "mxik",
@@ -94,9 +80,31 @@ export default function ProductGroupProductsRow({
       align: "center",
       render: (_, record) => stateStatus(record.stateId, record.stateName),
     },
+    ...(canAct
+      ? [
+          {
+            key: "actions",
+            title: t("common.actions"),
+            align: "center" as const,
+            width: 90,
+            // the menu's clicks are not the row's
+            onCell: () => ({ onClick: (event: React.MouseEvent) => event.stopPropagation() }),
+            render: (_: unknown, record: GroupProduct) => (
+              <ActionColumn
+                deletePath="products"
+                record={record}
+                permissions={permissions}
+                permissionsCode={{ deleteCode: productPermissions.delete, editCode: productPermissions.update }}
+                refetch={() => void queryClient.invalidateQueries({ queryKey: ["product-groups"] })}
+                editModal={{ isModal: true, setEditData: (value) => onOpen((value as GroupProduct).id) }}
+              />
+            ),
+          },
+        ]
+      : []),
   ];
 
-  if (loading)
+  if (shown.isLoading)
     return (
       <div className="flex justify-center py-3">
         <Spin size="small" />
@@ -109,12 +117,17 @@ export default function ProductGroupProductsRow({
       rowKey="id"
       columns={columns}
       dataSource={items}
-      pagination={false}
+      loading={shown.isPlaceholderData}
+      pagination={{
+        current: page,
+        pageSize: GROUP_PAGE_SIZE,
+        total: shown.data?.totalCount ?? items.length,
+        hideOnSinglePage: true,
+        showSizeChanger: false,
+        onChange: (next) => setPaging({ search, page: next }),
+      }}
       className="my-1"
-      onRow={() => ({
-        className: "cursor-pointer",
-        onClick: () => navigate(`edit/${groupId}?isService=${isService}`),
-      })}
+      onRow={(record) => ({ className: "cursor-pointer", onClick: () => onOpen(record.id) })}
       locale={{
         emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />,
       }}

@@ -7,7 +7,7 @@ export const rentalContractSchema = Yup.object({
   isFreeOfCharge: Yup.boolean().required(),
   contractNumber: requiredText("Shartnoma raqami"),
   contractDate: requiredText("Shartnoma sanasi"),
-  startDate: requiredText("Boshlanish sanasi"),
+  startDate: requiredText("Boşlaniş sanasi"),
   endDate: Yup.string().nullable(),
   currencyId: Yup.number().nullable().required("Valyuta majburiy"),
   objects: Yup.array()
@@ -15,7 +15,7 @@ export const rentalContractSchema = Yup.object({
       Yup.object({
         rentalObjectTypeId: Yup.number().required("Obyekt turi majburiy"),
         objectName: requiredText("Obyekt nomi"),
-        startDate: requiredText("Boshlanish sanasi"),
+        startDate: requiredText("Boşlaniş sanasi"),
         endDate: Yup.string().nullable(),
         periodUnit: Yup.string().oneOf(["DAY", "MONTH"]).required(),
         periodAmount: Yup.number().nullable().required(),
@@ -41,7 +41,7 @@ export const rentalContractSchema = Yup.object({
         lessorKindCode: Yup.string()
           .oneOf(["INDIVIDUAL", "LEGAL_ENTITY"])
           .required(),
-        fullName: requiredText("Ijaraga beruvchi"),
+        fullName: requiredText("Ijaraga beruvçi"),
         inn: Yup.string().nullable(),
         pinfl: Yup.string().nullable(),
         phoneNumber: Yup.string().nullable(),
@@ -49,11 +49,11 @@ export const rentalContractSchema = Yup.object({
         residentialAddress: Yup.string().nullable(),
       }),
     )
-    .min(1, "Kamida bitta ijaraga beruvchi kerak")
+    .min(1, "Kamida bitta ijaraga beruvçi kerak")
     .required(),
 }).test(
   "lessor-identity",
-  "Har bir ijaraga beruvchi uchun STIR yoki JShShIR kiriting",
+  "Har bir ijaraga beruvçi uçun STIR yoki JŞŞIR kiriting",
   (value) =>
     Boolean(
       value?.lessors?.every(
@@ -62,7 +62,7 @@ export const rentalContractSchema = Yup.object({
     ),
 ).test(
   "legal-entity-inn",
-  "Yuridik shaxs uchun STIR majburiy",
+  "Yuridik şaxs uçun STIR majburiy",
   (value) =>
     Boolean(
       value?.lessors?.every(
@@ -72,7 +72,7 @@ export const rentalContractSchema = Yup.object({
     ),
 ).test(
   "unique-lessor-identifiers",
-  "Bir xil STIR yoki JShShIR takrorlanmasligi kerak",
+  "Bir xil STIR yoki JŞŞIR takrorlanmasligi kerak",
   (value) => {
     const identifiers = (value?.lessors ?? [])
       .flatMap((lessor) => [lessor.inn, lessor.pinfl])

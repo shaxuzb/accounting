@@ -95,6 +95,26 @@ export default function SaleDocumentSummary({
           value={`${document.facturaNumber}${document.facturaDate ? `, ${customDate2(document.facturaDate)}` : ""}`}
         />
       )}
+      {(
+        [
+          ["consignor", document?.consignorName],
+          ["consignee", document?.consigneeName],
+          ["deliveryAddress", document?.deliveryAddress],
+          ["orgBankAccount", document?.orgBankAccountNumber],
+          ["lotNumber", document?.lotNumber],
+          ["responsible", document?.responsibleName],
+        ] as const
+      ).map(
+        ([key, value]) =>
+          value && (
+            <DocumentSummaryItem
+              key={key}
+              icon={<FileText size={24} strokeWidth={1.8} />}
+              label={t(`sale.extra.${key}`)}
+              value={value}
+            />
+          ),
+      )}
     </DocumentSummary>
   );
 }

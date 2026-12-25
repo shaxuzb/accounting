@@ -55,8 +55,9 @@ const createThemeConfig = (mode: EffectiveTheme): ThemeConfig => {
       // compact, as 1C: more of a document and its fields fit on the screen
       fontSize: 13,
       fontSizeSM: 12,
-      fontSizeLG: 15,
+      fontSizeLG: 14,
       controlHeight: 30,
+      controlHeightLG: 34,
       borderRadius: 8,
       fontFamily: '"Google Sans Flex", "Inter", sans-serif',
       colorPrimary: palette.brand,
@@ -111,6 +112,12 @@ const createThemeConfig = (mode: EffectiveTheme): ThemeConfig => {
         colorBgContainer: palette.muted,
         colorBorder: palette.border,
         colorText: palette.text,
+      },
+      // a form as dense as 1C's: a small label right above its field, the rows close together
+      Form: {
+        labelFontSize: 12,
+        verticalLabelPadding: "0 0 2px",
+        itemMarginBottom: 10,
       },
       Table: {
         cellPaddingBlock: 5,

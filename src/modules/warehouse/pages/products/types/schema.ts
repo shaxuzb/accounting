@@ -35,13 +35,3 @@ export const productItemSchema = (nameRequired = true) =>
     "products.validation.soldOrPurchased",
     (value) => Boolean(value?.isSold || value?.isPurchased),
   );
-
-export const productTypeSchema = (isEdit = false) =>
-  Yup.object({
-    name: Yup.string().trim().required("validation.required"),
-    isService: Yup.boolean().required("validation.required"),
-    stateId: isEdit
-      ? Yup.number().nullable().required("validation.required")
-      : Yup.number().nullable(),
-    products: Yup.array().of(productItemSchema()).default([]),
-  });

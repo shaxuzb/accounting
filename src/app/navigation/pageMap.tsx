@@ -26,6 +26,7 @@ const alsoCalled: Record<string, string> = {
   "/main/cash-operationses/cash-documents/pko": "ПКО, приходный кассовый ордер, kassa kirim, PKO",
   "/main/cash-operationses/cash-documents/rko": "РКО, расходный кассовый ордер, kassa chiqim, RKO",
   "/main/bank/": "банковская выписка, bank ko'chirmasi, vipiska, to'lov topshiriqnomasi, платежное поручение",
+  "/main/sales/services": "оказание услуг, xizmat sotish, abonent to'lovi, ko'p mijozga bitta xizmat",
   "/main/sales/invoices": "счет на оплату, to'lov hisobi",
   "/main/settings/integrations/edo": "ЭСФ, ESF, hisob-faktura yuborish, отправить счет-фактуру",
   "/main/cash-operationses/cash-book": "кассовая книга, kassa kitobi",

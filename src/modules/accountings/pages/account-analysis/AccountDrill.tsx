@@ -1,3 +1,4 @@
+import { foldUz } from "@/shared/utils/foldUz";
 import { Button, Empty, Input, Pagination, Segmented, Spin, Switch, Table, Tabs, Tag, Tooltip } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
@@ -781,8 +782,8 @@ function BalanceTable<T extends object>({
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const needle = search.trim().toLowerCase();
-  const shown = needle ? rows.filter((row) => name(row).toLowerCase().includes(needle)) : rows;
+  const needle = foldUz(search);
+  const shown = needle ? rows.filter((row) => foldUz(name(row)).includes(needle)) : rows;
   const amount = (value: number, tone: string) => <span className={`whitespace-nowrap tabular-nums ${tone}`}>{money(value)}</span>;
   // the turnover is coloured by its side; the balances stay plain, so the eye finds each group
   const pair = (debit: (b: AnalyticBalance) => number, credit: (b: AnalyticBalance) => number, title: string, debitTone = "", creditTone = "") => ({

@@ -1,6 +1,6 @@
 import { Button, Col, Form, Modal, Row, Switch } from "antd";
 import { useFormik } from "formik";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import * as Yup from "yup";
@@ -9,7 +9,7 @@ import SelectCustom from "@/components/fields/SelectCustom";
 import { $axiosPrivate } from "@/services/AxiosService";
 import { selectListEndpoints } from "@/shared/constants/selectLists";
 import MxikField, { MxikPackageSelect } from "@/shared/mxik/MxikField";
-import { mxikProductPatch, unitIdOfPackage, useMxikUnits, type MxikItem, type MxikPackage } from "@/shared/mxik/mxik";
+import { filledByMxik, mxikProductPatch, unitIdOfPackage, useMxikUnits, type MxikFilled, type MxikItem, type MxikPackage } from "@/shared/mxik/mxik";
 import type { PurchaseImportRow } from "../types/type";
 import { getRowMxik } from "../utils/purchaseImport";
 
@@ -17,12 +17,15 @@ interface ProductCreateModalProps {
   open: boolean;
   initialRow?: PurchaseImportRow | null;
   onClose: () => void;
-  onCreated: () => void;
+  onCreated: (id?: number) => void;
+  /** A service: no stock, so nothing to track by unit. */
+  isService?: boolean;
 }
 
 interface ProductCreateForm {
   name: string;
   mxik: string;
+  barcode: string;
   packageCode: string;
   packageName: string;
   productGroupId: number | null;
@@ -39,6 +42,7 @@ const getInitialValues = (
     initialRow?.product ||
     "",
   mxik: getRowMxik(initialRow),
+  barcode: "",
   packageCode: "",
   packageName: "",
   productGroupId: null,
@@ -51,6 +55,7 @@ export default function ProductCreateModal({
   initialRow,
   onClose,
   onCreated,
+  isService = false,
 }: ProductCreateModalProps) {
   const { t } = useTranslation();
   const { data: mxikUnits = [] } = useMxikUnits();
@@ -69,23 +74,23 @@ export default function ProductCreateModal({
     validationSchema: productCreateSchema,
     onSubmit: async (values) => {
       try {
-        await $axiosPrivate.post("products", {
+        const { data: createdId } = await $axiosPrivate.post<number>("products", {
           productGroupId: values.productGroupId,
           unitId: values.unitId,
           name: values.name.trim(),
           mxik: values.mxik.trim(),
           packageCode: values.packageCode || null,
           packageName: values.packageName || null,
-          barcode: null,
+          barcode: values.barcode.trim() || null,
           description: "",
-          isService: false,
-          isPieceTracked: values.isPieceTracked,
+          isService,
+          isPieceTracked: !isService && values.isPieceTracked,
         });
-        toast.success(t("purchase.messages.productCreated"));
+        toast.success(t(isService ? "saleServices.created" : "purchase.messages.productCreated"));
         setMxikPackages([]);
         formik.resetForm();
         onClose();
-        onCreated();
+        onCreated(Number(createdId) || undefined);
       } catch {
         toast.error(t("purchase.messages.productCreateError"));
       }
@@ -98,13 +103,18 @@ export default function ProductCreateModal({
     void setFormValues(getInitialValues(initialRow), false);
   }, [initialRow, open, setFormValues]);
 
-  const applyMxik = (item: MxikItem) => {
+  const filled = useRef<MxikFilled | null>(null);
+  const applyMxik = (item: MxikItem, barcode: string | null) => {
     setMxikPackages(item.packages);
-    void formik.setValues((current) => ({
-      ...current,
-      ...mxikProductPatch(item, current, mxikUnits),
-      isPieceTracked: item.requiresMarking ? true : current.isPieceTracked,
-    }));
+    void formik.setValues((current) => {
+      const patch = mxikProductPatch(item, current, mxikUnits, barcode, filled.current);
+      filled.current = filledByMxik(patch, current, filled.current);
+      return {
+        ...current,
+        ...patch,
+        isPieceTracked: item.requiresMarking ? true : current.isPieceTracked,
+      };
+    });
   };
 
   const handleClose = () => {
@@ -115,7 +125,7 @@ export default function ProductCreateModal({
 
   return (
     <Modal maskClosable={false}
-      title={t("products.modal.createProduct")}
+      title={t(isService ? "saleServices.create" : "products.modal.createProduct")}
       footer={null}
       open={open}
       width={500}
@@ -126,7 +136,7 @@ export default function ProductCreateModal({
         <Row gutter={10}>
           <Col span={24}>
             <InputText
-              label="purchase.fields.productName"
+              label={isService ? "saleServices.service" : "purchase.fields.productName"}
               fieldName="name"
               formik={formik}
             />
@@ -134,6 +144,11 @@ export default function ProductCreateModal({
           <Col span={24}>
             <MxikField label="purchase.fields.mxik" formik={formik} onResolved={applyMxik} />
           </Col>
+          {!isService && (
+            <Col span={24}>
+              <InputText label="products.fields.barcode" fieldName="barcode" formik={formik} />
+            </Col>
+          )}
           {mxikPackages.length > 1 && (
             <Col span={24}>
               <MxikPackageSelect
@@ -159,7 +174,7 @@ export default function ProductCreateModal({
               search
               required
             />
-            <div className="absolute right-2 top-0">
+            {!isService && <div className="absolute right-2 top-0">
               <span>{t("purchase.fields.pieceTracked")}: </span>
               <Switch
                 checked={formik.values.isPieceTracked}
@@ -168,7 +183,7 @@ export default function ProductCreateModal({
                 }}
                 size="small"
               />
-            </div>
+            </div>}
           </Col>
           <Col span={24}>
             <SelectCustom

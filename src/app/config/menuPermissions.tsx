@@ -704,6 +704,11 @@ export const menuPermissions: MainMenu = {
           },
         },
         {
+          // 1C «Оказание услуг»: one service to many counterparties
+          code: salePermissions.view,
+          linkData: { path: "services", title: "saleService.title" },
+        },
+        {
           code: retailSalePermissions.view,
           linkData: {
             path: "retail-sale",

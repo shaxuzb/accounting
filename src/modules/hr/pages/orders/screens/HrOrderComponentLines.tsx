@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import SectionCard from "@/components/ui/card/SectionCard";
 import { usePayrollComponentLookup } from "@/modules/payroll/hooks";
 import { componentTypeColor, methodUsesAmount, methodUsesRate } from "@/modules/payroll/constants/options";
@@ -67,7 +68,7 @@ export default function HrOrderComponentLines({ orderType, lines, onChange, read
           <Select
             className="w-full"
             showSearch
-            optionFilterProp="label"
+            filterOption={filterByLabel}
             placeholder={t("payroll.placeholders.selectComponent")}
             value={line.componentId ?? undefined}
             onChange={(value: number) => update(index, { componentId: value, amount: null, rate: null })}

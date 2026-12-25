@@ -1,3 +1,4 @@
+import { foldUz } from "@/shared/utils/foldUz";
 import { $axiosPrivate } from "@/services/AxiosService";
 import { useAppSelector } from "@/store/hooks";
 import { getLocalizedLabel } from "@/shared/utils/localizedLabel";
@@ -97,13 +98,6 @@ interface SelectCustomProps {
   popupWidth?: number;
 }
 
-const normalizeText = (text: unknown): string =>
-  String(text ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-
 const toSearchText = (value: unknown): string => {
   if (value === null || value === undefined) return "";
   if (typeof value === "string" || typeof value === "number") {
@@ -129,7 +123,7 @@ const SelectCustom: React.FC<SelectCustomProps> = (props) => {
     (state) => state.organization.id || null,
   );
   const {
-    height = "38px",
+    height = "30px",
     label = "",
     formik,
     fieldName = "",
@@ -263,7 +257,7 @@ const SelectCustom: React.FC<SelectCustomProps> = (props) => {
           .map(toSearchText)
           .join(" ");
 
-        return normalizeText(searchableText).includes(normalizeText(input));
+        return foldUz(searchableText).includes(foldUz(input));
       },
     };
   }, [dinamicLabel, search, searchFields]);

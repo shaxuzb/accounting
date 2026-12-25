@@ -1,4 +1,4 @@
-import { Button, Table, Tooltip } from "antd";
+import { Button, ConfigProvider, Table, Tooltip } from "antd";
 import type { TableColumnsType } from "antd";
 import { Menu } from "lucide-react";
 import type { Key } from "react";
@@ -10,6 +10,7 @@ import type {
   SaleDocumentLineGroup,
 } from "../types/type";
 import { groupSaleDocumentLines } from "../utils/saleDocumentGroups";
+import { compactTable } from "../utils/compactTable";
 import SaleUnitMarkingCell from "./SaleUnitMarkingCell";
 import VatBenefitTag from "./VatBenefitTag";
 import { useTranslation } from "react-i18next";
@@ -147,6 +148,7 @@ export default function SaleConfirmedLinesTable({
           <OpenRecordLink path={selectListEndpoints.productsSelectList} id={record.productId}>
             <LineClampCell text={value} />
           </OpenRecordLink>
+          {record.description && <div className="text-xs text-secondary-text">{record.description}</div>}
           {record.productMxik && (
             <div className="mt-1 text-xs text-secondary-text">
               MXIK: {record.productMxik}
@@ -247,12 +249,13 @@ export default function SaleConfirmedLinesTable({
   ];
 
   return (
+    <ConfigProvider theme={compactTable}>
     <Table<SaleDocumentLineGroup>
       loading={loading}
       columns={withoutVat(columns)}
       dataSource={generateKeyTable(groups, "key")}
       pagination={false}
-      size="large"
+      size="small"
       scroll={{ x: "max-content", y: "calc(100vh - 280px)" }}
       expandable={{
         expandedRowKeys,
@@ -268,6 +271,7 @@ export default function SaleConfirmedLinesTable({
         ),
       }}
     />
+    </ConfigProvider>
   );
 }
 

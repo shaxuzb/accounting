@@ -112,7 +112,7 @@ export default function AslBelgiPage() {
           <div className="flex flex-wrap gap-2">
             <Input.Password
               className="min-w-64 flex-1"
-              style={{ height: 38 }}
+              style={{ height: 30 }}
               autoComplete="new-password"
               prefix={<KeyRound className="size-4 text-secondary-text" />}
               placeholder={t("aslBelgi.connection.keyPlaceholder")}
@@ -121,7 +121,7 @@ export default function AslBelgiPage() {
             />
             <Button
               type="primary"
-              style={{ height: 38 }}
+              style={{ height: 30 }}
               icon={<PlugZap className="size-4" />}
               loading={connect.isPending}
               disabled={!apiKey.trim()}
@@ -130,13 +130,13 @@ export default function AslBelgiPage() {
               {t("aslBelgi.connection.connect")}
             </Button>
             {connected && (
-              <Button style={{ height: 38 }} icon={<RefreshCw className="size-4" />} loading={test.isPending} onClick={() => test.mutate()}>
+              <Button style={{ height: 30 }} icon={<RefreshCw className="size-4" />} loading={test.isPending} onClick={() => test.mutate()}>
                 {t("aslBelgi.connection.test")}
               </Button>
             )}
             {connected && (
               <Popconfirm title={t("aslBelgi.connection.disconnectConfirm")} onConfirm={() => disconnect.mutate()}>
-                <Button danger style={{ height: 38 }} icon={<Power className="size-4" />} loading={disconnect.isPending}>
+                <Button danger style={{ height: 30 }} icon={<Power className="size-4" />} loading={disconnect.isPending}>
                   {t("aslBelgi.connection.disconnect")}
                 </Button>
               </Popconfirm>

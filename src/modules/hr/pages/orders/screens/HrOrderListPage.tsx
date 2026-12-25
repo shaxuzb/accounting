@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import Card from "@/components/ui/card/Card";
 import PermissionCard from "@/components/ui/card/PermissionCard";
 import ListToolbar from "@/components/ui/filters/ListToolbar";
@@ -57,7 +58,7 @@ export default function HrOrderListPage() {
       align: "center",
       render: (value: string) => <Tag className="m-0!" color="blue">{t(`payroll.enums.hrOrderType.${value}`, { defaultValue: value })}</Tag>,
     },
-    { dataIndex: "effectiveDate", title: t("payroll.fields.effectiveDate", { defaultValue: "Amal qilish sanasi" }), align: "center", render: displayDate },
+    { dataIndex: "effectiveDate", title: t("payroll.fields.effectiveDate", { defaultValue: "Amal qiliş sanasi" }), align: "center", render: displayDate },
     {
       dataIndex: "positionName",
       title: t("payroll.fields.position"),
@@ -73,7 +74,7 @@ export default function HrOrderListPage() {
       render: (_, record) => (
         <div className="flex justify-center gap-1">
           <Tooltip title={t("common.view")}><Link to={`${LIST_PATH}/${record.id}`}><Button type="text" icon={<Pencil className="size-4" />} /></Link></Tooltip>
-          {permissions.includes(hrOrderPermissions.view) && record.statusId === 2 && <Tooltip title={t("payroll.hrOrders.print", { defaultValue: "Chop etish" })}><Link to={`${LIST_PATH}/${record.id}?print=1`}><Button type="text" icon={<Printer className="size-4" />} /></Link></Tooltip>}
+          {permissions.includes(hrOrderPermissions.view) && record.statusId === 2 && <Tooltip title={t("payroll.hrOrders.print", { defaultValue: "Çop etiş" })}><Link to={`${LIST_PATH}/${record.id}?print=1`}><Button type="text" icon={<Printer className="size-4" />} /></Link></Tooltip>}
         </div>
       ),
     },
@@ -87,7 +88,7 @@ export default function HrOrderListPage() {
           <Select
             allowClear
             showSearch
-            optionFilterProp="label"
+            filterOption={filterByLabel}
             placeholder={t("payroll.fields.employee")}
             value={employeeFilter}
             onChange={(value) => updateEmployeeFilter(value)}
@@ -98,7 +99,7 @@ export default function HrOrderListPage() {
           <SelectFilter paramKey="statusId" placeholder="settings.fields.status" options={documentStatusFilterOptions} width={170} />
           <DateRangeFilter placeholderKeys={["payroll.fields.orderDate", "payroll.fields.effectiveDate"]} width={250} />
         </>}
-        actions={<PermissionCard permission={hrOrderPermissions.create}><Link to={`${LIST_PATH}/add`}><Button type="primary" icon={<FilePlus2 className="size-4" />}>{t("payroll.hrOrders.create", { defaultValue: "Kadr buyrug'i yaratish" })}</Button></Link></PermissionCard>}
+        actions={<PermissionCard permission={hrOrderPermissions.create}><Link to={`${LIST_PATH}/add`}><Button type="primary" icon={<FilePlus2 className="size-4" />}>{t("payroll.hrOrders.create", { defaultValue: "Kadr buyruği yaratiş" })}</Button></Link></PermissionCard>}
         onRefresh={() => void refetch()}
         refreshing={isFetching}
       />

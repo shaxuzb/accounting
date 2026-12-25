@@ -21,6 +21,7 @@ let connectionToken: string | null = null;
 /** The account was taken over or closed by an administrator: the page leaves at once. */
 let signedOut: (() => void) | null = null;
 const listeners = new Set<(change: PresenceChange) => void>();
+const notificationListeners = new Set<() => void>();
 
 const INPUT_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"] as const;
 let inputTold = 0;
@@ -52,6 +53,9 @@ export const startPresence = (token: string, onSignedOut: () => void) => {
   current.on("presence", (change: PresenceChange) =>
     listeners.forEach((listener) => listener(change)),
   );
+  current.on("notification", () => notificationListeners.forEach((listener) => listener()));
+  // what came while the socket was down
+  current.onreconnected(() => notificationListeners.forEach((listener) => listener()));
   current.on("signedOut", () => {
     if (connection === current) signedOut?.();
   });
@@ -81,6 +85,14 @@ export const stopPresence = async () => {
   connectionToken = null;
   INPUT_EVENTS.forEach((name) => window.removeEventListener(name, tellInput));
   if (current) await current.stop().catch(() => undefined);
+};
+
+/** A notification the user may see has just been created. */
+export const onNotificationCreated = (listener: () => void) => {
+  notificationListeners.add(listener);
+  return () => {
+    notificationListeners.delete(listener);
+  };
 };
 
 export const onPresenceChange = (listener: (change: PresenceChange) => void) => {

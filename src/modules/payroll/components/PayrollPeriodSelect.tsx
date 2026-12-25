@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Form, Select, Tag } from "antd";
 import { getIn, type FormikProps } from "formik";
 import React from "react";
@@ -68,7 +69,7 @@ const PayrollPeriodSelect: React.FC<Props> = ({
       loading={isFetching}
       disabled={disabled}
       showSearch
-      optionFilterProp="label"
+      filterOption={filterByLabel}
       placeholder={t("payroll.placeholders.selectPeriod")}
       options={options}
       optionRender={(option) => {
@@ -87,7 +88,7 @@ const PayrollPeriodSelect: React.FC<Props> = ({
           </div>
         );
       }}
-      style={{ width: "100%", height: 38, backgroundColor: "transparent" }}
+      style={{ width: "100%", height: 30, backgroundColor: "transparent" }}
     />
   );
 

@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Alert, Button, DatePicker, Input, InputNumber, Popconfirm, Select, Space, Table } from "antd";
 import type { TableColumnsType } from "antd";
 import { Ban, Plus, Save, Send, Trash2, X } from "lucide-react";
@@ -330,7 +331,7 @@ function FaModernizationEditor({ id, data }: { id: number | null; data?: FaModer
             <Select<string>
               className="min-w-96"
               showSearch
-              optionFilterProp="label"
+              filterOption={filterByLabel}
               value={null}
               loading={loadingCandidates}
               placeholder={

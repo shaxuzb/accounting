@@ -66,14 +66,14 @@ export default function SearchInnField({
           onPressEnter={handleSearch}
           disabled={disabled || loading}
           className="mono"
-          style={{ height: "38px" }}
+          style={{ height: "30px" }}
         />
         <Button
           type="primary"
           onClick={handleSearch}
           loading={loading}
           disabled={!valid || disabled || loading}
-          style={{ height: "38px" }}
+          style={{ height: "30px" }}
         >
           {t("common.search")}
         </Button>

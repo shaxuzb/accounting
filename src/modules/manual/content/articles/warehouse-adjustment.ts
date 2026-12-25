@@ -15,15 +15,15 @@ const settle = px(426, 362);
 export const adjustmentArticle: ManualArticle = {
   id: "warehouse/adjustment",
   sectionId: "warehouse",
-  title: "Ortiqcha va kamomadni rasmiylashtirish",
+  title: "Ortiqça va kamomadni rasmiylaştiriş",
   summary:
-    "Qoldiqni tuzatish hujjati: ortiqcha tovarni kirim qilish, kamomad, buzilgan yoki yo'qolgan tovarni hisobdan chiqarish va kamomadni zarar yoki aybdorga o'tkazish.",
+    "Qoldiqni tuzatiş hujjati: ortiqça tovarni kirim qiliş, kamomad, buzilgan yoki yöqolgan tovarni hisobdan çiqariş va kamomadni zarar yoki aybdorga ötkaziş.",
   routes: ["/main/warehouses/inventory-adjustments"],
   screenshots: [
     {
       src: "/manual/warehouse/adjustment-list.jpg",
-      alt: "Qoldiqni tuzatish ro'yxati",
-      caption: "Ombor → Qoldiqni tuzatish. Inventarizatsiya yaratgan tuzatishlar ham shu yerda.",
+      alt: "Qoldiqni tuzatiş röyxati",
+      caption: "Ombor → Qoldiqni tuzatiş. Inventarizatsiya yaratgan tuzatişlar ham şu yerda.",
       width: 1568,
       height: 240,
       markers: [
@@ -37,7 +37,7 @@ export const adjustmentArticle: ManualArticle = {
     {
       src: "/manual/warehouse/adjustment-shortage.jpg",
       alt: "Kamomad hujjati",
-      caption: "O'tkazilgan kamomad: o'ng tomonda «Kamomad (5910)» kartasi.",
+      caption: "Ötkazilgan kamomad: öng tomonda «Kamomad (5910)» kartasi.",
       width: 1568,
       height: 665,
       markers: [
@@ -59,8 +59,8 @@ export const adjustmentArticle: ManualArticle = {
     },
     {
       src: "/manual/warehouse/shortage-settle.jpg",
-      alt: "Kamomadni yopish oynasi",
-      caption: "«Kamomadni yopish»: kamomad kimning hisobiga o'tishini tanlash.",
+      alt: "Kamomadni yopiş oynasi",
+      caption: "«Kamomadni yopiş»: kamomad kimning hisobiga ötişini tanlaş.",
       width: 426,
       height: 362,
       markers: [
@@ -72,52 +72,52 @@ export const adjustmentArticle: ManualArticle = {
     },
   ],
   purpose:
-    "Ombor qoldig'ini hujjat bilan o'zgartirish: topilgan (ortiqcha) tovarni kirim qilish yoki kamomad, buzilgan, yo'qolgan tovarni hisobdan chiqarish. Kamomad keyin zararga, aybdor xodimga yoki yetkazib beruvchiga o'tkaziladi.",
+    "Ombor qoldiğini hujjat bilan özgartiriş: topilgan (ortiqça) tovarni kirim qiliş yoki kamomad, buzilgan, yöqolgan tovarni hisobdan çiqariş. Kamomad keyin zararga, aybdor xodimga yoki yetkazib beruvçiga ötkaziladi.",
   why:
-    "Qoldiq faqat hujjat orqali o'zgaradi: ombor va buxgalteriya (2910) doim mos bo'ladi, har bir hisobdan chiqarishning sababi va summasi qayd etiladi.",
+    "Qoldiq faqat hujjat orqali özgaradi: ombor va buxgalteriya (2910) doim mos böladi, har bir hisobdan çiqarişning sababi va summasi qayd etiladi.",
   prerequisites: [
-    { title: "Hujjat hisoblari sozlamasida ortiqcha (9390) va kamomad (5910) hisoblari", articleId: "start/document-accounts" },
-    { title: "Omborda faol inventarizatsiya yo'q", articleId: "warehouse/inventory" },
+    { title: "Hujjat hisoblari sozlamasida ortiqça (9390) va kamomad (5910) hisoblari", articleId: "start/document-accounts" },
+    { title: "Omborda faol inventarizatsiya yöq", articleId: "warehouse/inventory" },
   ],
   related: {
-    center: "Qoldiqni tuzatish",
+    center: "Qoldiqni tuzatiş",
     items: [
       { title: "Inventarizatsiya", articleId: "warehouse/inventory" },
       { title: "Ombordagi qoldiqlar", articleId: "warehouse/stock" },
-      { title: "Qo'lda provodka", articleId: "accounting/manual-entry" },
+      { title: "Qölda provodka", articleId: "accounting/manual-entry" },
     ],
   },
   steps: [
     {
       title: "Tur va omborni tanlang",
-      text: "«Qo'shish» → sana, ombor va tuzatish turi (Ortdi, Topilgan — kirim; Kamaydi, Hisobdan chiqarish, Buzilgan, Yo'qolgan — chiqim).",
+      text: "«Qöşiş» → sana, ombor va tuzatiş turi (Ortdi, Topilgan — kirim; Kamaydi, Hisobdan çiqariş, Buzilgan, Yöqolgan — çiqim).",
     },
     {
       title: "Tovarlarni kiriting",
-      text: "Har qatorda tovar va miqdor. Kirimda narxni yozing yoki bo'sh qoldiring — oxirgi kirim narxi olinadi.",
+      text: "Har qatorda tovar va miqdor. Kirimda narxni yozing yoki böş qoldiring — oxirgi kirim narxi olinadi.",
     },
     {
       title: "Tasdiqlang",
-      text: "«Tasdiqlash» — qoldiq o'zgaradi, provodka yoziladi.",
+      text: "«Tasdiqlaş» — qoldiq özgaradi, provodka yoziladi.",
     },
     {
       title: "Kamomadni yoping",
-      text: "Kamomad 5910 da turadi: «Kamomadni yopish» bilan zararga, xodimga yoki yetkazib beruvchiga o'tkazing.",
+      text: "Kamomad 5910 da turadi: «Kamomadni yopiş» bilan zararga, xodimga yoki yetkazib beruvçiga ötkazing.",
     },
   ],
   fieldGroups: [
     {
-      title: "Ro'yxat",
+      title: "Röyxat",
       fields: [
-        { n: 1, name: "Qo'shish", enter: "Yangi tuzatish hujjatini ochadi." },
+        { n: 1, name: "Qöşiş", enter: "Yangi tuzatiş hujjatini oçadi." },
         {
           n: 2,
-          name: "Tuzatish turi",
-          enter: "Turning nomi: yashil — kirim (Ortdi, Topilgan, Tuzatish), qizil — chiqim (Kamaydi, Hisobdan chiqarish, Buzilgan, Yo'qolgan).",
+          name: "Tuzatiş turi",
+          enter: "Turning nomi: yaşil — kirim (Ortdi, Topilgan, Tuzatiş), qizil — çiqim (Kamaydi, Hisobdan çiqariş, Buzilgan, Yöqolgan).",
         },
         { n: 3, name: "Izoh", enter: "Inventarizatsiya yaratgan hujjatda «Inventarizatsiya №… natijasi»." },
-        { n: 4, name: "Holati", enter: "Qoralama, O'tkazilgan yoki Bekor qilingan." },
-        { n: 5, name: "Amallar", enter: "Qoralamani tahrirlash yoki o'chirish." },
+        { n: 4, name: "Holati", enter: "Qoralama, Ötkazilgan yoki Bekor qilingan." },
+        { n: 5, name: "Amallar", enter: "Qoralamani tahrirlaş yoki öçiriş." },
       ],
     },
     {
@@ -127,16 +127,16 @@ export const adjustmentArticle: ManualArticle = {
           n: 6,
           name: "Sana",
           required: true,
-          enter: "Tuzatish sanasi. Standart — hozir.",
-          affects: "Kirim narxi shu sanagacha bo'lgan oxirgi kirimdan olinadi; yopilgan oyga tasdiqlab bo'lmaydi.",
+          enter: "Tuzatiş sanasi. Standart — hozir.",
+          affects: "Kirim narxi şu sanagaça bölgan oxirgi kirimdan olinadi; yopilgan oyga tasdiqlab bölmaydi.",
         },
-        { n: 7, name: "Ombor", required: true, enter: "Qoldig'i o'zgaradigan ombor.", onChange: "Tovarlar ro'yxati shu ombor bo'yicha yuklanadi." },
+        { n: 7, name: "Ombor", required: true, enter: "Qoldiği özgaradigan ombor.", onChange: "Tovarlar röyxati şu ombor böyiça yuklanadi." },
         {
           n: 8,
-          name: "Tuzatish turi",
+          name: "Tuzatiş turi",
           required: true,
-          enter: "Kirim yoki chiqim turi.",
-          affects: "Kirimda markirovkalar yoziladi va «Narx (1 dona)» chiqadi; chiqimda markirovkalar ombordagilardan tanlanadi.",
+          enter: "Kirim yoki çiqim turi.",
+          affects: "Kirimda markirovkalar yoziladi va «Narx (1 dona)» çiqadi; çiqimda markirovkalar ombordagilardan tanlanadi.",
         },
         { n: 9, name: "Izoh", enter: "Sabab: dalolatnoma raqami, komissiya qarori." },
       ],
@@ -144,88 +144,88 @@ export const adjustmentArticle: ManualArticle = {
     {
       title: "Mahsulot qatorlari",
       fields: [
-        { n: 10, name: "Mahsulot nomi", required: true, enter: "Ombordagi tovar (yonida qoldig'i ko'rinadi)." },
-        { n: 11, name: "Birlik", required: true, enter: "Tovardan o'zi to'ladi." },
+        { n: 10, name: "Mahsulot nomi", required: true, enter: "Ombordagi tovar (yonida qoldiği körinadi)." },
+        { n: 11, name: "Birlik", required: true, enter: "Tovardan özi töladi." },
         {
           n: 12,
           name: "Miqdor",
           required: true,
-          enter: "Kirim yoki chiqim miqdori. Markirovkali tovarda — kodlar soni.",
+          enter: "Kirim yoki çiqim miqdori. Markirovkali tovarda — kodlar soni.",
         },
         {
           name: "Narx (1 dona)",
-          enter: "Faqat kirimda. Bo'sh — shu sanagacha oxirgi kirim narxi.",
-          affects: "Hali hech kirim qilinmagan tovarga narx kiritish shart.",
+          enter: "Faqat kirimda. Böş — şu sanagaça oxirgi kirim narxi.",
+          affects: "Hali heç kirim qilinmagan tovarga narx kiritiş şart.",
         },
         { n: 13, name: "Qoldiq", enter: "Ombordagi joriy qoldiq." },
-        { n: 14, name: "Markirovka", enter: "Kirimda kodlarni yozish/Excel'dan joylash, chiqimda ombordagi kodlarni tanlash." },
+        { n: 14, name: "Markirovka", enter: "Kirimda kodlarni yoziş/Excel'dan joylaş, çiqimda ombordagi kodlarni tanlaş." },
       ],
     },
     {
       title: "Amallar va kamomad",
       fields: [
-        { n: 15, name: "Saqlash / Tasdiqlash", enter: "Qoralamani saqlaydi; tasdiqlash avval saqlab, keyin o'tkazadi." },
+        { n: 15, name: "Saqlaş / Tasdiqlaş", enter: "Qoralamani saqlaydi; tasdiqlaş avval saqlab, keyin ötkazadi." },
         {
           n: 16,
-          name: "Bekor qilish / inventarizatsiya havolasi",
+          name: "Bekor qiliş / inventarizatsiya havolasi",
           enter:
-            "Oddiy tuzatish storno bilan bekor qilinadi. Inventarizatsiya yaratgan tuzatish o'rniga havola chiqadi — u inventarizatsiya bilan birga bekor qilinadi.",
+            "Oddiy tuzatiş storno bilan bekor qilinadi. Inventarizatsiya yaratgan tuzatiş örniga havola çiqadi — u inventarizatsiya bilan birga bekor qilinadi.",
         },
         {
           n: 17,
           name: "Kamomad (5910)",
-          enter: "Chiqim tuzatishida: 5910 ga yozilgan summa, yopilgani va ochiq qoldig'i.",
+          enter: "Çiqim tuzatişida: 5910 ga yozilgan summa, yopilgani va oçiq qoldiği.",
         },
-        { n: 18, name: "Kamomadni yopish", enter: "Ochiq kamomadni kimning hisobiga o'tkazish oynasini ochadi." },
+        { n: 18, name: "Kamomadni yopiş", enter: "Oçiq kamomadni kimning hisobiga ötkaziş oynasini oçadi." },
         { n: 19, name: "Provodkalar hisoboti", enter: "Hujjat provodkalari." },
       ],
     },
     {
-      title: "Kamomadni yopish oynasi",
+      title: "Kamomadni yopiş oynasi",
       fields: [
         {
           n: 20,
           name: "Kimning hisobiga",
           enter:
-            "Zararga (Dt 9430 — Kt 5910) — aybdor yo'q yoki tabiiy yo'qotish; Aybdor xodimga (Dt 4730) — undiriladi; Yetkazib beruvchi / tashuvchiga (Dt 4860) — da'vo.",
+            "Zararga (Dt 9430 — Kt 5910) — aybdor yöq yoki tabiiy yöqotiş; Aybdor xodimga (Dt 4730) — undiriladi; Yetkazib beruvçi / taşuvçiga (Dt 4860) — da'vo.",
         },
-        { n: 21, name: "Xarajat moddasi / Xodim / Kontragent", enter: "Tanlangan yo'nalishga qarab: xarajat moddasi, aybdor xodim yoki kontragent." },
-        { n: 22, name: "Summa", enter: "Standart — butun ochiq qoldiq; qismlab yopish mumkin.", affects: "Ochiq kamomaddan oshmasligi kerak." },
-        { n: 23, name: "Kamomadni yopish", enter: "Qo'lda provodka yaratib o'tkazadi." },
+        { n: 21, name: "Xarajat moddasi / Xodim / Kontragent", enter: "Tanlangan yönalişga qarab: xarajat moddasi, aybdor xodim yoki kontragent." },
+        { n: 22, name: "Summa", enter: "Standart — butun oçiq qoldiq; qismlab yopiş mumkin.", affects: "Oçiq kamomaddan oşmasligi kerak." },
+        { n: 23, name: "Kamomadni yopiş", enter: "Qölda provodka yaratib ötkazadi." },
       ],
     },
   ],
   postings: {
-    intro: "Misol: inventarizatsiyada 3 ta choynak kam chiqdi (317 205) va kamomad zararga o'tkazildi.",
+    intro: "Misol: inventarizatsiyada 3 ta çoynak kam çiqdi (317 205) va kamomad zararga ötkazildi.",
     entries: [
-      { when: "Kamomad / hisobdan chiqarish", debit: "5910", credit: "2910", amount: "317 205", note: "Partiyalar tannarxida (FIFO)." },
-      { when: "Ortiqcha / topilgan", debit: "2910", credit: "9390", amount: "Miqdor × narx", note: "Omborda yangi partiya ochiladi." },
+      { when: "Kamomad / hisobdan çiqariş", debit: "5910", credit: "2910", amount: "317 205", note: "Partiyalar tannarxida (FIFO)." },
+      { when: "Ortiqça / topilgan", debit: "2910", credit: "9390", amount: "Miqdor × narx", note: "Omborda yangi partiya oçiladi." },
       { when: "Kamomad zararga", debit: "9430", credit: "5910", amount: "Yopilgan summa" },
       { when: "Kamomad aybdor xodimga", debit: "4730", credit: "5910", amount: "Yopilgan summa" },
-      { when: "Kamomad yetkazib beruvchi / tashuvchiga", debit: "4860", credit: "5910", amount: "Yopilgan summa" },
+      { when: "Kamomad yetkazib beruvçi / taşuvçiga", debit: "4860", credit: "5910", amount: "Yopilgan summa" },
     ],
     cancel: "provodkalar va ombor harakati hujjat sanasi bilan storno qilinadi.",
   },
   errors: [
     {
-      message: "«…» uchun narx kiriting: bu tovar hali kirim qilinmagan, ortiqcha qiymatsiz kira olmaydi …",
-      cause: "Kirim turida narx bo'sh va tovarning oldingi kirimi yo'q.",
+      message: "«…» uçun narx kiriting: bu tovar hali kirim qilinmagan, ortiqça qiymatsiz kira olmaydi …",
+      cause: "Kirim turida narx böş va tovarning oldingi kirimi yöq.",
       fix: "«Narx (1 dona)» ni kiriting.",
     },
     {
       message: "…-mahsulot miqdori … birliklar soni … ga mos emas.",
       cause: "Markirovkali tovarda miqdor kodlar soniga teng emas.",
-      fix: "Kodlarni qo'shing yoki miqdorni moslang.",
+      fix: "Kodlarni qöşing yoki miqdorni moslang.",
     },
     {
-      message: "Bu hujjat inventarizatsiya №… natijasi — uni inventarizatsiyani bekor qilish orqali bekor qiling.",
-      cause: "Inventarizatsiya yaratgan tuzatish alohida bekor qilinmoqda.",
-      fix: "Inventarizatsiyani oching va uni bekor qiling.",
+      message: "Bu hujjat inventarizatsiya №… natijasi — uni inventarizatsiyani bekor qiliş orqali bekor qiling.",
+      cause: "Inventarizatsiya yaratgan tuzatiş alohida bekor qilinmoqda.",
+      fix: "Inventarizatsiyani oçing va uni bekor qiling.",
     },
     {
-      message: "Summa 0 dan katta va ochiq kamomaddan (…) oshmasligi kerak.",
-      cause: "«Kamomadni yopish» da summa noto'g'ri.",
-      fix: "Ochiq qoldiqdan oshmaydigan summa yozing.",
+      message: "Summa 0 dan katta va oçiq kamomaddan (…) oşmasligi kerak.",
+      cause: "«Kamomadni yopiş» da summa notöğri.",
+      fix: "Oçiq qoldiqdan oşmaydigan summa yozing.",
     },
     {
       message: "…-omborda faol inventarizatsiya mavjud. …",
@@ -234,12 +234,12 @@ export const adjustmentArticle: ManualArticle = {
     },
   ],
   tips: [
-    "Kamomadni inventarizatsiya orqali rasmiylashtirgan ma'qul — farqlar o'zi hisoblanadi.",
-    "Kamomad 5910 da yopilmagan holda qolmasin: oy oxirigacha komissiya qarori bo'yicha yoping.",
+    "Kamomadni inventarizatsiya orqali rasmiylaştirgan ma'qul — farqlar özi hisoblanadi.",
+    "Kamomad 5910 da yopilmagan holda qolmasin: oy oxirigaça komissiya qarori böyiça yoping.",
   ],
   topics: [
     { title: "Inventarizatsiya", articleId: "warehouse/inventory" },
     { title: "Ombordagi qoldiqlar", articleId: "warehouse/stock" },
-    { title: "Qo'lda provodka", articleId: "accounting/manual-entry" },
+    { title: "Qölda provodka", articleId: "accounting/manual-entry" },
   ],
 };

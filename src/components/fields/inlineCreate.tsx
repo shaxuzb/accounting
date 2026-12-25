@@ -4,6 +4,7 @@ import { faAssetPermissions } from "@/modules/fa/pages/faAsset/constants/permiss
 import { chartAccountsPermissions } from "@/modules/settings/pages/chartAccounts/constants/permissions";
 import { warehousePermissions } from "@/modules/settings/pages/warehouse/constants/permissions";
 import { productPermissions } from "@/modules/warehouse/pages/products/constants/permissions";
+import { productGroupsPermissions } from "@/modules/settings/pages/productGroups/constants/permissions";
 import { payrollEmployeePermissions } from "@/modules/settings/pages/payrollEmployees/constants/permissions";
 import { departmentsPermissions } from "@/modules/settings/pages/departments/constants/permissions";
 import { positionsPermissions } from "@/modules/settings/pages/positions/constants/permissions";
@@ -80,6 +81,11 @@ export const openFormsByPath: Record<
   [selectListEndpoints.productsSelectList]: {
     openPermission: productPermissions.detail,
     Form: openable(() => import("@/modules/warehouse/pages/products/components/ProductCardModal")),
+  },
+  // a group is made in the settings; a field opens the chosen one
+  [selectListEndpoints.productGroupsSelectList]: {
+    openPermission: productGroupsPermissions.update,
+    Form: openable(() => import("@/modules/settings/pages/productGroups/screens/ProductGroupAddEditPage")),
   },
   // employees are chosen from the HR list, not a select-list endpoint
   "hr/employees": {

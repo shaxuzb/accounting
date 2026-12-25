@@ -12,6 +12,10 @@ export const useCreateProductGroups = () => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.all,
       });
+      // the products page and the open product's card show the group's name
+      for (const key of ["products", "product-groups", "product-card"]) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
     },
   });
 };

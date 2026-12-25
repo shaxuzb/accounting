@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { useQuery } from "@tanstack/react-query";
 import { Col, Form, Select } from "antd";
 import { getIn, type FormikProps } from "formik";
@@ -159,7 +160,7 @@ const SettlementDocumentSelect: React.FC<Props> = ({
               // the document belongs to «by document» alone
               if (next !== settlementModes.byDocument) formik.setFieldValue(documentField, null, true);
             }}
-            style={{ width: "100%", height: 38, backgroundColor: "transparent" }}
+            style={{ width: "100%", height: 30, backgroundColor: "transparent" }}
           />
         </Form.Item>,
       )}
@@ -184,7 +185,7 @@ const SettlementDocumentSelect: React.FC<Props> = ({
               showSearch
               loading={isFetching}
               disabled={disabled}
-              optionFilterProp="label"
+              filterOption={filterByLabel}
               // the amount beside each document is cut off in a list as narrow as the field
               popupMatchSelectWidth={false}
               placeholder={t("settlementDocuments.choose")}
@@ -202,7 +203,7 @@ const SettlementDocumentSelect: React.FC<Props> = ({
                   </div>
                 );
               }}
-              style={{ width: "100%", height: 38, backgroundColor: "transparent" }}
+              style={{ width: "100%", height: 30, backgroundColor: "transparent" }}
             />
           </Form.Item>,
         )}

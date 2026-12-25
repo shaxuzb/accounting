@@ -199,17 +199,18 @@ const buildRowsFromProduct = (
   );
 };
 
+/** What leaves the warehouse: a service has nothing to assemble. */
 const buildRows = (
   document: SaleDoc,
 ): WarehouseConfirmRow[] => {
   if (document.lines?.length) {
     return document.lines.flatMap((line, index) =>
-      buildRowsFromLine(line, index),
+      line.isService ? [] : buildRowsFromLine(line, index),
     );
   }
 
   return (document.products ?? []).flatMap((product, index) =>
-    buildRowsFromProduct(product, index),
+    product.isService ? [] : buildRowsFromProduct(product, index),
   );
 };
 
@@ -391,6 +392,9 @@ export default function SaleWarehouseConfirm({ document }: Props) {
     () => mergeDraftRows(baseRows, draftRows),
     [baseRows, draftRows],
   );
+  // a sale of services only: the step is confirmed as it stands
+  const servicesOnly =
+    !rows.length && [...(document.lines ?? []), ...(document.products ?? [])].some((line) => line.isService);
   const groups = useMemo(() => buildGroups(rows), [rows]);
   const batchGroupsByGroup = useMemo(
     () =>
@@ -819,7 +823,7 @@ export default function SaleWarehouseConfirm({ document }: Props) {
             size="large"
             icon={<CheckCircle2 className="size-4" />}
             loading={confirmSale.isPending}
-            disabled={!rows.length}
+            disabled={!rows.length && !servicesOnly}
             onClick={handleConfirm}
           >
             {t("common.confirm")}

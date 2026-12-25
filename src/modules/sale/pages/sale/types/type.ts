@@ -18,6 +18,17 @@ export interface SaleDoc {
   exportDeclarationDate?: string | null;
   facturaNumber?: string | null;
   facturaDate?: string | null;
+  /** 1C «Грузоотправитель» / «Грузополучатель» when not the seller / the buyer themselves. */
+  consignorId?: number | null;
+  consigneeId?: number | null;
+  deliveryAddress?: string | null;
+  /** The organization's account the buyer pays to (1C «Банковский счет организации»). */
+  orgBankAccountId?: number | null;
+  /** The tender lot (1C «№ лота в ТСБ»). */
+  lotNumber?: string | null;
+  consignorName?: string | null;
+  consigneeName?: string | null;
+  orgBankAccountNumber?: string | null;
   advanceOffsetMode?: number;
   advanceDocumentId?: number | null;
   contractName?: string | null;
@@ -26,6 +37,8 @@ export interface SaleDoc {
   currencyId: number;
   exchangeRate?: number | null;
   currencyCode: string;
+  /** The lines' unitPrice contains VAT (documents brought from 1C); amount never does. */
+  priceIncludesVat?: boolean;
   customerAccountId?: number | null;
   vatAccountId?: number | null;
   currencyName?: string;
@@ -70,6 +83,8 @@ export interface SaleDocProduct {
   isPieceTracked?: boolean;
   /** A service line: no stock, no cost (1C «Услуги»). */
   isService?: boolean;
+  /** What the service was, in words (1C «Содержание»). */
+  description?: string | null;
   batches?: SaleDocBatch[];
   tables?: SaleDocProductTable[];
 }
@@ -147,6 +162,8 @@ export interface SaleDocTable {
   totalAmount: number;
   isPieceTracked?: boolean;
   isService?: boolean;
+  /** What the service was, in words (1C «Содержание»). */
+  description?: string | null;
   batches?: SaleDocBatch[];
   markingNumber: string;
   serialNumber: string;
@@ -240,6 +257,8 @@ export interface SaleSelectedProduct {
   id?: number | null;
   rowKey?: string;
   productId: number;
+  /** A service: what it was, in words (1C «Содержание»). */
+  description?: string | null;
   /** UI only: the product whose nomenclature accounts the line has taken (not sent). */
   productAccountsFor?: number;
   productName: string;
@@ -266,6 +285,8 @@ export interface SaleSelectedProduct {
   vatRateName?: string | null;
   markupPercent?: number;
   priceType?: "costPlusPercent" | "manual";
+  /** The margin was typed by hand: the price follows the cost (quantity, scanned codes). UI only. */
+  marginTyped?: boolean;
   isPieceTracked?: boolean;
   markings?: SaleProductMarking[];
   /** Units the seller states have no code (stock bought before marking). */
@@ -330,6 +351,7 @@ export interface SaleProductGroupData {
 
 export interface SaleDocumentLineGroup {
   key: string;
+  description?: string | null;
   productId: number;
   productName: string;
   productMxik?: string;

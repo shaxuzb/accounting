@@ -34,12 +34,12 @@ export function DocumentSummaryItem({
   iconClassName = "text-primary",
 }: DocumentSummaryItemProps) {
   return (
-    <div className="flex min-h-20 min-w-0 items-center gap-3 border-b border-border px-5 py-3 last:border-b-0 lg:border-r lg:border-b-0 lg:last:border-r-0">
-      <div className={`shrink-0 ${iconClassName}`}>{icon}</div>
+    <div className="flex min-h-12 min-w-0 items-center gap-2 border-b border-border px-3 py-1.5 last:border-b-0 lg:border-r lg:border-b-0 lg:last:border-r-0">
+      <div className={`shrink-0 [&_svg]:size-4.5 ${iconClassName}`}>{icon}</div>
       <div className="min-w-0">
-        <div className="text-xs text-secondary-text">{label}</div>
+        <div className="text-[11px] leading-4 text-secondary-text">{label}</div>
         <div
-          className={`mt-0.5 truncate text-sm font-semibold ${
+          className={`truncate text-[13px] leading-4.5 font-semibold ${
             emphasized ? "text-primary" : "text-text"
           }`}
           title={typeof value === "string" ? value : undefined}

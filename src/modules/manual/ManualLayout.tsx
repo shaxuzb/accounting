@@ -1,3 +1,4 @@
+import { foldUz } from "@/shared/utils/foldUz";
 import { Input } from "antd";
 import { CheckCircle2, ChevronDown, ChevronRight, Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -15,14 +16,14 @@ export default function ManualLayout() {
   const { data: read = [] } = useManualProgress();
 
   const sections = useMemo(() => {
-    const text = filter.trim().toLocaleLowerCase("uz");
+    const text = foldUz(filter);
     if (!text) return manualSections;
     return manualSections
       .map((section) => ({
         ...section,
-        articles: section.articles.filter((article) => article.title.toLocaleLowerCase("uz").includes(text)),
+        articles: section.articles.filter((article) => foldUz(article.title).includes(text)),
       }))
-      .filter((section) => section.articles.length > 0 || section.title.toLocaleLowerCase("uz").includes(text));
+      .filter((section) => section.articles.length > 0 || foldUz(section.title).includes(text));
   }, [filter]);
 
   const isOpen = (id: string) => Boolean(filter.trim()) || (open[id] ?? id === sectionId);
@@ -30,12 +31,12 @@ export default function ManualLayout() {
   return (
     <div className="flex min-h-full w-full gap-4">
       <aside className="sticky top-0 hidden w-[290px] shrink-0 self-start rounded-xl border border-border bg-primary-bg p-4 lg:block">
-        <div className="text-lg font-semibold text-text">Qo'llanma markazi</div>
-        <div className="mb-3 text-sm text-secondary-text">Tizimdan samarali foydalanish uchun batafsil yo'riqnomalar</div>
+        <div className="text-lg font-semibold text-text">Qöllanma markazi</div>
+        <div className="mb-3 text-sm text-secondary-text">Tizimdan samarali foydalaniş uçun batafsil yöriqnomalar</div>
         <Input
           allowClear
           prefix={<Search className="size-4 text-secondary-text" />}
-          placeholder="Qo'llanmada izlash..."
+          placeholder="Qöllanmada izlaş..."
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
           className="mb-3"

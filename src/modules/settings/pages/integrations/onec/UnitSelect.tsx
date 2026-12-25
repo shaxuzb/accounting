@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Button, Divider, Select, type SelectProps } from "antd";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -21,7 +22,7 @@ export function UnitSelect({ initial, onChange, ...props }: UnitSelectProps) {
     <>
       <Select<string>
         showSearch
-        optionFilterProp="label"
+        filterOption={filterByLabel}
         {...props}
         onChange={onChange}
         open={open}

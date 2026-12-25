@@ -111,7 +111,7 @@ const isoDatePattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
 const primitiveText = (value: unknown) => {
   if (value === null || value === undefined || value === "") return "-";
-  if (typeof value === "boolean") return value ? "Ha" : "Yo'q";
+  if (typeof value === "boolean") return value ? "Ha" : "Yöq";
 
   if (
     typeof value === "string" &&

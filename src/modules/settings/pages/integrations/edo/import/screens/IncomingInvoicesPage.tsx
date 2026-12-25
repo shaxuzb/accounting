@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Alert, Button, DatePicker, Empty, Popconfirm, Select, Skeleton, Switch, Table, Tabs, Tag, Tooltip } from "antd";
 import type { TableColumnsType } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -513,7 +514,7 @@ function ProductQuestionRow({
             <Select
               className="w-full sm:w-96"
               showSearch
-              optionFilterProp="label"
+              filterOption={filterByLabel}
               placeholder={t("edoIncoming.chooseProduct")}
               value={productId}
               onChange={setProductId}

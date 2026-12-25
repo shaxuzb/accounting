@@ -1,3 +1,4 @@
+import { foldUz } from "@/shared/utils/foldUz";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -11,8 +12,6 @@ import {
   useSettingsCatalog,
 } from "../catalog";
 import { SettingsGroupCard, SettingsQuickTile, SettingsSectionCard } from "../components/SettingsCards";
-
-const normalize = (value: string) => value.toLocaleLowerCase().replace(/[ʻʼ‘’`']/g, "'").trim();
 
 export default function SettingsListPage() {
   const { t } = useTranslation();
@@ -37,13 +36,13 @@ export default function SettingsListPage() {
   }, []);
 
   const results = useMemo(() => {
-    const needle = normalize(query);
+    const needle = foldUz(query);
     if (!needle) return [];
     return catalog.groups.flatMap((group) =>
       group.sections
         .filter((section) =>
           [t(section.title), section.description ? t(section.description) : "", t(group.title)]
-            .map(normalize)
+            .map(foldUz)
             .some((text) => text.includes(needle)),
         )
         .map((section) => ({ section, group })),

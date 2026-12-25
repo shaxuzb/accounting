@@ -11,7 +11,8 @@ export const groupSaleDocumentLines = (
   const groups = new Map<string, SaleDocumentLineGroup>();
 
   lines.forEach((line) => {
-    const groupKey = String(line.productId || line.rowKey);
+    // one service may stand on several lines, each for its own month: told apart by the text
+    const groupKey = [line.productId || line.rowKey, line.description].filter(Boolean).join(":");
     const quantity = Number(line.quantity) || 0;
     // a line's amount is its price before the discount; it was sold net of it
     const amount = getNetPrice(Number(line.amount) || 0, line.discountPercent) * quantity;
@@ -29,7 +30,7 @@ export const groupSaleDocumentLines = (
       group.lines.push(line);
       group.unitPrice = group.quantity ? group.amount / group.quantity : 0;
       if (group.vatRateName !== line.vatRateName) {
-        group.vatRateName = "Aralash";
+        group.vatRateName = "Aralaş";
       }
       return;
     }
@@ -38,6 +39,7 @@ export const groupSaleDocumentLines = (
       key: groupKey,
       productId: line.productId,
       productName: line.productName,
+      description: line.description,
       productMxik: line.productMxik,
       quantity,
       unitName: line.unitName,

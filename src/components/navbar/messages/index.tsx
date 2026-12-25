@@ -1,5 +1,5 @@
 import { Badge, Button, Empty, Popover, Spin } from "antd";
-import { Bell, CheckCheck } from "lucide-react";
+import { CheckCheck } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,9 @@ import {
   type NotificationItem,
 } from "@/modules/notifications/api";
 import NotificationIcon from "@/modules/notifications/NotificationIcon";
+import AlertSettings from "@/modules/notifications/AlertSettings";
+import { useAlertSettings, useNotificationAlerts } from "@/modules/notifications/alerts";
+import NotificationBell from "./NotificationBell";
 
 /**
  * The user's notifications: the platform's news, tax and health warnings, contract expiry and the like.
@@ -26,6 +29,8 @@ const Messages = () => {
   const list = useNotifications({ page: 1, pageSize: 10 }, open);
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
+  const alerts = useAlertSettings();
+  useNotificationAlerts();
 
   const openItem = (item: NotificationItem) => {
     if (!item.isRead) markRead.mutate(item.id);
@@ -45,7 +50,11 @@ const Messages = () => {
         placement="bottomRight"
         trigger="click"
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => {
+          setOpen(next);
+          // the browser asks once, and only in answer to a click
+          if (next) void alerts.askPermission();
+        }}
         content={
           <div>
             <div className="flex items-center justify-between border-b border-b-secondary px-3 py-2">
@@ -91,6 +100,7 @@ const Messages = () => {
                 )}
               </div>
             </Spin>
+            <AlertSettings settings={alerts} />
             <div className="border-t border-t-secondary p-1.5">
               <Button
                 type="link"
@@ -109,7 +119,7 @@ const Messages = () => {
         <Button type="link" className="w-11! h-11!" variant="text">
           {/* the count sits on the bell's upper right corner, not above it */}
           <Badge count={unread.data ?? 0} overflowCount={99} offset={[0, 6]} size="small">
-            <Bell className="text-primary-text size-7" />
+            <NotificationBell />
           </Badge>
         </Button>
       </Popover>

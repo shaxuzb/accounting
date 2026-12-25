@@ -46,7 +46,7 @@ export default function ManualArticlePage() {
           description={
             <div className="space-y-1">
               <div className="text-base font-semibold text-text">{stub?.title ?? "Maqola topilmadi"}</div>
-              <div className="text-secondary-text">Bu maqola tayyorlanmoqda — tez orada qo'shiladi.</div>
+              <div className="text-secondary-text">Bu maqola tayyorlanmoqda — tez orada qöşiladi.</div>
             </div>
           }
         />
@@ -111,7 +111,7 @@ function Article({ article, sectionTitle, sectionIcon }: { article: ManualArticl
           <button type="button" className="cursor-pointer" onClick={() => navigate("/main/manual")}>
             <ChevronLeft className="size-4" />
           </button>
-          <Link to="/main/manual" className="text-secondary-text!">Qo'llanma</Link>
+          <Link to="/main/manual" className="text-secondary-text!">Qöllanma</Link>
           <ChevronRight className="size-3.5" />
           <span>{sectionTitle}</span>
           <ChevronRight className="size-3.5" />
@@ -130,12 +130,12 @@ function Article({ article, sectionTitle, sectionIcon }: { article: ManualArticl
           <div className="flex flex-wrap gap-2">
             {article.videoUrl && (
               <Button type="primary" size="large" icon={<PlayCircle className="size-4" />} href={article.videoUrl} target="_blank">
-                Video qo'llanma
+                Video qöllanma
               </Button>
             )}
             {article.routes[0] && (
               <Button size="large" icon={<ExternalLink className="size-4" />} onClick={() => navigate(article.routes[0])}>
-                Sahifani ochish
+                Sahifani oçiş
               </Button>
             )}
           </div>
@@ -154,8 +154,8 @@ function Article({ article, sectionTitle, sectionIcon }: { article: ManualArticl
           {/* what it is for */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
             <InfoCard n={1} icon={<Target className="size-4" />} title="Sahifa maqsadi" text={article.purpose} />
-            <InfoCard n={2} icon={<Lightbulb className="size-4" />} title="Nima uchun kerak" text={article.why} />
-            <InfoCard n={3} icon={<Settings2 className="size-4" />} title="Oldindan kerak bo'ladigan sozlamalar">
+            <InfoCard n={2} icon={<Lightbulb className="size-4" />} title="Nima uçun kerak" text={article.why} />
+            <InfoCard n={3} icon={<Settings2 className="size-4" />} title="Oldindan kerak böladigan sozlamalar">
               <ul className="m-0 list-none space-y-1.5 p-0">
                 {article.prerequisites.map((link) => (
                   <li key={link.title} className="flex gap-1.5">
@@ -171,7 +171,7 @@ function Article({ article, sectionTitle, sectionIcon }: { article: ManualArticl
             </InfoCard>
             <div className={`${card} p-4`}>
               <div className="mb-3 flex items-center gap-2 font-semibold text-text">
-                <Network className="size-4 text-blue-600" /> Bog'liq bo'limlar
+                <Network className="size-4 text-blue-600" /> Boğliq bölimlar
               </div>
               <div className="flex flex-col items-center gap-2">
                 <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-300">
@@ -194,7 +194,7 @@ function Article({ article, sectionTitle, sectionIcon }: { article: ManualArticl
           </div>
 
           {/* step by step */}
-          <Block icon={<Workflow className="size-5" />} title="Qadam-baqadam ishlash" subtitle="Hujjatni to'ldirish tartibi">
+          <Block icon={<Workflow className="size-5" />} title="Qadam-baqadam işlaş" subtitle="Hujjatni töldiriş tartibi">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-4">
               {article.steps.map((step, i) => (
                 <div key={step.title} className="relative rounded-xl border border-border p-4">
@@ -231,7 +231,7 @@ function Article({ article, sectionTitle, sectionIcon }: { article: ManualArticl
                           <th className="w-12 px-3 py-2 font-medium">№</th>
                           <th className="w-44 px-3 py-2 font-medium">Maydon</th>
                           <th className="px-3 py-2 font-medium">Nima kiritiladi</th>
-                          <th className="px-3 py-2 font-medium">O'zgartirilsa nima bo'ladi</th>
+                          <th className="px-3 py-2 font-medium">Özgartirilsa nima böladi</th>
                           <th className="px-3 py-2 font-medium">Nimaga ta'sir qiladi</th>
                         </tr>
                       </thead>
@@ -317,8 +317,8 @@ function Article({ article, sectionTitle, sectionIcon }: { article: ManualArticl
             <div className="overflow-hidden rounded-xl border border-rose-200 dark:border-rose-900">
               <div className="flex items-center gap-2 bg-rose-50 px-4 py-3 dark:bg-rose-950">
                 <AlertTriangle className="size-5 text-rose-600" />
-                <span className="font-semibold text-text">Tez-tez uchraydigan xatolar</span>
-                <span className="text-sm text-secondary-text">Xabar, sababi va nima qilish kerak</span>
+                <span className="font-semibold text-text">Tez-tez uçraydigan xatolar</span>
+                <span className="text-sm text-secondary-text">Xabar, sababi va nima qiliş kerak</span>
               </div>
               <div className="divide-y divide-border bg-primary-bg">
                 {article.errors.map((error) => (
@@ -342,7 +342,7 @@ function Article({ article, sectionTitle, sectionIcon }: { article: ManualArticl
                 setRead.mutate({ articleId: article.id, read: !isRead });
               }}
             >
-              {isRead ? "O'qilgan (belgini olib tashlash)" : "O'qib chiqdim"}
+              {isRead ? "Öqilgan (belgini olib taşlaş)" : "Öqib çiqdim"}
             </Button>
             <div className="flex gap-2">
               {previous && (
@@ -362,7 +362,7 @@ function Article({ article, sectionTitle, sectionIcon }: { article: ManualArticl
         {/* the side panel: progress, related topics, a tip */}
         <aside className="space-y-4 xl:sticky xl:top-4 xl:self-start">
           <div className={`${card} p-4`}>
-            <div className="mb-2 font-semibold text-text">Sizning o'rganish progressingiz</div>
+            <div className="mb-2 font-semibold text-text">Sizning örganiş progressingiz</div>
             <div className="flex items-center gap-3">
               <Progress percent={percent} showInfo={false} className="m-0! flex-1" />
               <span className="text-sm font-semibold text-text">{readCount} / {ready.length}</span>

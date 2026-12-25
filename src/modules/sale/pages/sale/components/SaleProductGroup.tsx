@@ -1,4 +1,4 @@
-import { Button, Form, Segmented, Tooltip } from "antd";
+import { Button, ConfigProvider, Form, Segmented, Tooltip } from "antd";
 import { useFormik } from "formik";
 import { Check, ChevronDown, ChevronRight, Package } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
@@ -10,6 +10,7 @@ import type { SaleProductGroupForm } from "../types/form";
 import type { SaleProductGroupData } from "../types/type";
 import { getLineTotal, getNetPrice } from "../utils/pricing";
 import SaleProductLinesTable from "./SaleProductLinesTable";
+import { compactTable } from "../utils/compactTable";
 import VatBenefitTag from "./VatBenefitTag";
 import { useTranslation } from "react-i18next";
 import OpenRecordLink from "@/components/fields/OpenRecordLink";
@@ -125,8 +126,9 @@ function SaleProductGroup({
   }, [formik.values.vatRateId, formik.values.vatRateName, lineKeys, onApplyVat]);
 
   return (
+    <ConfigProvider theme={compactTable}>
     <section className="overflow-hidden rounded-lg border border-border bg-primary-bg">
-      <div className="flex flex-col gap-3 border-b border-border px-3 py-3 2xl:flex-row 2xl:items-center">
+      <div className="flex flex-col gap-2 border-b border-border px-3 py-1.5 2xl:flex-row 2xl:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <Tooltip
             title={
@@ -148,17 +150,17 @@ function SaleProductGroup({
               onClick={() => setExpanded((value) => !value)}
             />
           </Tooltip>
-          <Package size={22} className="shrink-0 text-primary" />
+          <Package size={18} className="shrink-0 text-primary" />
           <div className="min-w-0">
             <h3
-              className="truncate text-sm font-semibold text-text"
+              className="truncate text-[13px] leading-4.5 font-semibold text-text"
               title={group.productName}
             >
               <OpenRecordLink path={selectListEndpoints.productsSelectList} id={Number(group.productId) || null}>
                 {group.productName}
               </OpenRecordLink>
             </h3>
-            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-secondary-text">
+            <div className="flex flex-wrap gap-x-3 text-[11px] leading-4 text-secondary-text">
               {/* <span>Product ID: {group.productId || "-"}</span> */}
               {productMxik && <span>MXIK: {productMxik}</span>}
               <span>{t("warehouse.lines.items")}: {group.lines.length}</span>
@@ -170,7 +172,7 @@ function SaleProductGroup({
               </span>
             </div>
           </div>
-          <span className="ml-auto whitespace-nowrap rounded bg-primary/10 px-2 py-1 text-xs font-semibold text-primary xl:ml-2">
+          <span className="ml-auto whitespace-nowrap rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary xl:ml-2">
             {t("sale.fields.countSuffix", { count: group.totalQuantity })}
           </span>
          
@@ -178,10 +180,10 @@ function SaleProductGroup({
 
         <Form
           layout="vertical"
-          className="grid w-full gap-3 sm:grid-cols-2 xl:grid-cols-[260px_330px_170px_120px] xl:items-end 2xl:w-235"
+          className="grid w-full gap-2 sm:grid-cols-2 xl:grid-cols-[150px_minmax(0,1fr)_110px_auto] xl:items-end 2xl:w-200"
         >
           {vatPayer && (
-            <div className="min-w-0 [&_.ant-form-item]:mb-0! [&_.ant-form-item-label]:pb-1! [&_.ant-select-selector]:h-9.5!">
+            <div className="min-w-0 [&_.ant-form-item]:mb-0! [&_.ant-form-item-label]:pb-1! ">
               <SelectCustom
                 label={t("sale.fields.allVat")}
                 fieldName="vatRateId"
@@ -235,7 +237,6 @@ function SaleProductGroup({
           </div>
           <Button
             type="primary"
-            size="large"
             icon={<Check size={16} />}
             disabled={modes.every((mode) => formik.values[mode.field] === null)}
             onClick={() => formik.handleSubmit()}
@@ -257,6 +258,7 @@ function SaleProductGroup({
         />
       )}
     </section>
+    </ConfigProvider>
   );
 }
 

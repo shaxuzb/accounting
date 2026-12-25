@@ -228,7 +228,7 @@ export default function RetailSalePayments({
       label: "retailSale.fields.debitAccount",
       value: payment.debitAccountId,
       marginBottom: "mb-0",
-      height: "38px",
+      height: "30px",
       disabled: disabled || !payment.paymentMethodId,
       search: true,
       required: true,
@@ -392,7 +392,7 @@ export default function RetailSalePayments({
                           {methodLabel}
                         </div>
                         <div className="mt-2 text-base font-bold text-text tabular-nums">
-                          {numberSpacing(Number(payment.amount ?? 0), undefined, true)} {t("retailSale.payments.currency", { defaultValue: "so'm" })}
+                          {numberSpacing(Number(payment.amount ?? 0), undefined, true)} {t("retailSale.payments.currency", { defaultValue: "söm" })}
                         </div>
                         <div className="mt-1 truncate text-xs text-secondary-text">
                           {t("retailSale.fields.debitAccount")}: {getAccountLabel(payment.debitAccountId)}
@@ -476,7 +476,7 @@ export default function RetailSalePayments({
               path={selectListEndpoints.paymentMethodsSelectList}
               value={draftPayment.paymentMethodId}
               marginBottom="mb-0"
-              height="38px"
+              height="30px"
               disabled={disabled}
               search
               required
@@ -498,7 +498,7 @@ export default function RetailSalePayments({
               path={selectListEndpoints.paymentAcceptancePointsSelectList}
               value={draftPayment.paymentAcceptancePointId}
               marginBottom="mb-0"
-              height="38px"
+              height="30px"
               disabled={
                 disabled ||
                 !draftPayment.paymentMethodId ||

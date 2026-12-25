@@ -24,6 +24,7 @@ interface Party {
 interface Line {
   no: number;
   productName: string;
+  description: string | null;
   mxik: string | null;
   unitName: string | null;
   isService: boolean;
@@ -44,6 +45,10 @@ interface TradePrint {
   contractDate: string | null;
   supplier: Party;
   customer: Party;
+  consignor: Party | null;
+  consignee: Party | null;
+  deliveryAddress: string | null;
+  lotNumber: string | null;
   warehouseName: string | null;
   warehouseAddress: string | null;
   warehouseKeeper: string | null;
@@ -151,6 +156,26 @@ export default function TradeDocumentPrintPage({ source }: { source: "sale" | "p
               {data.warehouseAddress ? `, ${data.warehouseAddress}` : ""}
             </p>
           )}
+          {form === "waybill" &&
+            (
+              [
+                ["consignor", data.consignor && [data.consignor.name, data.consignor.address].filter(Boolean).join(", ")],
+                ["consignee", data.consignee && [data.consignee.name, data.consignee.address].filter(Boolean).join(", ")],
+                ["deliveryAddress", data.deliveryAddress],
+              ] as const
+            ).map(
+              ([key, value]) =>
+                value && (
+                  <p key={key} className="mb-1">
+                    {t(`sale.extra.${key}`)}: <b>{value}</b>
+                  </p>
+                ),
+            )}
+          {form !== "receipt" && data.lotNumber && (
+            <p className="mb-2">
+              {t("sale.extra.lotNumber")}: <b>{data.lotNumber}</b>
+            </p>
+          )}
           {form === "act" && <p className="mb-2">{t("tradePrint.actText")}</p>}
 
           <table className="mb-3 w-full border-collapse">
@@ -172,7 +197,10 @@ export default function TradeDocumentPrintPage({ source }: { source: "sale" | "p
               {lines.map((line, index) => (
                 <tr key={line.no}>
                   <td className="border border-black p-1 text-center">{index + 1}</td>
-                  <td className="border border-black p-1">{line.productName}</td>
+                  <td className="border border-black p-1">
+                    {line.productName}
+                    {line.description && <div className="text-gray-700">{line.description}</div>}
+                  </td>
                   <td className="border border-black p-1 text-center">{line.mxik ?? ""}</td>
                   <td className="border border-black p-1 text-center">{line.unitName ?? ""}</td>
                   <td className="border border-black p-1 text-right">{Number(line.quantity)}</td>

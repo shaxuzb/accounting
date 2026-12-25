@@ -1,4 +1,6 @@
 export const saleDocumentTypeId = 3;
+/** A service sold has its own accounts: income on 9030, not the goods' 9020. */
+export const saleServiceDocumentTypeId = 4;
 
 export const saleDocumentAccountRoleCodes = {
   customerSettlement: "customer_settlement",

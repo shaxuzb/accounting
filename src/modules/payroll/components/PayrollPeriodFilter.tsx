@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Select } from "antd";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,7 +45,7 @@ export default function PayrollPeriodFilter({
       onClear={() => handleChange(undefined)}
       allowClear
       showSearch
-      optionFilterProp="label"
+      filterOption={filterByLabel}
       loading={isFetching}
       placeholder={t("payroll.fields.period")}
       options={options}

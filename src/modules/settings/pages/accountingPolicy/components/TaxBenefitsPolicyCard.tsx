@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import {
   Button,
   DatePicker,
@@ -539,7 +540,7 @@ export default function TaxBenefitsPolicyCard() {
               >
                 <Select
                   showSearch
-                  optionFilterProp="label"
+                  filterOption={filterByLabel}
                   loading={catalog.isLoading}
                   options={catalogOptions}
                 />
@@ -564,13 +565,13 @@ export default function TaxBenefitsPolicyCard() {
                 <div className="font-medium">{t(`${prefix}.group.title`)}</div>
                 <div className="mb-2 text-xs text-secondary-text">{t(`${prefix}.group.hint`)}</div>
                 <Form.Item name="departmentIds" label={t(`${prefix}.group.departments`)} className="mb-2">
-                  <Select mode="multiple" allowClear optionFilterProp="label" loading={departments.isLoading} options={departments.data ?? []} />
+                  <Select mode="multiple" allowClear filterOption={filterByLabel} loading={departments.isLoading} options={departments.data ?? []} />
                 </Form.Item>
                 <Form.Item name="positionIds" label={t(`${prefix}.group.positions`)} className="mb-2">
-                  <Select mode="multiple" allowClear optionFilterProp="label" loading={positions.isLoading} options={positions.data ?? []} />
+                  <Select mode="multiple" allowClear filterOption={filterByLabel} loading={positions.isLoading} options={positions.data ?? []} />
                 </Form.Item>
                 <Form.Item name="employeeIds" label={t(`${prefix}.group.employees`)} className="mb-0">
-                  <Select mode="multiple" allowClear optionFilterProp="label" loading={employees.isLoading} options={employeeOptions} />
+                  <Select mode="multiple" allowClear filterOption={filterByLabel} loading={employees.isLoading} options={employeeOptions} />
                 </Form.Item>
               </div>
             )}

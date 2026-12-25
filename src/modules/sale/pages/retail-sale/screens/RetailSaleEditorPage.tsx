@@ -21,8 +21,10 @@ import DocumentProcessingModeModal from "@/components/ui/DocumentProcessingModeM
 import SaleProductSelection from "../../sale/components/SaleProductSelection";
 import SaleServiceLines from "../../sale/components/SaleServiceLines";
 import {
+  newServiceLine,
   savedServiceLines,
   serviceLinesError,
+  serviceTotals,
   serviceToSaleLine,
   useSaleServiceOptions,
   type SaleServiceLine,
@@ -482,13 +484,20 @@ export default function RetailSaleEditorPage() {
           onCancel={() => navigate(-1)}
           submitting={isSubmitting}
           disabled={isSubmitting}
-        />
-        <SaleServiceLines
-          lines={services}
-          onChange={setSelectedServices}
-          vatPayer={vatPayer.isVatPayer}
-          vatBenefits={vatBenefits}
-          disabled={isSubmitting}
+          services={{
+            count: services.length,
+            ...serviceTotals(services, serviceVatRates, vatPayerFlag),
+            onAdd: () => setSelectedServices([...services, newServiceLine(activeSaleCondition.vatRateId)]),
+            content: (
+              <SaleServiceLines
+                lines={services}
+                onChange={setSelectedServices}
+                vatPayer={vatPayer.isVatPayer}
+                vatBenefits={vatBenefits}
+                disabled={isSubmitting}
+              />
+            ),
+          }}
         />
       </div>
     </Form>

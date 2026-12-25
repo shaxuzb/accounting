@@ -163,7 +163,7 @@ export default function EdoImportCandidateMappingPage() {
     onSubmit: async (values, helpers) => {
       try {
         await saveMapping.mutateAsync(toMappingPayload(values));
-        toast.success("Moslashtirish ma’lumotlari saqlandi.");
+        toast.success("Moslaştiriş ma’lumotlari saqlandi.");
       } catch (error) {
         toast.error(getImportErrorMessage(error));
       } finally {
@@ -238,15 +238,15 @@ export default function EdoImportCandidateMappingPage() {
         <Alert
           type="error"
           showIcon
-          message="Moslashtirish hujjati topilmadi"
-          description="Job yoki hujjat identifikatori noto‘g‘ri."
+          message="Moslaştiriş hujjati topilmadi"
+          description="Job yoki hujjat identifikatori notöğri."
         />
         <Button
           className="mt-4"
           icon={<ArrowLeft className="size-4" />}
           onClick={backToCandidates}
         >
-          Hujjatlar ro‘yxatiga qaytish
+          Hujjatlar röyxatiga qaytiş
         </Button>
       </Card>
     );
@@ -276,7 +276,7 @@ export default function EdoImportCandidateMappingPage() {
                   {detail.data.documentNumber || `#${detail.data.id}`}
                 </div>
                 <div className="mt-1 text-lg font-semibold text-heading">
-                  {detail.data.sellerName || "Sotuvchi ko‘rsatilmagan"}
+                  {detail.data.sellerName || "Sotuvçi körsatilmagan"}
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -292,7 +292,7 @@ export default function EdoImportCandidateMappingPage() {
                       )
                     }
                   >
-                    Purchase’ni ochish
+                    Purchase’ni oçiş
                   </Button>
                 ) : null}
                 <Button
@@ -302,7 +302,7 @@ export default function EdoImportCandidateMappingPage() {
                   disabled={!canEditMapping}
                   onClick={() => void formik.submitForm()}
                 >
-                  Moslashtirishni saqlash
+                  Moslaştirişni saqlaş
                 </Button>
               </div>
             </div>
@@ -311,11 +311,11 @@ export default function EdoImportCandidateMappingPage() {
                 className="mt-3"
                 type="info"
                 showIcon
-                message="Bu hujjat uchun moslashtirish yopilgan."
+                message="Bu hujjat uçun moslaştiriş yopilgan."
                 description={
                   detail.data.existingPurchaseId
-                    ? `Hujjat allaqachon Purchase #${detail.data.existingPurchaseId} bilan bog‘langan.`
-                    : "Hujjatning joriy holatida mappingni o‘zgartirishga ruxsat berilmagan."
+                    ? `Hujjat allaqaçon Purchase #${detail.data.existingPurchaseId} bilan boğlangan.`
+                    : "Hujjatning joriy holatida mappingni özgartirişga ruxsat berilmagan."
                 }
               />
             ) : null}

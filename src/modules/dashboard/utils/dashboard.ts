@@ -27,7 +27,7 @@ export function formatDashboardAmount(value: number, currencyCode = "UZS") {
   if (!currencyCode) return formatted;
 
   return currencyCode === "UZS"
-    ? `${formatted} so‘m`
+    ? `${formatted} söm`
     : `${formatted} ${currencyCode}`;
 }
 

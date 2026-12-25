@@ -1,3 +1,5 @@
+import OpenRecordArea from "@/components/fields/OpenRecordArea";
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Alert, Button, DatePicker, Form, Input, InputNumber, Popconfirm, Select, Space, Table } from "antd";
 import type { TableColumnsType } from "antd";
 import { Ban, Plus, Save, Send, Trash2, X } from "lucide-react";
@@ -168,16 +170,18 @@ function ProductionDocEditor({ kind, id, data }: { kind: ProductionDocKind; id: 
         readOnly ? (
           line.productName
         ) : (
-          <Select
-            className="w-full"
-            showSearch
-            optionFilterProp="label"
-            loading={productsLoading}
-            placeholder={t(isReport || warehouseId ? "production.productPlaceholder" : "production.warehouseFirst")}
-            value={line.productId || null}
-            options={productOptions}
-            onChange={(value: number) => void pickProduct(line.key, value)}
-          />
+          <OpenRecordArea path={selectListEndpoints.productsSelectList} id={line.productId}>
+            <Select
+              className="w-full"
+              showSearch
+              filterOption={filterByLabel}
+              loading={productsLoading}
+              placeholder={t(isReport || warehouseId ? "production.productPlaceholder" : "production.warehouseFirst")}
+              value={line.productId || null}
+              options={productOptions}
+              onChange={(value: number) => void pickProduct(line.key, value)}
+            />
+          </OpenRecordArea>
         ),
     },
     {
@@ -312,7 +316,7 @@ function ProductionDocEditor({ kind, id, data }: { kind: ProductionDocKind; id: 
               <Select
                 className="w-full"
                 showSearch
-                optionFilterProp="label"
+                filterOption={filterByLabel}
                 disabled={readOnly}
                 value={costAccount}
                 options={

@@ -527,7 +527,7 @@ export default function BankStatementImportPage() {
     beforeUpload: (file) => {
       if (!selectedBankId) return false;
       if (file.size > 5 * 1024 * 1024) {
-        toast.error("Excel fayl hajmi 5 MB dan oshmasligi kerak");
+        toast.error("Excel fayl hajmi 5 MB dan oşmasligi kerak");
         return false;
       }
 

@@ -135,7 +135,7 @@ export default function FaDepreciationFormPage() {
             onChange={(value) => value && setPeriod(value)}
             format="MMMM YYYY"
             allowClear={false}
-            className="h-[38px] w-full"
+            className="h-[30px] w-full"
           />
         </div>
       )}

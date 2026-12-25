@@ -1,3 +1,5 @@
+import OpenRecordArea from "@/components/fields/OpenRecordArea";
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Alert, Button, DatePicker, Input, InputNumber, Popconfirm, Radio, Select, Space, Table } from "antd";
 import type { TableColumnsType } from "antd";
 import { Ban, Plus, Save, Send, Trash2, X } from "lucide-react";
@@ -179,16 +181,18 @@ function ConversionEditor({ journal, id, data }: { journal: ConversionJournal; i
     readOnly ? (
       (name ?? "-")
     ) : (
-      <Select
-        className="w-full"
-        showSearch
-        optionFilterProp="label"
-        loading={outgoing ? stockLoading : goodsLoading}
-        placeholder={t(outgoing && !warehouseId ? "conversion.warehouseFirst" : "conversion.productPlaceholder")}
-        value={value || null}
-        options={outgoing ? stockOptions : goodsOptions}
-        onChange={onChange}
-      />
+      <OpenRecordArea path={selectListEndpoints.productsSelectList} id={value}>
+        <Select
+          className="w-full"
+          showSearch
+          filterOption={filterByLabel}
+          loading={outgoing ? stockLoading : goodsLoading}
+          placeholder={t(outgoing && !warehouseId ? "conversion.warehouseFirst" : "conversion.productPlaceholder")}
+          value={value || null}
+          options={outgoing ? stockOptions : goodsOptions}
+          onChange={onChange}
+        />
+      </OpenRecordArea>
     );
   const quantityInput = (value: number | undefined, onChange: (value: number) => void) =>
     readOnly ? value : <InputNumber<number> className="w-full!" min={0} value={value} onChange={(next) => onChange(Number(next ?? 0))} />;
@@ -254,7 +258,7 @@ function ConversionEditor({ journal, id, data }: { journal: ConversionJournal; i
             dataIndex: "accountId",
             width: 220,
             render: (value: number | null | undefined, row: Row) => (
-              <Select className="w-full" allowClear showSearch optionFilterProp="label" placeholder={t("conversion.itemAccount")}
+              <Select className="w-full" allowClear showSearch filterOption={filterByLabel} placeholder={t("conversion.itemAccount")}
                 value={value ?? null} options={accountOptions} style={{ backgroundColor: "transparent" }}
                 onChange={(next?: number) => updateRow(row.key, { accountId: next ?? null })} />
             ),
@@ -322,7 +326,7 @@ function ConversionEditor({ journal, id, data }: { journal: ConversionJournal; i
             width: 260,
             render: (value: number | null | undefined, row: Row) =>
               readOnly ? (row.inAccount ?? "-") : (
-                <Select className="w-full" showSearch optionFilterProp="label" value={value ?? null} options={accountOptions}
+                <Select className="w-full" showSearch filterOption={filterByLabel} value={value ?? null} options={accountOptions}
                   style={{ backgroundColor: "transparent" }} onChange={(next: number) => updateRow(row.key, { accountId: next })} />
               ),
           },
@@ -371,7 +375,7 @@ function ConversionEditor({ journal, id, data }: { journal: ConversionJournal; i
               field(
                 t("conversion.setAccount"),
                 readOnly ? (head.inAccount ?? "-") : (
-                  <Select className="w-full" allowClear showSearch optionFilterProp="label" placeholder={t("conversion.itemAccount")}
+                  <Select className="w-full" allowClear showSearch filterOption={filterByLabel} placeholder={t("conversion.itemAccount")}
                     value={head.accountId ?? null} options={accountOptions} style={{ backgroundColor: "transparent" }}
                     onChange={(next?: number) => setHead({ ...head, accountId: next ?? null })} />
                 ),

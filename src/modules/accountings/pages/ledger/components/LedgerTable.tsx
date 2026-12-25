@@ -1,3 +1,4 @@
+import { foldUz } from "@/shared/utils/foldUz";
 import { Button, Checkbox, Empty, Input, Popover, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { FileSpreadsheet, Search, SlidersHorizontal } from "lucide-react";
@@ -249,7 +250,7 @@ export default function LedgerTable({
 
   const rows = useMemo(() => {
     const items = result?.transactions ?? [];
-    const normalizedSearch = search.trim().toLocaleLowerCase();
+    const normalizedSearch = foldUz(search);
     if (!normalizedSearch) return items;
 
     return items.filter((item) =>
@@ -263,9 +264,7 @@ export default function LedgerTable({
         item.counterparty,
         item.settlementDocument,
       ].some((value) =>
-        String(value ?? "")
-          .toLocaleLowerCase()
-          .includes(normalizedSearch),
+        foldUz(value).includes(normalizedSearch),
       ),
     );
   }, [result?.transactions, search]);

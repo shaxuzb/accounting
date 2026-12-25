@@ -3,6 +3,7 @@ import { AutoComplete, Form, Input, Select, Spin } from "antd";
 import { getIn, type FormikProps } from "formik";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { barcodeOf } from "./barcode";
 import { getMxik, isFullMxik, searchMxik, type MxikItem, type MxikPackage } from "./mxik";
 
 interface MxikFieldProps<T extends object> {
@@ -10,8 +11,8 @@ interface MxikFieldProps<T extends object> {
   formik: FormikProps<T>;
   fieldName?: string;
   required?: boolean;
-  /** The classifier's card for the code that was picked or typed in full. */
-  onResolved: (item: MxikItem) => void;
+  /** The classifier's card for the code that was picked or typed in full, and its barcode. */
+  onResolved: (item: MxikItem, barcode: string | null) => void;
 }
 
 const SEARCH_DELAY_MS = 350;
@@ -55,11 +56,12 @@ export default function MxikField<T extends object>({
   });
   const results = search.data ?? [];
 
-  const resolve = async (code: string) => {
+  const resolve = async (code: string, searched: string) => {
     if (resolvedCode.current === code) return;
     resolvedCode.current = code;
     // the search already has the name, if the card itself cannot be read
     const found = results.find((item) => item.code === code);
+    const answer = (item: MxikItem) => onResolved(item, barcodeOf(searched, item));
     setResolving(true);
     setNotice(null);
     try {
@@ -70,11 +72,11 @@ export default function MxikField<T extends object>({
         retry: false,
       });
       if (resolvedCode.current !== code) return;
-      if (item ?? found) onResolved((item ?? found)!);
+      if (item ?? found) answer((item ?? found)!);
       else setNotice("notFound");
     } catch {
       if (resolvedCode.current !== code) return;
-      if (found) onResolved(found);
+      if (found) answer(found);
       setNotice("unavailable");
     } finally {
       if (resolvedCode.current === code) setResolving(false);
@@ -91,7 +93,7 @@ export default function MxikField<T extends object>({
     }
     if (isFullMxik(text.trim())) {
       setQuery("");
-      void resolve(text.trim());
+      void resolve(text.trim(), query);
     } else {
       setQuery(text);
     }
@@ -141,7 +143,7 @@ export default function MxikField<T extends object>({
           name={fieldName}
           placeholder={t("products.mxik.placeholder")}
           autoComplete="off"
-          style={{ backgroundColor: "transparent", padding: "0px 10px", height: "38px" }}
+          style={{ backgroundColor: "transparent", padding: "0px 10px", height: "30px" }}
         />
       </AutoComplete>
     </Form.Item>
@@ -163,7 +165,7 @@ export function MxikPackageSelect({
     <Form.Item label={t("products.mxik.package")}>
       <Select
         value={value || undefined}
-        style={{ height: 38 }}
+        style={{ height: 30 }}
         options={packages.map((pack) => ({ value: pack.code, label: `${pack.name} — ${pack.code}` }))}
         onChange={(code: string) => {
           const pack = packages.find((item) => item.code === code);

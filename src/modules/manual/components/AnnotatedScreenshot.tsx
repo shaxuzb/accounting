@@ -138,7 +138,7 @@ export default function AnnotatedScreenshot({
               {pinned === shownMarker.n && (
                 <button
                   type="button"
-                  aria-label="Yopish"
+                  aria-label="Yopiş"
                   className="cursor-pointer rounded p-0.5 text-secondary-text hover:bg-secondary-foreground"
                   onClick={() => setPinned(null)}
                 >
@@ -148,7 +148,7 @@ export default function AnnotatedScreenshot({
             </div>
             <dl className="m-0 space-y-1.5 text-[13px] leading-snug">
               <FieldLine label="Nima kiritiladi" text={shownField.enter} />
-              <FieldLine label="O'zgartirilsa" text={shownField.onChange} />
+              <FieldLine label="Özgartirilsa" text={shownField.onChange} />
               <FieldLine label="Ta'siri" text={shownField.affects} />
             </dl>
           </div>

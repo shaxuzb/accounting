@@ -20,16 +20,16 @@ export default function ManualHomePage() {
             <BookOpen className="size-6" />
           </div>
           <div>
-            <h1 className="m-0 text-2xl font-semibold text-text">Qo'llanma</h1>
+            <h1 className="m-0 text-2xl font-semibold text-text">Qöllanma</h1>
             <p className="m-0 mt-1 max-w-2xl text-secondary-text">
-              Har bir sahifa rasm bilan: raqamlangan maydonlar, ularga nima kiritiladi, o'zgartirilsa nima bo'ladi va
-              nimaga ta'sir qiladi, qanday provodka yoziladi va qaysi xatolar uchrashi mumkin. Istalgan sahifada «?»
-              tugmasini bosib, shu sahifa qo'llanmasini oching.
+              Har bir sahifa rasm bilan: raqamlangan maydonlar, ularga nima kiritiladi, özgartirilsa nima böladi va
+              nimaga ta'sir qiladi, qanday provodka yoziladi va qaysi xatolar uçraşi mumkin. Istalgan sahifada «?»
+              tugmasini bosib, şu sahifa qöllanmasini oçing.
             </p>
           </div>
         </div>
         <div className="w-64">
-          <div className="mb-1 text-sm font-semibold text-text">Sizning o'rganish progressingiz</div>
+          <div className="mb-1 text-sm font-semibold text-text">Sizning örganiş progressingiz</div>
           <Progress percent={percent} showInfo={false} className="m-0!" />
           <div className="text-sm text-secondary-text">{readCount} / {ready.length} maqola · {percent}%</div>
         </div>

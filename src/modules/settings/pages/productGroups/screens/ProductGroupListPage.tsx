@@ -43,11 +43,6 @@ export default function ProductGroupListPage() {
       minWidth: 180,
     },
     {
-      title: t("settings.fields.organizationName"),
-      dataIndex: "organizationName",
-      minWidth: 160,
-    },
-    {
       title: t("settings.fields.status"),
       dataIndex: "stateId",
       align: "center",

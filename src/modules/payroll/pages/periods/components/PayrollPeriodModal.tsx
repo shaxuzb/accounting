@@ -287,7 +287,7 @@ export default function PayrollPeriodModal({
                   allowClear={false}
                   disabled={isReadOnly}
                   disabledDate={(current) => current.year() < 2000 || current.year() > 2200}
-                  className="h-[38px] w-full"
+                  className="h-[30px] w-full"
                 />
               </Form.Item>
             </Col>

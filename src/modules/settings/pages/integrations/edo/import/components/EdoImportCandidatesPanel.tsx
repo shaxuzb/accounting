@@ -52,13 +52,13 @@ export default function EdoImportCandidatesPanel({
             <div className="mt-1 text-xs text-secondary-text">
               {record.documentDate
                 ? dayjs(record.documentDate).format("DD.MM.YYYY")
-                : "Sana yo‘q"}
+                : "Sana yöq"}
             </div>
           </div>
         ),
       },
       {
-        title: "Sotuvchi",
+        title: "Sotuvçi",
         key: "seller",
         render: (_, record) => (
           <div>
@@ -82,7 +82,7 @@ export default function EdoImportCandidatesPanel({
         align: "center",
       },
       {
-        title: "Moslashtirish holati",
+        title: "Moslaştiriş holati",
         dataIndex: "mappingStatus",
         render: (value: string) => importStatusTag(value),
         align: "center",
@@ -107,8 +107,8 @@ export default function EdoImportCandidatesPanel({
               disabled={!canMap}
               title={
                 canMap
-                  ? "Hujjat moslashtirishini ochish"
-                  : "Bu hujjat uchun moslashtirish yopilgan"
+                  ? "Hujjat moslaştirişini oçiş"
+                  : "Bu hujjat uçun moslaştiriş yopilgan"
               }
               onClick={() =>
                 navigate(
@@ -116,12 +116,12 @@ export default function EdoImportCandidatesPanel({
                 )
               }
             >
-              {canMap ? "Moslashtirish" : "Yopilgan"}
+              {canMap ? "Moslaştiriş" : "Yopilgan"}
             </Button>
             {record.existingPurchaseId ? (
               <Button
                 type="text"
-                aria-label="Purchase hujjatini ochish"
+                aria-label="Purchase hujjatini oçiş"
                 icon={<ExternalLink className="size-4" />}
                 onClick={() =>
                   navigate(
@@ -165,7 +165,7 @@ export default function EdoImportCandidatesPanel({
           loading={candidates.isFetching}
           onClick={() => void candidates.refetch()}
         >
-          Yangilash
+          Yangilaş
         </Button>
       </div>
 
@@ -176,7 +176,7 @@ export default function EdoImportCandidatesPanel({
         loading={candidates.isLoading || candidates.isFetching}
         scroll={{ x: 1100 }}
         locale={{
-          emptyText: <Empty description="Bu job uchun candidate topilmadi" />,
+          emptyText: <Empty description="Bu job uçun candidate topilmadi" />,
         }}
         pagination={false}
       />

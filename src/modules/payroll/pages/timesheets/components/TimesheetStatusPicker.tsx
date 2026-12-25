@@ -30,8 +30,8 @@ export default function TimesheetStatusPicker({ day, options, dailyWorkHours, di
   return (
     <div className="flex flex-col items-center gap-0.5">
       <Dropdown menu={menu} trigger={["click"]} disabled={disabled}>
-        <Button type="text" size="small" disabled={disabled} className={`relative mx-auto! flex! min-h-7! w-12! flex-col! items-center! justify-center! rounded-md! border! px-0.5! py-0.5! text-[10px]! leading-tight! ${color(day)}`} title={day.isOverridden ? `${label} • HR shablonidan o'zgartirilgan` : label}>
-          <span className="max-w-11 truncate font-medium">{day.statusCode === "WORKED" ? "Ishlagan" : label.slice(0, 4)}</span>
+        <Button type="text" size="small" disabled={disabled} className={`relative mx-auto! flex! min-h-7! w-12! flex-col! items-center! justify-center! rounded-md! border! px-0.5! py-0.5! text-[10px]! leading-tight! ${color(day)}`} title={day.isOverridden ? `${label} • HR şablonidan özgartirilgan` : label}>
+          <span className="max-w-11 truncate font-medium">{day.statusCode === "WORKED" ? "Işlagan" : label.slice(0, 4)}</span>
           {day.isOverridden && <span className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-violet-500" />}
           {!disabled && <ChevronDown className="size-2.5 opacity-50" />}
         </Button>
@@ -44,8 +44,8 @@ export default function TimesheetStatusPicker({ day, options, dailyWorkHours, di
           step={0.25}
           precision={2}
           value={day.workedHours ?? dailyWorkHours}
-          aria-label="Ishlangan soat"
-          title={`Ishlangan soat (1-${dailyWorkHours})`}
+          aria-label="Işlangan soat"
+          title={`Işlangan soat (1-${dailyWorkHours})`}
           disabled={disabled}
           controls={false}
           onChange={(value) => value != null && onWorkedHoursChange(value)}

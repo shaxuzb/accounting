@@ -15,6 +15,15 @@ export interface SaleDocForm {
   exportDeclarationDate?: string | null;
   facturaNumber?: string | null;
   facturaDate?: string | null;
+  /** 1C «Грузоотправитель» / «Грузополучатель» when not the seller / the buyer themselves. */
+  consignorId?: number | null;
+  consigneeId?: number | null;
+  deliveryAddress?: string | null;
+  /** The organization's account the buyer pays to (1C «Банковский счет организации»). */
+  orgBankAccountId?: number | null;
+  /** The tender lot (1C «№ лота в ТСБ»). */
+  lotNumber?: string | null;
+  responsibleName?: string | null;
   /** How the advances are offset (1C «Способ зачета аванса»): 1 automatic, 2 by document, 3 none. */
   advanceOffsetMode?: number;
   /** The advance offset when by document (a cmn_document_registry id). */
@@ -34,6 +43,8 @@ export interface SaleDocProductForm {
   costPrice: number;
   unitId: number;
   unitPrice: number;
+  /** What the service was, in words (1C «Содержание»). */
+  description?: string | null;
   amount?: number;
   vatAmount?: number;
   vatRateId: number | null;
@@ -92,6 +103,15 @@ export interface SaleDocCreateForm {
   exportDeclarationDate?: string | null;
   facturaNumber?: string | null;
   facturaDate?: string | null;
+  /** 1C «Грузоотправитель» / «Грузополучатель» when not the seller / the buyer themselves. */
+  consignorId?: number | null;
+  consigneeId?: number | null;
+  deliveryAddress?: string | null;
+  /** The organization's account the buyer pays to (1C «Банковский счет организации»). */
+  orgBankAccountId?: number | null;
+  /** The tender lot (1C «№ лота в ТСБ»). */
+  lotNumber?: string | null;
+  responsibleName?: string | null;
 }
 
 export interface SaleDocUpdateForm {
@@ -112,6 +132,15 @@ export interface SaleDocUpdateForm {
   exportDeclarationDate?: string | null;
   facturaNumber?: string | null;
   facturaDate?: string | null;
+  /** 1C «Грузоотправитель» / «Грузополучатель» when not the seller / the buyer themselves. */
+  consignorId?: number | null;
+  consigneeId?: number | null;
+  deliveryAddress?: string | null;
+  /** The organization's account the buyer pays to (1C «Банковский счет организации»). */
+  orgBankAccountId?: number | null;
+  /** The tender lot (1C «№ лота в ТСБ»). */
+  lotNumber?: string | null;
+  responsibleName?: string | null;
   /** How the advances are offset (1C «Способ зачета аванса»): 1 automatic, 2 by document, 3 none. */
   advanceOffsetMode?: number;
   /** The advance offset when by document (a cmn_document_registry id). */

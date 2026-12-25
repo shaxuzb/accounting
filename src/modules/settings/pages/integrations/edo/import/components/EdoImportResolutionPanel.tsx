@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import {
   Alert,
   Button,
@@ -70,7 +71,7 @@ const actionLabel = (action: string) => {
     case "CREATE":
       return "Yangi yaratiladi";
     case "NO_CHANGE":
-      return "O‘zgarish kerak emas";
+      return "Özgariş kerak emas";
     default:
       return action.replaceAll("_", " ");
   }
@@ -106,7 +107,7 @@ export default function EdoImportResolutionPanel({
   const resolveMappings = async () => {
     try {
       await resolve.mutateAsync();
-      toast.success("Moslashtirishlar qayta tekshirildi.");
+      toast.success("Moslaştirişlar qayta tekşirildi.");
     } catch (error) {
       toast.error(getImportErrorMessage(error));
     }
@@ -136,7 +137,7 @@ export default function EdoImportResolutionPanel({
     },
     {
       key: "piece-tracking",
-      label: "Dona hisobini tekshirish",
+      label: "Dona hisobini tekşiriş",
       children: openKeys.includes("piece-tracking") ? (
         <PieceTrackingSection jobId={jobId} />
       ) : null,
@@ -156,10 +157,10 @@ export default function EdoImportResolutionPanel({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-heading">
-              Moslashtirish nazorati
+              Moslaştiriş nazorati
             </h2>
             <p className="mt-1 text-sm text-secondary-text">
-              Draft importdan oldin hujjatlar va mahsulot ma’lumotlari tekshiriladi.
+              Draft importdan oldin hujjatlar va mahsulot ma’lumotlari tekşiriladi.
             </p>
           </div>
           <div className="flex gap-2">
@@ -168,7 +169,7 @@ export default function EdoImportResolutionPanel({
               loading={summary.isFetching}
               onClick={() => void summary.refetch()}
             >
-              Yangilash
+              Yangilaş
             </Button>
             <Button
               type="primary"
@@ -176,7 +177,7 @@ export default function EdoImportResolutionPanel({
               loading={resolve.isPending}
               onClick={() => void resolveMappings()}
             >
-              Natijani qayta tekshirish
+              Natijani qayta tekşiriş
             </Button>
           </div>
         </div>
@@ -217,7 +218,7 @@ export default function EdoImportResolutionPanel({
             className="mt-4"
             type="warning"
             showIcon
-            message={`${summary.data.mappingRequiredCount} ta hujjat bo‘yicha amal kerak`}
+            message={`${summary.data.mappingRequiredCount} ta hujjat böyiça amal kerak`}
             description={getMappingIssueDescription(summary.data.issueCounts)}
           />
         ) : null}
@@ -241,8 +242,8 @@ function getMappingIssueDescription(
     .map(([key, count]) => `${issueLabel[key] ?? key}: ${count} ta`);
 
   return issues.length > 0
-    ? `${issues.join(", ")}. Avval ko‘rsatilgan muammolarni hal qiling, keyin qayta tekshiring.`
-    : "Hujjatlarni moslashtiring va natijani qayta tekshiring.";
+    ? `${issues.join(", ")}. Avval körsatilgan muammolarni hal qiling, keyin qayta tekşiring.`
+    : "Hujjatlarni moslaştiring va natijani qayta tekşiring.";
 }
 
 function MasterDataSection({ jobId }: { jobId: number }) {
@@ -300,10 +301,10 @@ function MasterDataSection({ jobId }: { jobId: number }) {
     }
 
     Modal.confirm({
-      title: "Master data rejasini qo‘llash",
-      content: `${plan.data.createCount} ta yaratish va ${plan.data.useExistingCount} ta mavjud yozuvdan foydalanish rejalashtirilgan.`,
-      okText: "Tasdiqlash va qo‘llash",
-      cancelText: "Bekor qilish",
+      title: "Master data rejasini qöllaş",
+      content: `${plan.data.createCount} ta yaratiş va ${plan.data.useExistingCount} ta mavjud yozuvdan foydalaniş rejalaştirilgan.`,
+      okText: "Tasdiqlaş va qöllaş",
+      cancelText: "Bekor qiliş",
       onOk: async () => {
         try {
           await applyPlan.mutateAsync({
@@ -332,7 +333,7 @@ function MasterDataSection({ jobId }: { jobId: number }) {
               vatRateId: item.resolvedVatRateId ?? null,
             })),
           });
-          toast.success("Master data rejasi qo‘llandi.");
+          toast.success("Master data rejasi qöllandi.");
         } catch (error) {
           toast.error(getImportErrorMessage(error));
         }
@@ -347,15 +348,15 @@ function MasterDataSection({ jobId }: { jobId: number }) {
       unitId: getSelectedUnitId(packageName) ?? 0,
     }));
     if (!mappings.length || mappings.some((item) => item.unitId <= 0)) {
-      toast.error("Har bir package uchun musbat unit ID kiriting.");
+      toast.error("Har bir package uçun musbat unit ID kiriting.");
       return;
     }
     Modal.confirm({
-      title: "Qadoq birliklarini tasdiqlash",
+      title: "Qadoq birliklarini tasdiqlaş",
       content:
-        "Tanlangan birliklar ushbu importdagi mos keladigan EDO qadoqlariga qo‘llanadi.",
-      okText: "Tasdiqlash",
-      cancelText: "Bekor qilish",
+        "Tanlangan birliklar uşbu importdagi mos keladigan EDO qadoqlariga qöllanadi.",
+      okText: "Tasdiqlaş",
+      cancelText: "Bekor qiliş",
       onOk: async () => {
         try {
           await applyDefaults.mutateAsync({
@@ -364,7 +365,7 @@ function MasterDataSection({ jobId }: { jobId: number }) {
             packageUnitMappings: mappings,
             markingPolicy: "PIECE_TRACKED_WHEN_REQUIRED",
           });
-          toast.success("Mahsulot defaultlari qo‘llandi.");
+          toast.success("Mahsulot defaultlari qöllandi.");
         } catch (error) {
           toast.error(getImportErrorMessage(error));
         }
@@ -381,7 +382,7 @@ function MasterDataSection({ jobId }: { jobId: number }) {
         message={getImportErrorMessage(plan.error)}
       />
     );
-  if (!plan.data) return <Empty description="Master data rejasi yo‘q" />;
+  if (!plan.data) return <Empty description="Master data rejasi yöq" />;
 
   return (
     <div className="space-y-5">
@@ -452,10 +453,10 @@ function MasterDataSection({ jobId }: { jobId: number }) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="font-semibold text-heading">
-                Qadoq birliklarini moslashtirish
+                Qadoq birliklarini moslaştiriş
               </div>
               <p className="mt-1 max-w-2xl text-sm text-secondary-text">
-                EDO hujjatidagi qadoq nomini tizimdagi birlik bilan bog‘lang.
+                EDO hujjatidagi qadoq nomini tizimdagi birlik bilan boğlang.
                 Bu miqdor emas, mahsulot birligi hisoblanadi.
               </p>
             </div>
@@ -499,14 +500,14 @@ function MasterDataSection({ jobId }: { jobId: number }) {
                 <div className="text-xs md:text-sm">
                   {Object.prototype.hasOwnProperty.call(unitMappings, packageName) ? (
                     getSelectedUnitId(packageName) ? (
-                      <Tag color="blue" className="m-0">Qo‘lda tanlandi</Tag>
+                      <Tag color="blue" className="m-0">Qölda tanlandi</Tag>
                     ) : (
-                      <Tag color="warning" className="m-0">Tanlash kerak</Tag>
+                      <Tag color="warning" className="m-0">Tanlaş kerak</Tag>
                     )
                   ) : getSelectedUnitId(packageName) ? (
                     <Tag color="success" className="m-0">Avtomatik topildi</Tag>
                   ) : (
-                    <Tag color="warning" className="m-0">Tanlash kerak</Tag>
+                    <Tag color="warning" className="m-0">Tanlaş kerak</Tag>
                   )}
                 </div>
               </div>
@@ -518,7 +519,7 @@ function MasterDataSection({ jobId }: { jobId: number }) {
             disabled={packageNames.some((packageName) => !getSelectedUnitId(packageName))}
             onClick={submitDefaults}
           >
-            Birliklarni tasdiqlash
+            Birliklarni tasdiqlaş
           </Button>
         </div>
       )}
@@ -530,7 +531,7 @@ function MasterDataSection({ jobId }: { jobId: number }) {
           disabled={plan.data.blockedCount > 0}
           onClick={submitPlan}
         >
-          Eng so‘nggi rejani tasdiqlash
+          Eng sönggi rejani tasdiqlaş
         </Button>
       </div>
     </div>
@@ -578,7 +579,7 @@ function PlanList({
         ) : (
           <Empty
             image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description="Muammo yo‘q"
+            description="Muammo yöq"
           />
         )}
       </div>
@@ -612,16 +613,16 @@ function ProductConflictSection({ jobId }: { jobId: number }) {
     });
     if (invalid) {
       toast.error(
-        "Har bir konflikt uchun action va kerak bo‘lsa mavjud mahsulotni tanlang.",
+        "Har bir konflikt uçun action va kerak bölsa mavjud mahsulotni tanlang.",
       );
       return;
     }
     Modal.confirm({
-      title: "Mahsulot konfliktlarini hal qilish",
+      title: "Mahsulot konfliktlarini hal qiliş",
       content:
-        "Tanlangan CREATE/USE_EXISTING qarorlari eng so‘nggi reja hashiga nisbatan qo‘llanadi.",
-      okText: "Tasdiqlash",
-      cancelText: "Bekor qilish",
+        "Tanlangan CREATE/USE_EXISTING qarorlari eng sönggi reja haşiga nisbatan qöllanadi.",
+      okText: "Tasdiqlaş",
+      cancelText: "Bekor qiliş",
       onOk: async () => {
         try {
           await apply.mutateAsync({
@@ -667,7 +668,7 @@ function ProductConflictSection({ jobId }: { jobId: number }) {
       />
     );
   if (!plan.data?.items.length)
-    return <Empty description="Mahsulot konflikti yo‘q" />;
+    return <Empty description="Mahsulot konflikti yöq" />;
 
   const columns: TableColumnsType<EdoImportProductConflictItemDto> = [
     {
@@ -724,7 +725,7 @@ function ProductConflictSection({ jobId }: { jobId: number }) {
       render: (_, record) => (
         <Select
           showSearch
-          optionFilterProp="label"
+          filterOption={filterByLabel}
           value={decisions[record.identityKey]?.existingProductId}
           disabled={decisions[record.identityKey]?.action !== "USE_EXISTING"}
           placeholder="Compatible mahsulot"
@@ -812,7 +813,7 @@ function ProductConflictSection({ jobId }: { jobId: number }) {
       />
       <div className="mt-4 flex justify-end">
         <Button type="primary" loading={apply.isPending} onClick={submit}>
-          Tanlangan moslashtirishlarni qo‘llash
+          Tanlangan moslaştirişlarni qöllaş
         </Button>
       </div>
     </div>
@@ -839,10 +840,10 @@ function PieceTrackingSection({ jobId }: { jobId: number }) {
       return;
     }
     Modal.confirm({
-      title: "Piece trackingni yoqish",
-      content: `${selected.length} ta mahsulot dona hisobiga o‘tkaziladi.`,
-      okText: "Yoqish",
-      cancelText: "Bekor qilish",
+      title: "Piece trackingni yoqiş",
+      content: `${selected.length} ta mahsulot dona hisobiga ötkaziladi.`,
+      okText: "Yoqiş",
+      cancelText: "Bekor qiliş",
       onOk: async () => {
         try {
           await apply.mutateAsync({
@@ -850,7 +851,7 @@ function PieceTrackingSection({ jobId }: { jobId: number }) {
             expectedPlanHash: plan.data!.planHash,
             productIds: selected,
           });
-          toast.success("Piece tracking qo‘llandi.");
+          toast.success("Piece tracking qöllandi.");
           setSelected([]);
         } catch (error) {
           toast.error(getImportErrorMessage(error));
@@ -913,8 +914,8 @@ function PieceTrackingSection({ jobId }: { jobId: number }) {
           className="mt-4"
           type="success"
           showIcon
-          message="Dona hisobi bo‘yicha o‘zgarish kerak emas"
-          description="Barcha mahsulotlarda dona hisobini yuritish allaqachon yoqilgan."
+          message="Dona hisobi böyiça özgariş kerak emas"
+          description="Barça mahsulotlarda dona hisobini yuritiş allaqaçon yoqilgan."
         />
       ) : null}
       <div className="mt-4 flex justify-end">
@@ -924,7 +925,7 @@ function PieceTrackingSection({ jobId }: { jobId: number }) {
           loading={apply.isPending}
           onClick={submit}
         >
-          Tanlanganlarni yoqish
+          Tanlanganlarni yoqiş
         </Button>
       </div>
     </div>
@@ -939,12 +940,12 @@ function MarkingConflictSection({ jobId }: { jobId: number }) {
   const submit = () => {
     if (!plan.data || !selected.length) return;
     Modal.confirm({
-      title: "Hujjatlarni importdan chiqarish",
+      title: "Hujjatlarni importdan çiqariş",
       icon: <ShieldAlert className="size-5 text-warning" />,
-      content: `${selected.length} ta hujjat import qilinmaydi va “O‘tkazib yuborilgan” holatiga o‘tadi. Bu amal yetishmayotgan markingni tiklamaydi.`,
-      okText: "Importdan chiqarish",
+      content: `${selected.length} ta hujjat import qilinmaydi va “Ötkazib yuborilgan” holatiga ötadi. Bu amal yetişmayotgan markingni tiklamaydi.`,
+      okText: "Importdan çiqariş",
       okButtonProps: { danger: true },
-      cancelText: "Bekor qilish",
+      cancelText: "Bekor qiliş",
       onOk: async () => {
         try {
           await apply.mutateAsync({
@@ -955,7 +956,7 @@ function MarkingConflictSection({ jobId }: { jobId: number }) {
               action: "SKIP",
             })),
           });
-          toast.success("Tanlangan konfliktlar o‘tkazib yuborildi.");
+          toast.success("Tanlangan konfliktlar ötkazib yuborildi.");
           setSelected([]);
         } catch (error) {
           toast.error(getImportErrorMessage(error));
@@ -974,7 +975,7 @@ function MarkingConflictSection({ jobId }: { jobId: number }) {
       />
     );
   if (!plan.data?.items.length)
-    return <Empty description="Marking konflikti yo‘q" />;
+    return <Empty description="Marking konflikti yöq" />;
 
   const columns: TableColumnsType<EdoImportMarkingConflictItemDto> = [
     { title: "Candidate", dataIndex: "candidateId", width: 110 },
@@ -1021,7 +1022,7 @@ function MarkingConflictSection({ jobId }: { jobId: number }) {
         type="warning"
         showIcon
         message="Marking soni hujjatdagi miqdorga mos emas"
-        description="Importdan chiqarish tanlangan hujjatlarni o‘tkazib yuboradi. Agar hujjatni import qilish kerak bo‘lsa, avval manba hujjatdagi marking ma’lumotlarini to‘g‘rilang."
+        description="Importdan çiqariş tanlangan hujjatlarni ötkazib yuboradi. Agar hujjatni import qiliş kerak bölsa, avval manba hujjatdagi marking ma’lumotlarini töğrilang."
       />
       <Table
         rowKey="candidateId"
@@ -1050,7 +1051,7 @@ function MarkingConflictSection({ jobId }: { jobId: number }) {
             )
           }
         >
-          Barchasini tanlash
+          Barçasini tanlaş
         </Checkbox>
         <Button
           danger
@@ -1058,7 +1059,7 @@ function MarkingConflictSection({ jobId }: { jobId: number }) {
           loading={apply.isPending}
           onClick={submit}
         >
-          Tanlanganlarni importdan chiqarish
+          Tanlanganlarni importdan çiqariş
         </Button>
       </div>
     </div>

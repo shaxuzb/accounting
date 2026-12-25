@@ -41,13 +41,13 @@ export default function ManualSearch() {
         className="hidden h-9 w-64 cursor-pointer items-center gap-2 rounded-lg border border-border bg-primary-bg px-3 text-sm text-secondary-text transition-colors hover:border-blue-400 md:flex xl:w-80"
       >
         <Search className="size-4" />
-        <span className="flex-1 text-left">Qo'llanmadan izlash...</span>
+        <span className="flex-1 text-left">Qöllanmadan izlaş...</span>
         <kbd className="rounded border border-border px-1.5 text-[11px]">Ctrl K</kbd>
       </button>
       {pageArticle && (
         <button
           type="button"
-          title="Shu sahifa qo'llanmasi"
+          title="Şu sahifa qöllanmasi"
           onClick={() => navigate(`/main/manual/${pageArticle.id}`)}
           className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-primary-text transition-colors hover:bg-secondary-foreground hover:text-blue-600"
         >
@@ -60,7 +60,7 @@ export default function ManualSearch() {
           size="large"
           allowClear
           prefix={<Search className="size-4 text-secondary-text" />}
-          placeholder="Masalan: shartnoma, QQS, markirovka, hisob davri yopilgan..."
+          placeholder="Masalan: şartnoma, QQS, markirovka, hisob davri yopilgan..."
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onPressEnter={() => hits[0] && go(hits[0].articleId)}
@@ -74,7 +74,7 @@ export default function ManualSearch() {
                   onClick={() => go(pageArticle.id)}
                   className="flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-left hover:bg-secondary-foreground"
                 >
-                  <CircleHelp className="size-4 text-blue-600" /> Shu sahifa: <b className="text-text">{pageArticle.title}</b>
+                  <CircleHelp className="size-4 text-blue-600" /> Şu sahifa: <b className="text-text">{pageArticle.title}</b>
                 </button>
               )}
               <button
@@ -85,11 +85,11 @@ export default function ManualSearch() {
                 }}
                 className="flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-left hover:bg-secondary-foreground"
               >
-                <BookOpen className="size-4 text-blue-600" /> Qo'llanma markazini ochish
+                <BookOpen className="size-4 text-blue-600" /> Qöllanma markazini oçiş
               </button>
             </div>
           ) : hits.length === 0 ? (
-            <div className="p-4 text-center text-sm text-secondary-text">Hech narsa topilmadi</div>
+            <div className="p-4 text-center text-sm text-secondary-text">Heç narsa topilmadi</div>
           ) : (
             hits.map((hit) => (
               <button

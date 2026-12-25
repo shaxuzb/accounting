@@ -293,10 +293,10 @@ const chartOf = (name: string, args: Record<string, unknown> | undefined, result
     const months = data.months as { month: string; revenue: number; netProfit: number }[];
     return {
       type: "line",
-      title: "Tushum va sof foyda",
+      title: "Tuşum va sof foyda",
       labels: months.map((m) => monthLabel(m.month)),
       series: [
-        { name: "Tushum", data: months.map((m) => m.revenue) },
+        { name: "Tuşum", data: months.map((m) => m.revenue) },
         { name: "Sof foyda", data: months.map((m) => m.netProfit) },
       ],
     };
@@ -354,7 +354,7 @@ const turnContent = (turn: Turn): string => {
   const tools = turn.parts
     .filter((part): part is ToolPart => part.kind === "tool")
     .map((part) => `- ${part.name}(${argsText(part.args)}) → ${part.summary ?? ""}`);
-  return tools.length ? `${turn.text}\n\n[Shu javob uchun chaqirilgan vositalar:\n${tools.join("\n")}]` : turn.text;
+  return tools.length ? `${turn.text}\n\n[Şu javob uçun çaqirilgan vositalar:\n${tools.join("\n")}]` : turn.text;
 };
 
 const storageKey = (userId: number, organizationId: number) => `ai-chats:${userId}:${organizationId}`;
@@ -884,7 +884,7 @@ function AnswerCard({
           {turn.elapsedMs !== undefined && <span>· {(turn.elapsedMs / 1000).toFixed(1)} s</span>}
           {turn.usage && (
             <Tooltip
-              title={`${turn.usage.model} · ${turn.usage.steps} qadam · kirish ${turn.usage.promptTokens} token (${turn.usage.promptPerSecond} t/s) · chiqish ${turn.usage.outputTokens} token${turn.usage.loadSeconds ? ` · yuklash ${turn.usage.loadSeconds} s` : ""}`}
+              title={`${turn.usage.model} · ${turn.usage.steps} qadam · kirish ${turn.usage.promptTokens} token (${turn.usage.promptPerSecond} t/s) · chiqish ${turn.usage.outputTokens} token${turn.usage.loadSeconds ? ` · yuklaş ${turn.usage.loadSeconds} s` : ""}`}
             >
               <span className="cursor-help">
                 · {turn.usage.outputPerSecond} t/s · {turn.usage.outputTokens} token

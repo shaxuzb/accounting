@@ -142,8 +142,8 @@ const MenuCustom: FC<LinkProps> = ({ route }) => {
       (pinnedTab) => pinnedTab.key === tab.key && pinnedTab.isPinned === true,
     );
     const accessibleLabel = isPinned
-      ? t("app.tabs.unpin", { defaultValue: "Tabdan olib tashlash" })
-      : t("app.tabs.pin", { defaultValue: "Tabga biriktirish" });
+      ? t("app.tabs.unpin", { defaultValue: "Tabdan olib taşlaş" })
+      : t("app.tabs.pin", { defaultValue: "Tabga biriktiriş" });
 
     return (
       <button

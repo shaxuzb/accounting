@@ -1,3 +1,4 @@
+import { foldUz } from "@/shared/utils/foldUz";
 import { Collapse, Empty, Input, Spin, Tooltip } from "antd";
 import { Copy, Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -21,15 +22,15 @@ export default function ContractTemplateKeysPanel({
   const [search, setSearch] = useState("");
 
   const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
+    const term = foldUz(search);
     if (!term) return groups;
     return groups
       .map((group) => ({
         ...group,
         keys: group.keys.filter(
           (key) =>
-            key.key.toLowerCase().includes(term) ||
-            key.description.toLowerCase().includes(term),
+            foldUz(key.key).includes(term) ||
+            foldUz(key.description).includes(term),
         ),
       }))
       .filter((group) => group.keys.length > 0);

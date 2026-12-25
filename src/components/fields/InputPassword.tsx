@@ -40,7 +40,7 @@ const InputPasword = <T extends object>({
         className={`${disabled ? "disabled" : ""}`}
         style={{
           backgroundColor: "transparent",
-          height: "38px",
+          height: "30px",
           padding: "0px 10px",
         }}
       />

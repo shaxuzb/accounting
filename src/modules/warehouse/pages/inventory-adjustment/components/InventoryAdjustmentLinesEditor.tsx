@@ -1,3 +1,5 @@
+import OpenRecordArea from "@/components/fields/OpenRecordArea";
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { useMemo, useState } from "react";
 import { Button, Empty, Select, Tag } from "antd";
 import type { FormikProps } from "formik";
@@ -199,34 +201,36 @@ export default function InventoryAdjustmentLinesEditor({
                   <div className="mb-1 text-sm text-secondary-text">
                     {t("warehouse.fields.productName")}
                   </div>
-                  <Select
-                    value={line.productId}
-                    placeholder={t("warehouse.lines.selectProduct")}
-                    loading={stockQuery.isLoading || stockQuery.isFetching}
-                    disabled={disabled || !warehouseId}
-                    showSearch
-                    optionFilterProp="label"
-                    options={(stockQuery.data?.items ?? []).map((item) => ({
-                      value: item.productId,
-                      label: `${item.productName ?? item.name ?? item.productId} - ${t("warehouse.lines.pieces", { count: numberSpacing(item.quantity, undefined, true) })}`,
-                    }))}
-                    onChange={(value) => {
-                      const selected = stockMap.get(Number(value));
-                      setLine(index, {
-                        productId: Number(value),
-                        productName: selected?.productName ?? selected?.name ?? "",
-                        // the product brings its own unit
-                        unitId: selected?.unitId ?? line.unitId,
-                        unitName: selected?.unitName || line.unitName,
-                        quantity: selected?.quantity ? 1 : null,
-                        items: [createDefaultAdjustmentItem()],
-                      });
-                      // only marked goods have codes to pick
-                      setActiveLineIndex(selected?.isPieceTracked ? index : null);
-                      setSelectedRowKeys([]);
-                    }}
-                    style={{ width: "100%" }}
-                  />
+                  <OpenRecordArea path={selectListEndpoints.productsSelectList} id={line.productId}>
+                    <Select
+                      value={line.productId}
+                      placeholder={t("warehouse.lines.selectProduct")}
+                      loading={stockQuery.isLoading || stockQuery.isFetching}
+                      disabled={disabled || !warehouseId}
+                      showSearch
+                      filterOption={filterByLabel}
+                      options={(stockQuery.data?.items ?? []).map((item) => ({
+                        value: item.productId,
+                        label: `${item.productName ?? item.name ?? item.productId} - ${t("warehouse.lines.pieces", { count: numberSpacing(item.quantity, undefined, true) })}`,
+                      }))}
+                      onChange={(value) => {
+                        const selected = stockMap.get(Number(value));
+                        setLine(index, {
+                          productId: Number(value),
+                          productName: selected?.productName ?? selected?.name ?? "",
+                          // the product brings its own unit
+                          unitId: selected?.unitId ?? line.unitId,
+                          unitName: selected?.unitName || line.unitName,
+                          quantity: selected?.quantity ? 1 : null,
+                          items: [createDefaultAdjustmentItem()],
+                        });
+                        // only marked goods have codes to pick
+                        setActiveLineIndex(selected?.isPieceTracked ? index : null);
+                        setSelectedRowKeys([]);
+                      }}
+                      style={{ width: "100%" }}
+                    />
+                  </OpenRecordArea>
                 </div>
 
                 <SelectCustom

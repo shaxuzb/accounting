@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { usePriceTypes } from "@/modules/priceType/api";
+import { priceSettingPath, priceSettingPermissions, priceTypePermissions, usePriceTypes } from "@/modules/priceType/api";
+import PriceTypeListPage from "@/modules/priceType/PriceTypeListPage";
+import PermissionCard from "@/components/ui/card/PermissionCard";
 import { contractTypeIds, takeMainOrOnlyContract } from "@/shared/constants/contractSelect";
 import { useContractPriceIncludesVatDefault } from "@/shared/hooks/useContractDefaults";
 import type { FormikProps } from "formik";
@@ -8,7 +10,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import DocumentAccountSelect from "@/components/fields/DocumentAccountSelect";
 import SelectCustom from "@/components/fields/SelectCustom";
 import SelectDate from "@/components/fields/SelectDate";
-import InputText from "@/components/fields/InputText";
 import SettlementDocumentSelect from "@/components/fields/SettlementDocumentSelect";
 import InputNumberFormat from "@/components/fields/InputNumber";
 import { useAutoExchangeRate } from "@/modules/accountings/pages/currency/useAutoExchangeRate";
@@ -22,13 +23,15 @@ import { contractPermissions } from "@/modules/contract/constants/permissions";
 import type { Contract } from "@/modules/contract/types/type";
 import { formatDate, formatDateWithOutTime } from "@/utils/helpers";
 import type { SaleDocForm } from "../types/form";
-import { Col, Form, Row, Select } from "antd";
+import { Button, Col, Form, Modal, Row, Select, Tooltip } from "antd";
+import { Search } from "lucide-react";
 import Card from "@/components/ui/card/Card";
 import {
   saleDocumentAccountRoleCodes,
   saleDocumentTypeId,
 } from "../constants/documentAccount";
 import { useTranslation } from "react-i18next";
+import SaleContractDebt from "./SaleContractDebt";
 
 interface Props {
   formik: FormikProps<SaleDocForm>;
@@ -86,6 +89,7 @@ export default function SaleDocumentFormFields({
   const { t } = useTranslation();
   const [counterpartyCreateOpen, setCounterpartyCreateOpen] = useState(false);
   const [contractCreateOpen, setContractCreateOpen] = useState(false);
+  const [priceTypesOpen, setPriceTypesOpen] = useState(false);
   const queryClient = useQueryClient();
 
   const clearContract = () => {
@@ -110,7 +114,7 @@ export default function SaleDocumentFormFields({
   return (
     // <div className="grid gap-x-3 border-b border-border pb-1 sm:grid-cols-2 xl:grid-cols-4">
     <Card className="p-3">
-      <Row gutter={[16, 0]}>
+      <Row gutter={[12, 0]}>
         <Col span={4}>
           <SelectDate
             label={t("bank.fields.date")}
@@ -215,16 +219,27 @@ export default function SaleDocumentFormFields({
         {priceTypes.length > 0 && (
           <Col span={24} sm={12} lg={8} xl={4}>
             <Form.Item label={t("priceType.salePriceType")} className="mb-2">
-              <Select
-                allowClear
-                className="w-full"
-                value={formik.values.priceTypeId ?? null}
-                placeholder={t("priceType.saleNoType")}
-                // as the other selects of the form (SelectCustom): no filled background
-                style={{ backgroundColor: "transparent" }}
-                onChange={(value?: number) => changePriceType(value ?? null)}
-                options={priceTypes.map((type) => ({ value: type.id, label: type.name }))}
-              />
+              <div className="flex gap-1">
+                <Select
+                  allowClear
+                  className="min-w-0 flex-1"
+                  value={formik.values.priceTypeId ?? null}
+                  placeholder={t("priceType.saleNoType")}
+                  // as the other selects of the form (SelectCustom): no filled background
+                  style={{ backgroundColor: "transparent" }}
+                  onChange={(value?: number) => changePriceType(value ?? null)}
+                  options={priceTypes.map((type) => ({ value: type.id, label: type.name }))}
+                />
+                <PermissionCard permission={priceTypePermissions.view}>
+                  <Tooltip title={t("priceType.title")}>
+                    <Button
+                      icon={<Search className="size-4" />}
+                      onClick={() => setPriceTypesOpen(true)}
+                      aria-label={t("priceType.title")}
+                    />
+                  </Tooltip>
+                </PermissionCard>
+              </div>
             </Form.Item>
           </Col>
         )}
@@ -249,42 +264,30 @@ export default function SaleDocumentFormFields({
           currencyId={Number(formik.values.currencyId) || null}
           date={formik.values.docDate}
         />
-        {/* the buyer's agent's power (1C «Доверенность покупателя»): the ESF's empowerment */}
         <Col span={24}>
-          <div className="mb-2 text-sm font-medium text-secondary-text">{t("sale.buyerPower.title")}</div>
+          <SaleContractDebt
+            counterpartyId={formik.values.counterpartyId}
+            contractId={formik.values.contractId}
+            docDate={formik.values.docDate}
+          />
         </Col>
-        <Col span={24} sm={12} lg={6} xl={4}>
-          <InputText formik={formik} fieldName="buyerEmpowermentNumber" label="sale.buyerPower.number" />
-        </Col>
-        <Col span={24} sm={12} lg={6} xl={4}>
-          <SelectDate formik={formik} fieldName="buyerEmpowermentDate" label={t("sale.buyerPower.date")} valueFormat="YYYY-MM-DD" />
-        </Col>
-        <Col span={24} sm={12} lg={6} xl={8}>
-          <InputText formik={formik} fieldName="buyerAgentName" label="sale.buyerPower.agent" />
-        </Col>
-        <Col span={24} sm={12} lg={6} xl={4}>
-          <InputText formik={formik} fieldName="buyerAgentPinfl" label="sale.buyerPower.pinfl" />
-        </Col>
-        {/* 1C «Счет-фактура выданный»: a number and date of its own, else the sale's */}
-        <Col span={24}>
-          <div className="mb-2 text-sm font-medium text-secondary-text">{t("sale.factura.title")}</div>
-        </Col>
-        <Col span={24} sm={12} lg={6} xl={4}>
-          <InputText formik={formik} fieldName="facturaNumber" label="sale.factura.number" />
-        </Col>
-        <Col span={24} sm={12} lg={6} xl={4}>
-          <SelectDate formik={formik} fieldName="facturaDate" label={t("sale.factura.date")} valueFormat="YYYY-MM-DD" />
-        </Col>
-        {/* export at 0% (Tax Code art. 261): the cargo customs declaration the goods left under */}
-        <Col span={24}>
-          <div className="mb-2 text-sm font-medium text-secondary-text">{t("sale.exportDeclaration.title")}</div>
-        </Col>
-        <Col span={24} sm={12} lg={6} xl={4}>
-          <InputText formik={formik} fieldName="exportDeclarationNumber" label="sale.exportDeclaration.number" />
-        </Col>
-        <Col span={24} sm={12} lg={6} xl={4}>
-          <SelectDate formik={formik} fieldName="exportDeclarationDate" label={t("sale.exportDeclaration.date")} valueFormat="YYYY-MM-DD" />
-        </Col>
+        {/* in place: leaving the page would lose the sale being filled in */}
+        <Modal
+          open={priceTypesOpen}
+          title={t("priceType.title")}
+          width={900}
+          onCancel={() => setPriceTypesOpen(false)}
+          footer={
+            <PermissionCard permission={priceSettingPermissions.view}>
+              <Button href={priceSettingPath} target="_blank">
+                {t("priceType.openSettings")}
+              </Button>
+            </PermissionCard>
+          }
+          destroyOnHidden
+        >
+          <PriceTypeListPage />
+        </Modal>
         <CounterpartyAddEditPage
           open={counterpartyCreateOpen}
           onClose={() => {

@@ -12,16 +12,16 @@ const form = px(530, 520);
 export const contractsArticle: ManualArticle = {
   id: "purchases/contracts",
   sectionId: "purchases",
-  title: "Shartnomalar",
+  title: "Şartnomalar",
   summary:
-    "Yetkazib beruvchi va xaridorlar bilan shartnomalar: yaratish, amal qilish muddati, «Narxlar QQS bilan» belgisi va shartnoma hujjatini Word shablondan chiqarish.",
+    "Yetkazib beruvçi va xaridorlar bilan şartnomalar: yaratiş, amal qiliş muddati, «Narxlar QQS bilan» belgisi va şartnoma hujjatini Word şablondan çiqariş.",
   routes: ["/main/purchases/contracts", "/main/sales/contracts"],
   screenshots: [
     {
       src: "/manual/purchases/contracts-list.jpg",
-      alt: "Xarid shartnomalari ro'yxati",
+      alt: "Xarid şartnomalari röyxati",
       caption:
-        "Xaridlar → Shartnoma (xarid shartnomalari) yoki Sotuv → Shartnoma (sotuv shartnomalari). Raqam ustiga boring — izoh shu yerda chiqadi.",
+        "Xaridlar → Şartnoma (xarid şartnomalari) yoki Sotuv → Şartnoma (sotuv şartnomalari). Raqam ustiga boring — izoh şu yerda çiqadi.",
       width: 1568,
       height: 365,
       markers: [
@@ -37,8 +37,8 @@ export const contractsArticle: ManualArticle = {
     },
     {
       src: "/manual/purchases/contract-form.jpg",
-      alt: "Shartnoma yaratish oynasi",
-      caption: "«Qo'shish» bosilganda ochiladigan oyna (tahrirlashda ham xuddi shu oyna).",
+      alt: "Şartnoma yaratiş oynasi",
+      caption: "«Qöşiş» bosilganda oçiladigan oyna (tahrirlaşda ham xuddi şu oyna).",
       width: 530,
       height: 520,
       markers: [
@@ -56,18 +56,18 @@ export const contractsArticle: ManualArticle = {
     },
   ],
   purpose:
-    "Kontragent bilan tuzilgan shartnomani tizimga kiritish. Har bir xarid va sotuv hujjati shartnomaga bog'lanadi, hisob-kitob va qarzlar shartnoma kesimida yuritiladi.",
+    "Kontragent bilan tuzilgan şartnomani tizimga kiritiş. Har bir xarid va sotuv hujjati şartnomaga boğlanadi, hisob-kitob va qarzlar şartnoma kesimida yuritiladi.",
   why:
-    "Shartnomasiz xarid yoki sotuv hujjatini saqlab bo'lmaydi. Shartnoma bo'yicha akt-sverka, avanslarni hisobga olish va qarzlar hisoboti chiqadi; «Narxlar QQS bilan» esa hujjatlarni to'g'ri to'ldirishga yordam beradi.",
+    "Şartnomasiz xarid yoki sotuv hujjatini saqlab bölmaydi. Şartnoma böyiça akt-sverka, avanslarni hisobga oliş va qarzlar hisoboti çiqadi; «Narxlar QQS bilan» esa hujjatlarni töğri töldirişga yordam beradi.",
   prerequisites: [
-    { title: "Kontragent (yetkazib beruvchi yoki xaridor) yaratilgan", route: "/main/settings/counterparty" },
-    { title: "Mas'ul shaxslar ro'yxati (ixtiyoriy)", route: "/main/settings/contract-responsible-persons" },
-    { title: "Shartnoma shablonlari (Word hujjat uchun, ixtiyoriy)", route: "/main/settings/contract-templates" },
+    { title: "Kontragent (yetkazib beruvçi yoki xaridor) yaratilgan", route: "/main/settings/counterparty" },
+    { title: "Mas'ul şaxslar röyxati (ixtiyoriy)", route: "/main/settings/contract-responsible-persons" },
+    { title: "Şartnoma şablonlari (Word hujjat uçun, ixtiyoriy)", route: "/main/settings/contract-templates" },
   ],
   related: {
-    center: "Shartnoma",
+    center: "Şartnoma",
     items: [
-      { title: "Sotib olish", articleId: "purchases/purchase" },
+      { title: "Sotib oliş", articleId: "purchases/purchase" },
       { title: "Sotuv", articleId: "sales/sale" },
       { title: "Bank operatsiyalari", articleId: "bank/operations" },
       { title: "Debitor va kreditor qarzlar", articleId: "reports/settlements" },
@@ -75,161 +75,161 @@ export const contractsArticle: ManualArticle = {
   },
   steps: [
     {
-      title: "«Qo'shish» ni bosing",
-      text: "Xarid shartnomasi uchun Xaridlar → Shartnoma, sotuv uchun Sotuv → Shartnoma sahifasidan. Xarid hujjatining o'zida «Shartnoma» maydonidagi «+» bilan ham yaratish mumkin.",
+      title: "«Qöşiş» ni bosing",
+      text: "Xarid şartnomasi uçun Xaridlar → Şartnoma, sotuv uçun Sotuv → Şartnoma sahifasidan. Xarid hujjatining özida «Şartnoma» maydonidagi «+» bilan ham yaratiş mumkin.",
     },
     {
       title: "Kontragentni tanlang",
-      text: "Tashkilot va yetkazib beruvchini (yoki mijozni) tanlang. Shartnoma turi sahifaga qarab o'zi qo'yiladi.",
+      text: "Taşkilot va yetkazib beruvçini (yoki mijozni) tanlang. Şartnoma turi sahifaga qarab özi qöyiladi.",
     },
     {
       title: "Muddatni kiriting",
-      text: "Shartnoma sanasi, boshlanish va (bo'lsa) tugash sanasi. Tugash sanasi bo'sh — muddatsiz.",
+      text: "Şartnoma sanasi, boşlaniş va (bölsa) tugaş sanasi. Tugaş sanasi böş — muddatsiz.",
     },
     {
       title: "Yakunlang",
-      text: "Narxlar QQS bilan bo'lsa belgini yoqing, izoh yozing va «Yakunlash» ni bosing.",
+      text: "Narxlar QQS bilan bölsa belgini yoqing, izoh yozing va «Yakunlaş» ni bosing.",
     },
   ],
   fieldGroups: [
     {
-      title: "Ro'yxat sahifasi",
+      title: "Röyxat sahifasi",
       fields: [
         {
           n: 1,
-          name: "Qidirish",
-          enter: "Kontragent nomi, shartnoma raqami yoki mas'ul shaxs bo'yicha qidirish.",
+          name: "Qidiriş",
+          enter: "Kontragent nomi, şartnoma raqami yoki mas'ul şaxs böyiça qidiriş.",
         },
         {
           n: 2,
-          name: "Mas'ul shaxs",
-          enter: "Faqat tanlangan mas'ul shaxsning shartnomalarini ko'rsatadi.",
+          name: "Mas'ul şaxs",
+          enter: "Faqat tanlangan mas'ul şaxsning şartnomalarini körsatadi.",
         },
         {
           n: 3,
-          name: "Sanadan — Sanagacha",
-          enter: "Shartnoma sanasi bo'yicha oraliq.",
+          name: "Sanadan — Sanagaça",
+          enter: "Şartnoma sanasi böyiça oraliq.",
         },
         {
           n: 4,
-          name: "Excelga yuklash",
-          enter: "Joriy filtrlar bo'yicha barcha shartnomalarni Excel faylga yuklaydi.",
+          name: "Excelga yuklaş",
+          enter: "Joriy filtrlar böyiça barça şartnomalarni Excel faylga yuklaydi.",
         },
         {
           n: 5,
-          name: "Qo'shish",
-          enter: "Yangi shartnoma oynasini ochadi.",
+          name: "Qöşiş",
+          enter: "Yangi şartnoma oynasini oçadi.",
         },
         {
           n: 6,
-          name: "Shartnoma raqami",
-          enter: "Ichki raqam saqlashda avtomatik beriladi (100000001 dan boshlab). Bossangiz, shartnoma kartochkasi ochiladi.",
+          name: "Şartnoma raqami",
+          enter: "Içki raqam saqlaşda avtomatik beriladi (100000001 dan boşlab). Bossangiz, şartnoma kartoçkasi oçiladi.",
           affects:
-            "Hujjatlardagi ro'yxatda yetkazib beruvchining shartnoma raqami (EDO yoki 1C dan kelgan) bo'lsa, o'sha ko'rinadi, bo'lmasa — ichki raqam.",
+            "Hujjatlardagi röyxatda yetkazib beruvçining şartnoma raqami (EDO yoki 1C dan kelgan) bölsa, öşa körinadi, bölmasa — içki raqam.",
         },
         {
           n: 7,
           name: "Holati",
           enter: "Aktiv yoki Passiv.",
-          affects: "Passiv shartnoma yangi hujjatlarda tanlanmaydi.",
+          affects: "Passiv şartnoma yangi hujjatlarda tanlanmaydi.",
         },
         {
           n: 8,
           name: "Amallar",
-          enter: "Tahrirlash va o'chirish.",
+          enter: "Tahrirlaş va öçiriş.",
           affects:
-            "O'chirish shartnomani butunlay o'chirmaydi — passiv qiladi. Eski hujjatlar unga bog'liq qoladi, yangilarida tanlanmaydi.",
+            "Öçiriş şartnomani butunlay öçirmaydi — passiv qiladi. Eski hujjatlar unga boğliq qoladi, yangilarida tanlanmaydi.",
         },
       ],
     },
     {
-      title: "Shartnoma oynasi",
+      title: "Şartnoma oynasi",
       fields: [
         {
           n: 9,
-          name: "Tashkilot",
+          name: "Taşkilot",
           required: true,
-          enter: "Sizning tashkilotingiz — joriy tanlangan tashkilot o'zi qo'yiladi.",
-          affects: "Shartnoma doim joriy tanlangan tashkilotga yoziladi.",
+          enter: "Sizning taşkilotingiz — joriy tanlangan taşkilot özi qöyiladi.",
+          affects: "Şartnoma doim joriy tanlangan taşkilotga yoziladi.",
         },
         {
           n: 10,
-          name: "Yetkazib beruvchi / Mijoz",
+          name: "Yetkazib beruvçi / Mijoz",
           required: true,
-          enter: "Shartnoma tuzilgan kontragent. Xarid hujjatidagi «+» dan ochilsa, o'sha kontragent qo'yiladi va qulflanadi.",
-          affects: "Hujjatda faqat shu kontragent tanlanganda bu shartnoma taklif qilinadi.",
+          enter: "Şartnoma tuzilgan kontragent. Xarid hujjatidagi «+» dan oçilsa, öşa kontragent qöyiladi va qulflanadi.",
+          affects: "Hujjatda faqat şu kontragent tanlanganda bu şartnoma taklif qilinadi.",
         },
         {
           n: 11,
-          name: "Shartnoma turi",
+          name: "Şartnoma turi",
           required: true,
-          enter: "«Yetkazib beruvchi bilan shartnoma» (xarid) yoki «Xaridor bilan shartnoma» (sotuv) — sahifaga qarab o'zi tanlanadi.",
+          enter: "«Yetkazib beruvçi bilan şartnoma» (xarid) yoki «Xaridor bilan şartnoma» (sotuv) — sahifaga qarab özi tanlanadi.",
           affects:
-            "Xarid shartnomasi bo'yicha to'lovlarda hisob-kitob hisobi 6010, sotuv shartnomasida 4010 bo'ladi.",
+            "Xarid şartnomasi böyiça tölovlarda hisob-kitob hisobi 6010, sotuv şartnomasida 4010 böladi.",
         },
         {
           n: 12,
-          name: "Mas'ul shaxs (ixtiyoriy)",
-          enter: "Shartnomaga javobgar xodim. «+» bilan yangisini qo'shish mumkin.",
-          affects: "Ro'yxatda filtr sifatida ishlatiladi.",
+          name: "Mas'ul şaxs (ixtiyoriy)",
+          enter: "Şartnomaga javobgar xodim. «+» bilan yangisini qöşiş mumkin.",
+          affects: "Röyxatda filtr sifatida işlatiladi.",
         },
         {
           n: 13,
-          name: "Shartnoma sanasi",
+          name: "Şartnoma sanasi",
           required: true,
-          enter: "Shartnoma imzolangan sana. Standart — bugun.",
-          affects: "Word hujjatda va ro'yxatda ko'rinadi.",
+          enter: "Şartnoma imzolangan sana. Standart — bugun.",
+          affects: "Word hujjatda va röyxatda körinadi.",
         },
         {
           n: 14,
-          name: "Boshlanish sanasi",
+          name: "Boşlaniş sanasi",
           required: true,
-          enter: "Shartnoma kuchga kirgan sana. Tugash sanasidan keyin bo'la olmaydi.",
-          affects: "Hujjat sanasi shu sanadan oldin bo'lsa, shartnoma hujjatda tanlanmaydi.",
+          enter: "Şartnoma kuçga kirgan sana. Tugaş sanasidan keyin böla olmaydi.",
+          affects: "Hujjat sanasi şu sanadan oldin bölsa, şartnoma hujjatda tanlanmaydi.",
         },
         {
           n: 15,
-          name: "Tugash sanasi",
-          enter: "Shartnoma muddati tugaydigan kun. Bo'sh — muddatsiz.",
-          affects: "Hujjat sanasi bu kundan keyin bo'lsa, shartnoma hujjatda tanlanmaydi — yangi shartnoma tuzish yoki muddatni uzaytirish kerak.",
+          name: "Tugaş sanasi",
+          enter: "Şartnoma muddati tugaydigan kun. Böş — muddatsiz.",
+          affects: "Hujjat sanasi bu kundan keyin bölsa, şartnoma hujjatda tanlanmaydi — yangi şartnoma tuziş yoki muddatni uzaytiriş kerak.",
         },
         {
           n: 16,
           name: "Izoh",
-          enter: "Shartnoma predmeti, masalan «Maishiy texnika yetkazib berish». 1000 belgigacha.",
-          affects: "Ro'yxatda ko'rinadi.",
+          enter: "Şartnoma predmeti, masalan «Maişiy texnika yetkazib beriş». 1000 belgigaça.",
+          affects: "Röyxatda körinadi.",
         },
         {
           n: 17,
           name: "Narxlar QQS bilan",
-          enter: "Faqat xarid shartnomasida. Yetkazib beruvchi narxlarni QQS ichida bersa yoqing.",
-          onChange: "Mavjud hujjatlar o'zgarmaydi.",
+          enter: "Faqat xarid şartnomasida. Yetkazib beruvçi narxlarni QQS içida bersa yoqing.",
+          onChange: "Mavjud hujjatlar özgarmaydi.",
           affects:
-            "Shu shartnoma tanlangan yangi xaridda «Narx QQS bilan» o'zi yoqiladi (hujjatda o'zgartirish mumkin).",
+            "Şu şartnoma tanlangan yangi xaridda «Narx QQS bilan» özi yoqiladi (hujjatda özgartiriş mumkin).",
         },
         {
           n: 18,
-          name: "Yakunlash",
-          enter: "Shartnomani saqlaydi. Yangi shartnoma doim «Aktiv» holatda yaratiladi; tahrirlashda «Holati» maydoni ham chiqadi.",
-          affects: "Xarid hujjatidan ochilgan bo'lsa, yangi shartnoma hujjatda o'zi tanlanadi.",
+          name: "Yakunlaş",
+          enter: "Şartnomani saqlaydi. Yangi şartnoma doim «Aktiv» holatda yaratiladi; tahrirlaşda «Holati» maydoni ham çiqadi.",
+          affects: "Xarid hujjatidan oçilgan bölsa, yangi şartnoma hujjatda özi tanlanadi.",
         },
       ],
     },
     {
-      title: "Shartnoma hujjati (Word)",
+      title: "Şartnoma hujjati (Word)",
       fields: [
         {
-          name: "«Shartnoma» tugmasi",
+          name: "«Şartnoma» tugmasi",
           enter:
-            "Xarid, sotuv va chakana savdo hujjatlari ro'yxati va kartochkasida bor. Shablonni tanlaysiz, PDF ko'rinishini ko'rasiz va Word yoki PDF qilib yuklab olasiz.",
+            "Xarid, sotuv va çakana savdo hujjatlari röyxati va kartoçkasida bor. Şablonni tanlaysiz, PDF körinişini körasiz va Word yoki PDF qilib yuklab olasiz.",
           affects:
-            "Hujjatga tashkilot, kontragent, shartnoma (raqam, sana, muddat), summalar (raqam va so'z bilan) va tovarlar jadvali o'zi qo'yiladi.",
+            "Hujjatga taşkilot, kontragent, şartnoma (raqam, sana, muddat), summalar (raqam va söz bilan) va tovarlar jadvali özi qöyiladi.",
         },
         {
-          name: "Shartnoma shablonlari",
+          name: "Şartnoma şablonlari",
           enter:
-            "Sozlamalar → Shartnoma shablonlari: har tur (Xarid, Sotuv, Chakana savdo, Xizmat ko'rsatish, Ijara, Boshqa) uchun Word shablon; bittasini «Asosiy» qilish mumkin. Shablon brauzerda tahrirlanadi.",
-          affects: "Shablon bo'lmasa, tugma «… uchun shablon yo'q» deb ogohlantiradi.",
+            "Sozlamalar → Şartnoma şablonlari: har tur (Xarid, Sotuv, Çakana savdo, Xizmat körsatiş, Ijara, Boşqa) uçun Word şablon; bittasini «Asosiy» qiliş mumkin. Şablon brauzerda tahrirlanadi.",
+          affects: "Şablon bölmasa, tugma «… uçun şablon yöq» deb ogohlantiradi.",
         },
       ],
     },
@@ -237,27 +237,27 @@ export const contractsArticle: ManualArticle = {
   errors: [
     {
       message: "… majburiy",
-      cause: "Tashkilot, kontragent, shartnoma turi, shartnoma sanasi yoki boshlanish sanasi bo'sh.",
-      fix: "Bo'sh maydonlarni to'ldirib, «Yakunlash» ni qayta bosing.",
+      cause: "Taşkilot, kontragent, şartnoma turi, şartnoma sanasi yoki boşlaniş sanasi böş.",
+      fix: "Böş maydonlarni töldirib, «Yakunlaş» ni qayta bosing.",
     },
     {
-      message: "Id-si … bo'lgan shartnoma mas'ul shaxsi joriy tashkilotda topilmadi.",
-      cause: "Tanlangan mas'ul shaxs passiv yoki boshqa tashkilotniki.",
-      fix: "Boshqa mas'ul shaxsni tanlang yoki maydonni bo'sh qoldiring.",
+      message: "Id-si … bölgan şartnoma mas'ul şaxsi joriy taşkilotda topilmadi.",
+      cause: "Tanlangan mas'ul şaxs passiv yoki boşqa taşkilotniki.",
+      fix: "Boşqa mas'ul şaxsni tanlang yoki maydonni böş qoldiring.",
     },
     {
-      message: "Xarid hujjatida shartnoma ro'yxati bo'sh",
+      message: "Xarid hujjatida şartnoma röyxati böş",
       cause:
-        "Kontragentning hujjat sanasida amal qiladigan faol shartnomasi yo'q (muddat tugagan, hali boshlanmagan yoki shartnoma passiv).",
-      fix: "Shartnoma muddatini tekshiring yoki «+» bilan yangi shartnoma yarating.",
+        "Kontragentning hujjat sanasida amal qiladigan faol şartnomasi yöq (muddat tugagan, hali boşlanmagan yoki şartnoma passiv).",
+      fix: "Şartnoma muddatini tekşiring yoki «+» bilan yangi şartnoma yarating.",
     },
   ],
   tips: [
-    "Bir kontragent bilan bir nechta shartnoma bo'lishi mumkin — qarzlar va avanslar har shartnoma bo'yicha alohida yuritiladi.",
-    "Shartnomani o'chirish o'rniga muddatini tugating: eski hujjatlar to'g'ri ko'rinadi, yangilarida tanlanmaydi.",
+    "Bir kontragent bilan bir neçta şartnoma bölişi mumkin — qarzlar va avanslar har şartnoma böyiça alohida yuritiladi.",
+    "Şartnomani öçiriş örniga muddatini tugating: eski hujjatlar töğri körinadi, yangilarida tanlanmaydi.",
   ],
   topics: [
-    { title: "Sotib olish", articleId: "purchases/purchase" },
+    { title: "Sotib oliş", articleId: "purchases/purchase" },
     { title: "Sotuv", articleId: "sales/sale" },
     { title: "Debitor va kreditor qarzlar", articleId: "reports/settlements" },
     { title: "Bank operatsiyalari", articleId: "bank/operations" },

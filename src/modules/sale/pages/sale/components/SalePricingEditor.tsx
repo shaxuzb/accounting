@@ -5,7 +5,6 @@ import {
   PackageCheck,
   Save,
   Sigma,
-  UserRound,
   XCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -458,18 +457,13 @@ export default function SalePricingEditor({
   const currencyCode = document.currencyCode || "UZS";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2.5">
       <SaleDocumentSummary
         document={document}
         organizationName={organizationName}
         totalAmount={totals.finalAmount}
       />
       <DocumentSummary>
-        <DocumentSummaryItem
-          icon={<UserRound size={24} strokeWidth={1.8} />}
-          label={t("app.reports.fields.counterparty")}
-          value={document.counterpartyName || "-"}
-        />
         <DocumentSummaryItem
           icon={<Boxes size={24} strokeWidth={1.8} />}
           label={t("sale.fields.productTypes")}
@@ -488,14 +482,12 @@ export default function SalePricingEditor({
           emphasized
           iconClassName="text-violet-600"
         />
-        {/* the three actions wrap in a narrow cell instead of running off the card */}
-        <div className="flex min-h-20 flex-wrap items-center gap-2 border-b border-border px-5 py-3 lg:border-b-0">
+        {/* the three actions wrap when they do not fit instead of running off the card */}
+        <div className="flex min-h-12 flex-wrap items-center justify-end gap-2 border-b border-border px-3 py-1.5 lg:col-span-2 lg:border-b-0">
           <PermissionCard permission={salePermissions.confirm}>
             <Button
               type="primary"
-              size="large"
-              className="flex-1"
-              icon={<CheckCircle2 size={18} />}
+              icon={<CheckCircle2 size={16} />}
               loading={confirmSale.isPending || cancelSale.isPending}
               disabled={!lines.length || cancelSale.isPending}
               onClick={handleConfirm}
@@ -503,8 +495,7 @@ export default function SalePricingEditor({
               {t("common.confirm")}
             </Button>
             <Button
-              size="large"
-              icon={<Save size={18} />}
+              icon={<Save size={16} />}
               loading={savePrices.isPending}
               disabled={
                 !lines.length || confirmSale.isPending || cancelSale.isPending
@@ -526,8 +517,7 @@ export default function SalePricingEditor({
           >
             <Button
               danger
-              size="large"
-              icon={<XCircle size={18} />}
+              icon={<XCircle size={16} />}
               disabled={confirmSale.isPending || cancelSale.isPending}
             >
               {t("common.cancel")}

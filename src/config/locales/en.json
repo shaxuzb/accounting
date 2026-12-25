@@ -314,13 +314,20 @@
     "vat": "VAT",
     "total": "Total",
     "errors": {
-      "postAtOnce": "A sale with services is made in the «With marking» mode: a draft goes through the warehouse step, which is for goods only.",
-      "markingsRequired": "A sale with services cannot be kept as a draft: enter all marking codes first or mark them «Without marking».",
       "service": "Choose the service on the line",
       "unit": "The service has no unit — set it on its card",
       "quantity": "Enter the service quantity",
       "price": "Enter the service price"
-    }
+    },
+    "create": "New service",
+    "created": "Service added",
+    "description": "Details",
+    "descriptionHint": "E.g. for November 2026",
+    "unit": "Unit",
+    "amount": "Amount",
+    "vatAmount": "VAT amount",
+    "accountAuto": "Automatic",
+    "empty": "No services. Click «Add service»."
   },
   "repost": {
     "period": "Period",
@@ -1838,9 +1845,45 @@
           "notesList": "For information: carried over as in 1C ({{count}})",
           "chooseAccount": "Choose our account",
           "chooseUnit": "Choose our unit",
-          "units": {"tab": "Units", "title": "Matching units of measure", "hint": "Check which of our units each 1C unit becomes. One found automatically can be changed too. Quantities are not recalculated.", "name": "Unit in 1C", "products": "Goods", "ours": "Our unit", "status": "Status", "asIs": "Add a new unit with the 1C name", "unsaved": "Not saved", "goodsTitle": "Goods without a unit in 1C", "goodsHint": "Choose a unit for each of the goods. Those of the same unit can be marked and given it at once.", "statuses": {"AUTO": "Found automatically", "CHOSEN": "Chosen by you", "NEEDED": "To be chosen", "UNUSED": "Not used, not brought over", "LINKED": "Imported before"}},
-          "goods": {"code": "Code", "name": "Goods", "group": "Group in 1C", "unit": "Unit", "choose": "Choose", "search": "Goods, code or group", "forMarked": "Unit for the marked", "applyMarked": "Set for the marked ({{count}})", "progress": "{{chosen}} of {{total}} chosen", "save": "Save ({{count}})", "saved": "Units saved", "markAll": "Mark all found", "markNone": "Clear the marks"},
-          "unitAsIs": { "take": "Add a new unit with the 1C name", "takeConfirm": "A new unit of measure is added with its 1C name. If the unit is already here under another name, choose it from the list instead. Continue?" },
+          "units": {
+            "tab": "Units",
+            "title": "Matching units of measure",
+            "hint": "Check which of our units each 1C unit becomes. One found automatically can be changed too. Quantities are not recalculated.",
+            "name": "Unit in 1C",
+            "products": "Goods",
+            "ours": "Our unit",
+            "status": "Status",
+            "asIs": "Add a new unit with the 1C name",
+            "unsaved": "Not saved",
+            "goodsTitle": "Goods without a unit in 1C",
+            "goodsHint": "Choose a unit for each of the goods. Those of the same unit can be marked and given it at once.",
+            "statuses": {
+              "AUTO": "Found automatically",
+              "CHOSEN": "Chosen by you",
+              "NEEDED": "To be chosen",
+              "UNUSED": "Not used, not brought over",
+              "LINKED": "Imported before"
+            }
+          },
+          "goods": {
+            "code": "Code",
+            "name": "Goods",
+            "group": "Group in 1C",
+            "unit": "Unit",
+            "choose": "Choose",
+            "search": "Goods, code or group",
+            "forMarked": "Unit for the marked",
+            "applyMarked": "Set for the marked ({{count}})",
+            "progress": "{{chosen}} of {{total}} chosen",
+            "save": "Save ({{count}})",
+            "saved": "Units saved",
+            "markAll": "Mark all found",
+            "markNone": "Clear the marks"
+          },
+          "unitAsIs": {
+            "take": "Add a new unit with the 1C name",
+            "takeConfirm": "A new unit of measure is added with its 1C name. If the unit is already here under another name, choose it from the list instead. Continue?"
+          },
           "chooseBank": "Choose the bank branch (MFO)",
           "chooseGround": "Choose the dismissal ground",
           "apply": "Apply",
@@ -3335,6 +3378,7 @@
     }
   },
   "products": {
+    "noGroup": "Without a group",
     "mxik": {
       "placeholder": "Search by code or name",
       "resolving": "Loading from the tax classifier...",
@@ -3379,6 +3423,9 @@
       "purchased": "Purchased",
       "notPurchased": "Not purchased",
       "pieceTracked": "Marked goods",
+      "barcode": "Barcode",
+      "article": "Article",
+      "minStock": "Minimum stock (warns when below)",
       "packageCode": "Package code (MXIK)",
       "packageName": "Package name"
     },
@@ -3468,6 +3515,7 @@
       "ungrouped": "Ungrouped",
       "unmarkedQuantity": "Units without code",
       "unmarkedUnit": "No code",
+      "marginHint": "Percent over the cost: type the percent to get the sale price, or the price to get the percent",
       "estimatedCost": "Cost (estimate)",
       "estimatedMargin": "Markup (estimate), %",
       "estimatedCostHint": "Previewed from the stock batches by the accounting policy's method (FIFO or average). Posting takes the batches' actual value (Dr 9120 Cr 2910), which the document then shows.",
@@ -3496,7 +3544,9 @@
       "saveAsDraft": "Save as draft",
       "markUnmarked": "No code",
       "markRestUnmarked": "Remaining {{count}} have no code",
-      "cancelPosted": "Cancel sale"
+      "cancelPosted": "Cancel sale",
+      "moveUp": "Move up",
+      "moveDown": "Move down"
     },
     "messages": {
       "pricesSaved": "Prices saved to the document",
@@ -3602,7 +3652,51 @@
       "title": "Export: cargo customs declaration (for 0% VAT, Tax Code art. 261)",
       "number": "Declaration number",
       "date": "Declaration date"
-    }
+    },
+    "copy": "Copy",
+    "contractDebt": {
+      "owes": "The customer owes under this contract: {{amount}} UZS",
+      "advance": "The customer has an advance under this contract: {{amount}} UZS",
+      "none": "No debt under this contract"
+    },
+    "fill": {
+      "button": "Fill",
+      "fromPurchase": "Fill from a receipt",
+      "addFromPurchase": "Add from a receipt",
+      "pickPurchase": "Choose a receipt",
+      "searchPurchase": "Number or supplier",
+      "noPurchases": "No posted receipts for this warehouse",
+      "supplier": "Supplier",
+      "done": "Products added: {{count}}",
+      "missing": "Out of stock, not taken: {{names}}",
+      "reduced": "Taken as much as is in stock: {{names}}"
+    },
+    "change": {
+      "button": "Change",
+      "title": "Change prices or VAT at once",
+      "apply": "Apply",
+      "costPlus": "Cost + %",
+      "percent": "Price ± %",
+      "round": "Round",
+      "vatRate": "VAT rate",
+      "priceNow": "Current price",
+      "priceNext": "New price",
+      "done": "Lines changed: {{count}}"
+    },
+    "extra": {
+      "title": "More",
+      "shipping": "Delivery and payment",
+      "consignor": "Consignor",
+      "consignorHint": "The seller",
+      "consignee": "Consignee",
+      "consigneeHint": "The buyer",
+      "deliveryAddress": "Delivery address",
+      "orgBankAccount": "Organization bank account",
+      "orgBankAccountHint": "Main account",
+      "lotNumber": "Lot number",
+      "responsible": "Responsible"
+    },
+    "goodsTab": "Goods"
   },
   "retailSale": {
     "title": "Retail sales",
@@ -5516,6 +5610,11 @@
     "belowMinimumHint": "The stock is below the minimum on the product card: order more"
   },
   "notifications": {
+    "desktop": "Browser notifications",
+    "sound": "Sound",
+    "desktopBlocked": "The browser blocks notifications for this site. Click the icon in the address bar, allow notifications and reload the page.",
+    "desktopUnsupported": "This browser does not support notifications.",
+    "newCount": "New notifications: {{count}}",
     "all": "All",
     "unread": "Unread",
     "allTypes": "All kinds",
@@ -6555,6 +6654,61 @@
     "taxLife": "Shortest life at the tax rate: {{months}} months",
     "fasterThanTax": "With this life the book depreciation is faster than the tax rate — the difference is not deducted for profit tax."
   },
+  "saleService": {
+    "title": "Services rendered",
+    "new": "New service document",
+    "document": "Services rendered",
+    "search": "Number, service or comment",
+    "date": "Date",
+    "service": "Service",
+    "comment": "Comment",
+    "counterparties": "Counterparties",
+    "counterparty": "Counterparty",
+    "contract": "Contract",
+    "content": "Description",
+    "quantity": "Quantity",
+    "price": "Price",
+    "priceNet": "Price (excl. VAT)",
+    "priceWithVat": "Price (incl. VAT)",
+    "priceIncludesVat": "Price includes VAT",
+    "amount": "Amount",
+    "vat": "VAT",
+    "vatRate": "VAT rate",
+    "total": "Total",
+    "sale": "Sale",
+    "stateTitle": "State",
+    "state": {
+      "posted": "Posted",
+      "unposted": "Not posted",
+      "cancelled": "Cancelled"
+    },
+    "empty": "Create a document to render one service to many counterparties at once",
+    "addRow": "Add counterparty",
+    "sameRow": "Another at this price",
+    "sameRowHint": "A new row with the last one's quantity, price and description",
+    "removeRow": "Remove row",
+    "copy": "Copy",
+    "copyLast": "Copy the previous one",
+    "copyLastHint": "Counterparties and prices of No. {{number}} of {{date}}",
+    "save": "Save",
+    "saveAndPost": "Save and post",
+    "post": "Post",
+    "cancel": "Cancel",
+    "cancelYes": "Yes, cancel them",
+    "cancelNo": "No",
+    "cancelConfirm": "Cancel the document's sales ({{count}})?",
+    "saved": "Document saved",
+    "posted": "Document posted",
+    "cancelled": "Document cancelled",
+    "errors": {
+      "service": "Choose a service",
+      "vatRate": "Choose a VAT rate",
+      "counterparty": "Row {{row}}: choose a counterparty",
+      "contract": "Row {{row}}: choose a contract",
+      "quantity": "Row {{row}}: enter the quantity",
+      "price": "Row {{row}}: enter the price"
+    }
+  },
   "saleInvoice": {
     "title": "Invoices for payment",
     "document": "Invoice for payment",
@@ -6640,6 +6794,7 @@
     "deleteConfirm": "Delete the price type «{{name}}»?",
     "yes": "Yes",
     "no": "No",
+    "openSettings": "Price setting (new tab)",
     "salePriceType": "Price type",
     "saleNoType": "No price type",
     "refillTitle": "Refill the prices",
@@ -7692,10 +7847,29 @@
       "general": "General",
       "prices": "Prices",
       "stock": "Stock",
-      "accounts": "Accounts"
+      "accounts": "Accounts",
+      "history": "History"
     },
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "history": {
+      "date": "Date",
+      "document": "Document",
+      "in": "In",
+      "out": "Out",
+      "bought": "Bought",
+      "sold": "Sold",
+      "balance": "Balance",
+      "opening": "Opening balance",
+      "closing": "Closing balance",
+      "revenue": "Sales amount (excl. VAT)",
+      "lastPurchase": "Last purchase price",
+      "lastSale": "Last sale price",
+      "allDocuments": "All documents",
+      "inAndOut": "In and out",
+      "empty": "This product has no movements",
+      "failed": "The history could not be loaded"
+    }
   },
   "counterpartyCard": {
     "notFound": "The counterparty was not found or the card did not open.",
@@ -8064,5 +8238,18 @@
       "DOUBLE": "1C brought the same purchase. Delete the draft made from the invoice.",
       "ERROR": "The purchase was not created. Press «Refresh» to try again."
     }
+  },
+  "documentFiles": {
+    "button": "Files",
+    "title": "Document files",
+    "add": "Add file",
+    "addCertificate": "Add certificate",
+    "hint": "PDF, image, Word, Excel; up to 20 MB each",
+    "empty": "No files",
+    "certificate": "Certificate",
+    "view": "View",
+    "download": "Download",
+    "added": "File added",
+    "deleteTitle": "Delete the file?"
   }
 }

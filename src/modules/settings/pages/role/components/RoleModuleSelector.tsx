@@ -1,3 +1,4 @@
+import { foldUz } from "@/shared/utils/foldUz";
 import { useTranslation } from "react-i18next";
 import type { FC } from "react";
 import { useMemo, useState } from "react";
@@ -35,7 +36,7 @@ const RoleModuleSelector: FC<RoleModuleSelectorProps> = ({
 }) => {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search.trim().toLowerCase(), 250);
+  const debouncedSearch = useDebounce(foldUz(search), 250);
   // const organizationId = useAppSelector(
   //   (state) => state.auth.user?.user?.organizationId,
   // );
@@ -51,12 +52,12 @@ const RoleModuleSelector: FC<RoleModuleSelectorProps> = ({
         modules: group.modules.filter((module) =>
           [module.fullName, module.shortName, module.code]
             .filter(Boolean)
-            .some((value) => value.toLowerCase().includes(debouncedSearch)),
+            .some((value) => foldUz(value).includes(debouncedSearch)),
         ),
       }))
       .filter(
         (group) =>
-          group.fullName.toLowerCase().includes(debouncedSearch) ||
+          foldUz(group.fullName).includes(debouncedSearch) ||
           group.modules.length > 0,
       );
   }, [data, debouncedSearch]);

@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Select } from "antd";
 import dayjs from "dayjs";
 import { CheckCircle2 } from "lucide-react";
@@ -47,7 +48,7 @@ export default function EimzoCertificateSelect({ certificates, value, onChange, 
       options={options}
       placeholder={placeholder}
       showSearch
-      optionFilterProp="label"
+      filterOption={filterByLabel}
       listHeight={420}
       labelRender={(selected) => {
         const certificate = bySerial.get(String(selected.value));

@@ -1,3 +1,4 @@
+import { foldUz } from "@/shared/utils/foldUz";
 import type { ManualArticle, ManualSection } from "../types";
 import { manualArticles } from "./articles";
 import { manualSections } from "./sections";
@@ -37,15 +38,14 @@ export interface ManualSearchHit {
   ready: boolean;
 }
 
-const normalize = (text: string) => text.toLocaleLowerCase("uz").replace(/[‘’ʻʼ`]/g, "'");
 
 /** Titles of all articles, and in the ready ones their text, fields and errors. */
 export const searchManual = (query: string, limit = 20): ManualSearchHit[] => {
-  const words = normalize(query).split(/\s+/).filter(Boolean);
+  const words = foldUz(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
   const matches = (text?: string) => {
     if (!text) return false;
-    const value = normalize(text);
+    const value = foldUz(text);
     return words.every((word) => value.includes(word));
   };
 

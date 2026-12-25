@@ -146,7 +146,7 @@ export class EimzoBridgeClient {
     return new Promise<T>((resolve, reject) => {
       const timeout = window.setTimeout(() => {
         this.pending.delete(id);
-        reject(toError("E-IMZO so'rovi vaqt tugashi sababli bekor qilindi"));
+        reject(toError("E-IMZO sörovi vaqt tugaşi sababli bekor qilindi"));
       }, REQUEST_TIMEOUT_MS);
 
       this.pending.set(id, {

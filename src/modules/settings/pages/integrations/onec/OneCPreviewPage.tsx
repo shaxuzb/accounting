@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { Alert, Button, Checkbox, Drawer, Empty, Input, Modal, Popconfirm, Select, Space, Spin, Switch, Table, Tabs, Tag, Tooltip } from "antd";
 import type { TableColumnsType } from "antd";
 import { ArrowLeft, FolderPlus, Pencil, RotateCcw, Upload } from "lucide-react";
@@ -446,7 +447,7 @@ function AccountsTab({ runId, version, editableRun }: { runId: number; version: 
           showSearch
           allowClear
           disabled={!editableRun}
-          optionFilterProp="label"
+          filterOption={filterByLabel}
           status={(changes[row.code] ?? row.accountId) == null && row.uses > 0 && !row.fromPreset ? "error" : undefined}
           placeholder={t(`${P}.chooseAccount`)}
           value={row.code in changes ? changes[row.code] ?? undefined : row.accountId ?? undefined}
@@ -587,7 +588,7 @@ function AccountsTab({ runId, version, editableRun }: { runId: number; version: 
             <Select
               className="w-full"
               showSearch
-              optionFilterProp="label"
+              filterOption={filterByLabel}
               placeholder={t(`${P}.subAccountParent`)}
               value={sub.parentId ?? undefined}
               options={(groups.data ?? []).map((group) => ({ value: group.id, label: `${group.number} ${group.name}` }))}

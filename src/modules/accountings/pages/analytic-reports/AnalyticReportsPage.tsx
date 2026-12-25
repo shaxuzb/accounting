@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { useEffect, useState } from "react";
 import { Alert, Button, DatePicker, Empty, Segmented, Select, Spin, Switch, Table, Tabs } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -372,7 +373,7 @@ export default function AnalyticReportsPage() {
     <Select<number>
       className="w-64"
       showSearch
-      optionFilterProp="label"
+      filterOption={filterByLabel}
       placeholder={t(placeholder)}
       value={value ?? undefined}
       loading={kinds.isFetching}
@@ -712,7 +713,7 @@ export default function AnalyticReportsPage() {
                 value={actLanguage}
                 onChange={(value) => set({ actLanguage: value as ActLanguage })}
                 options={[
-                  { value: "uz", label: "O'zbekcha" },
+                  { value: "uz", label: "Özbekça" },
                   { value: "ru", label: "Русский" },
                 ]}
               />

@@ -1,3 +1,4 @@
+import { filterByLabel } from "@/shared/utils/foldUz";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -147,7 +148,7 @@ export default function EditLockCard({ canEdit }: { canEdit: boolean }) {
             <Select<number>
               className="w-72"
               showSearch
-              optionFilterProp="label"
+              filterOption={filterByLabel}
               placeholder={t("periods.editLock.addUser")}
               value={null as unknown as number}
               options={users
